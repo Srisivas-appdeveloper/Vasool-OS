@@ -9,7 +9,8 @@ def test_openapi_exposes_only_implemented_business_safe_routes(
 
     assert "/health/live" in paths
     assert "/health/ready" in paths
-    assert "/api/v1/authentication/refresh" in paths
-    assert "/api/v1/authentication/logout" in paths
+    assert "/api/v1/auth/login" in paths
+    assert "/api/v1/auth/refresh" in paths
+    assert "/api/v1/auth/logout" in paths
     assert not any("/customers" in path for path in paths)
     assert not any("/collections" in path for path in paths)
