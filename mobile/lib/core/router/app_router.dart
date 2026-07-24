@@ -2,25 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vasool_os/core/router/app_routes.dart';
-import 'package:vasool_os/core/router/foundation_loading_page.dart';
-import 'package:vasool_os/core/security/session_controller.dart';
-import 'package:vasool_os/core/security/session_tokens.dart';
 import 'package:vasool_os/core/widgets/responsive_navigation_shell.dart';
-import 'package:vasool_os/features/authentication/presentation/authentication_boundary_page.dart';
+import 'package:vasool_os/features/authentication/domain/entities/auth_session.dart';
+import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
+import 'package:vasool_os/features/authentication/presentation/pages/authentication_splash_page.dart';
+import 'package:vasool_os/features/authentication/presentation/pages/login_page.dart';
+import 'package:vasool_os/features/authentication/presentation/widgets/logout_button.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/presentation/module_boundary_page.dart';
 
 final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
-  final AsyncValue<SessionTokens?> session = ref.watch(
-    sessionControllerProvider,
+  final AsyncValue<AuthSession?> authentication = ref.watch(
+    authenticationControllerProvider,
   );
 
   return GoRouter(
     initialLocation: AppRoutes.dashboard,
     redirect: (BuildContext context, GoRouterState state) {
-      final bool isLoading = session is AsyncLoading<SessionTokens?>;
-      final bool hasSession = switch (session) {
-        AsyncData<SessionTokens?>(value: final SessionTokens? value) =>
+      final bool isLoading = authentication is AsyncLoading<AuthSession?>;
+      final bool hasSession = switch (authentication) {
+        AsyncData<AuthSession?>(value: final AuthSession? value) =>
           value != null,
         _ => false,
       };
@@ -29,7 +30,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
           state.matchedLocation == AppRoutes.authentication;
 
       if (isLoading) {
-        return isSplash ? null : AppRoutes.splash;
+        return isSplash || isAuthentication ? null : AppRoutes.splash;
       }
       if (!hasSession) {
         return isAuthentication ? null : AppRoutes.authentication;
@@ -44,13 +45,13 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         path: AppRoutes.splash,
         name: AppRouteNames.splash,
         builder: (BuildContext context, GoRouterState state) =>
-            const FoundationLoadingPage(),
+            const AuthenticationSplashPage(),
       ),
       GoRoute(
         path: AppRoutes.authentication,
         name: AppRouteNames.authentication,
         builder: (BuildContext context, GoRouterState state) =>
-            const AuthenticationBoundaryPage(),
+            const LoginPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder:
@@ -110,6 +111,7 @@ StatefulShellBranch _branch({
           ModuleBoundaryPage(
             title: title(AppLocalizations.of(context)),
             icon: icon,
+            actions: const <Widget>[LogoutButton()],
           ),
     ),
   ],

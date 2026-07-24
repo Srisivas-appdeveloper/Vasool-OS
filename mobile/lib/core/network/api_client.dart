@@ -13,20 +13,55 @@ abstract interface class ApiClient {
   Future<Response<T>> delete<T>(
     String path, {
     Map<String, Object?>? queryParameters,
+    bool authenticated = true,
   });
 
   Future<Response<T>> get<T>(
     String path, {
     Map<String, Object?>? queryParameters,
+    bool authenticated = true,
   });
 
-  Future<Response<T>> patch<T>(String path, {Object? data});
+  Future<Response<T>> patch<T>(
+    String path, {
+    Object? data,
+    bool authenticated = true,
+  });
 
-  Future<Response<T>> post<T>(String path, {Object? data});
+  Future<Response<T>> post<T>(
+    String path, {
+    Object? data,
+    bool authenticated = true,
+  });
 }
 
 abstract interface class TokenRefreshHandler {
   Future<SessionTokens?> refresh(SessionTokens currentSession);
+}
+
+abstract interface class SessionInvalidationHandler {
+  Future<void> invalidate();
+}
+
+/// Breaks the bootstrap cycle between Dio and the authentication repository.
+///
+/// Dio can safely be constructed before the feature repository exists. The
+/// authentication providers bind the delegate before the first authenticated
+/// request is made.
+final class DelegatingTokenRefreshHandler implements TokenRefreshHandler {
+  TokenRefreshHandler? delegate;
+
+  @override
+  Future<SessionTokens?> refresh(SessionTokens currentSession) =>
+      delegate?.refresh(currentSession) ?? Future<SessionTokens?>.value();
+}
+
+final class DelegatingSessionInvalidationHandler
+    implements SessionInvalidationHandler {
+  SessionInvalidationHandler? delegate;
+
+  @override
+  Future<void> invalidate() => delegate?.invalidate() ?? Future<void>.value();
 }
 
 final class DioApiClient implements ApiClient {
@@ -38,21 +73,43 @@ final class DioApiClient implements ApiClient {
   Future<Response<T>> delete<T>(
     String path, {
     Map<String, Object?>? queryParameters,
-  }) => _dio.delete<T>(path, queryParameters: queryParameters);
+    bool authenticated = true,
+  }) => _dio.delete<T>(
+    path,
+    queryParameters: queryParameters,
+    options: _options(authenticated),
+  );
 
   @override
   Future<Response<T>> get<T>(
     String path, {
     Map<String, Object?>? queryParameters,
-  }) => _dio.get<T>(path, queryParameters: queryParameters);
+    bool authenticated = true,
+  }) => _dio.get<T>(
+    path,
+    queryParameters: queryParameters,
+    options: _options(authenticated),
+  );
 
   @override
-  Future<Response<T>> patch<T>(String path, {Object? data}) =>
-      _dio.patch<T>(path, data: data);
+  Future<Response<T>> patch<T>(
+    String path, {
+    Object? data,
+    bool authenticated = true,
+  }) => _dio.patch<T>(path, data: data, options: _options(authenticated));
 
   @override
-  Future<Response<T>> post<T>(String path, {Object? data}) =>
-      _dio.post<T>(path, data: data);
+  Future<Response<T>> post<T>(
+    String path, {
+    Object? data,
+    bool authenticated = true,
+  }) => _dio.post<T>(path, data: data, options: _options(authenticated));
+
+  Options _options(bool authenticated) => Options(
+    extra: <String, Object?>{
+      _SessionInterceptor.authenticationRequiredKey: authenticated,
+    },
+  );
 }
 
 final class ApiClientFactory {
@@ -64,6 +121,7 @@ final class ApiClientFactory {
     required AppLogger logger,
     required CertificateContextFactory certificateContextFactory,
     TokenRefreshHandler? tokenRefreshHandler,
+    SessionInvalidationHandler? sessionInvalidationHandler,
   }) async {
     final SecurityContext securityContext = await certificateContextFactory
         .create();
@@ -84,6 +142,7 @@ final class ApiClientFactory {
         dio: dio,
         sessionManager: sessionManager,
         refreshHandler: tokenRefreshHandler,
+        invalidationHandler: sessionInvalidationHandler,
       ),
       _SafeNetworkLoggingInterceptor(logger),
     ]);
@@ -96,12 +155,15 @@ final class _SessionInterceptor extends QueuedInterceptor {
     required this.dio,
     required this.sessionManager,
     required this.refreshHandler,
+    required this.invalidationHandler,
   });
 
   static const String _retriedKey = 'session_retry';
+  static const String authenticationRequiredKey = 'authentication_required';
 
   final Dio dio;
   final TokenRefreshHandler? refreshHandler;
+  final SessionInvalidationHandler? invalidationHandler;
   final SessionManager sessionManager;
 
   @override
@@ -124,9 +186,31 @@ final class _SessionInterceptor extends QueuedInterceptor {
       return;
     }
 
-    final SessionTokens? refreshed = await refreshHandler!.refresh(current);
+    final String activeAuthorization = 'Bearer ${current.accessToken}';
+    if (err.requestOptions.headers[HttpHeaders.authorizationHeader] !=
+        activeAuthorization) {
+      final RequestOptions request = err.requestOptions;
+      request.extra[_retriedKey] = true;
+      request.headers[HttpHeaders.authorizationHeader] = activeAuthorization;
+      try {
+        handler.resolve(await dio.fetch<Object?>(request));
+      } on DioException catch (retryError) {
+        handler.next(retryError);
+      }
+      return;
+    }
+
+    SessionTokens? refreshed;
+    try {
+      refreshed = await refreshHandler!.refresh(current);
+    } on Object {
+      // A transient refresh failure must not destroy a still-valid session.
+      handler.next(err);
+      return;
+    }
     if (refreshed == null) {
       await sessionManager.clear();
+      await invalidationHandler?.invalidate();
       handler.next(err);
       return;
     }
@@ -148,6 +232,10 @@ final class _SessionInterceptor extends QueuedInterceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    if (options.extra[authenticationRequiredKey] == false) {
+      handler.next(options);
+      return;
+    }
     final SessionTokens? session = await sessionManager.read();
     if (session != null) {
       options.headers[HttpHeaders.authorizationHeader] =

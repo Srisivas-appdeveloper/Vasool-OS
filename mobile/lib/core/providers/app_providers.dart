@@ -28,6 +28,20 @@ final Provider<ApiClient> apiClientProvider = Provider<ApiClient>(
   (Ref ref) => throw UnimplementedError('ApiClient must be overridden.'),
 );
 
+final Provider<DelegatingTokenRefreshHandler> tokenRefreshHandlerProvider =
+    Provider<DelegatingTokenRefreshHandler>(
+      (Ref ref) =>
+          throw UnimplementedError('TokenRefreshHandler must be overridden.'),
+    );
+
+final Provider<DelegatingSessionInvalidationHandler>
+sessionInvalidationHandlerProvider =
+    Provider<DelegatingSessionInvalidationHandler>(
+      (Ref ref) => throw UnimplementedError(
+        'SessionInvalidationHandler must be overridden.',
+      ),
+    );
+
 final Provider<AppPreferences> appPreferencesProvider =
     Provider<AppPreferences>(
       (Ref ref) =>

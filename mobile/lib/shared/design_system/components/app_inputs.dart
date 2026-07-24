@@ -10,11 +10,15 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.maxLines = 1,
     this.obscureText = false,
+    this.autofillHints,
+    this.enabled = true,
     this.onChanged,
+    this.onSubmitted,
     this.prefixIcon,
     this.readOnly = false,
     this.suffixIcon,
     this.textInputAction,
+    this.validator,
     super.key,
   });
 
@@ -26,21 +30,29 @@ class AppTextField extends StatelessWidget {
   final String label;
   final int maxLines;
   final bool obscureText;
+  final Iterable<String>? autofillHints;
+  final bool enabled;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final Widget? prefixIcon;
   final bool readOnly;
   final Widget? suffixIcon;
   final TextInputAction? textInputAction;
+  final FormFieldValidator<String>? validator;
 
   @override
-  Widget build(BuildContext context) => TextField(
+  Widget build(BuildContext context) => TextFormField(
     controller: controller,
+    autofillHints: autofillHints,
+    enabled: enabled,
     readOnly: readOnly,
     obscureText: obscureText,
     keyboardType: keyboardType,
     textInputAction: textInputAction,
     maxLines: obscureText ? 1 : maxLines,
     onChanged: onChanged,
+    onFieldSubmitted: onSubmitted,
+    validator: validator,
     decoration: InputDecoration(
       labelText: label,
       hintText: hintText,
