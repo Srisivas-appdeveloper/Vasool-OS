@@ -113,8 +113,122 @@ abstract class AppLocalizations {
   /// No description provided for @authenticationFoundationMessage.
   ///
   /// In en, this message translates to:
-  /// **'Secure authentication UI will be added as a feature without changing this foundation.'**
+  /// **'Sign in to continue.'**
   String get authenticationFoundationMessage;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBack;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to manage collections securely.'**
+  String get loginSubtitle;
+
+  /// No description provided for @phoneOrEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone or email'**
+  String get phoneOrEmail;
+
+  /// No description provided for @phoneOrEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your registered phone or email'**
+  String get phoneOrEmailHint;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get signingIn;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get requiredField;
+
+  /// No description provided for @invalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone, email, or password is incorrect.'**
+  String get invalidCredentials;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Please sign in again.'**
+  String get sessionExpired;
+
+  /// No description provided for @authenticationNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to connect. Check your internet connection and try again.'**
+  String get authenticationNetworkError;
+
+  /// No description provided for @authenticationServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The service is temporarily unavailable. Please try again.'**
+  String get authenticationServerError;
+
+  /// No description provided for @authenticationUnknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not sign you in. Please try again.'**
+  String get authenticationUnknownError;
+
+  /// No description provided for @checkingSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your secure session…'**
+  String get checkingSession;
+
+  /// No description provided for @sessionRestoreError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session could not be restored safely.'**
+  String get sessionRestoreError;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logout;
+
+  /// No description provided for @logoutConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out on this device?'**
+  String get logoutConfirmation;
 
   /// No description provided for @dashboard.
   ///

@@ -20,6 +20,12 @@ void main() {
           appConfigProvider.overrideWithValue(dependencies.config),
           appLoggerProvider.overrideWithValue(dependencies.logger),
           apiClientProvider.overrideWithValue(dependencies.apiClient),
+          tokenRefreshHandlerProvider.overrideWithValue(
+            dependencies.tokenRefreshHandler,
+          ),
+          sessionInvalidationHandlerProvider.overrideWithValue(
+            dependencies.sessionInvalidationHandler,
+          ),
           appPreferencesProvider.overrideWithValue(dependencies.preferences),
           localDatabaseProvider.overrideWithValue(dependencies.localDatabase),
           pendingChangesQueueProvider.overrideWithValue(
@@ -33,6 +39,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Authentication required'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 }
