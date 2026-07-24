@@ -11,6 +11,16 @@ abstract final class AppRoutes {
   static const String collectionCalendar = '/collections/calendar';
   static const String collectionOfflineQueue = '/collections/offline';
   static const String reports = '/reports';
+  static const String reportsDaily = '/reports/daily';
+  static const String reportsWeekly = '/reports/weekly';
+  static const String reportsMonthly = '/reports/monthly';
+  static const String reportsMissed = '/reports/missed';
+  static const String reportsPaymentHistory = '/reports/payment-history';
+  static const String reportsOutstanding = '/reports/outstanding';
+  static const String reportsCashSummary = '/reports/cash-summary';
+  static const String reportsCollectorPerformance =
+      '/reports/collector-performance';
+  static const String reportsCustomerLedger = '/reports/customer-ledger';
   static const String settings = '/settings';
 
   static String customerDetails(String customerId) => '/customers/$customerId';
@@ -23,6 +33,9 @@ abstract final class AppRoutes {
 
   static String collectionPayment(String collectionId) =>
       '/collections/$collectionId/payment';
+
+  static String reportsCustomerLedgerFor(String customerId) =>
+      '/reports/customer-ledger/$customerId';
 }
 
 abstract final class AppRouteNames {
@@ -42,5 +55,17 @@ abstract final class AppRouteNames {
   static const String collectionDetails = 'collection-details';
   static const String collectionPayment = 'collection-payment';
   static const String reports = 'reports';
+  static const String reportsDaily = 'reports-daily';
+  static const String reportsWeekly = 'reports-weekly';
+  static const String reportsMonthly = 'reports-monthly';
+  static const String reportsMissed = 'reports-missed';
+  static const String reportsPaymentHistory = 'reports-payment-history';
+  static const String reportsOutstanding = 'reports-outstanding';
+  static const String reportsCashSummary = 'reports-cash-summary';
+  static const String reportsCollectorPerformance =
+      'reports-collector-performance';
+  static const String reportsCustomerLedger = 'reports-customer-ledger';
+  static const String reportsCustomerLedgerDetails =
+      'reports-customer-ledger-details';
   static const String settings = 'settings';
 }

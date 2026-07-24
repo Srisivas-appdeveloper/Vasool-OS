@@ -20,6 +20,13 @@ import 'package:vasool_os/features/customer/presentation/pages/customer_details_
 import 'package:vasool_os/features/customer/presentation/pages/customer_list_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/customer_search_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/edit_customer_page.dart';
+import 'package:vasool_os/features/reports/domain/entities/report_type.dart';
+import 'package:vasool_os/features/reports/presentation/pages/cash_summary_page.dart';
+import 'package:vasool_os/features/reports/presentation/pages/collection_report_page.dart';
+import 'package:vasool_os/features/reports/presentation/pages/collector_performance_page.dart';
+import 'package:vasool_os/features/reports/presentation/pages/customer_ledger_page.dart';
+import 'package:vasool_os/features/reports/presentation/pages/outstanding_report_page.dart';
+import 'package:vasool_os/features/reports/presentation/pages/reports_home_page.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/presentation/module_boundary_page.dart';
 
@@ -81,12 +88,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
           ),
           _customerBranch(),
           _collectionBranch(),
-          _branch(
-            path: AppRoutes.reports,
-            name: AppRouteNames.reports,
-            icon: Icons.analytics_outlined,
-            title: (AppLocalizations value) => value.reports,
-          ),
+          _reportsBranch(),
           _branch(
             path: AppRoutes.settings,
             name: AppRouteNames.settings,
@@ -188,6 +190,83 @@ StatefulShellBranch _collectionBranch() => StatefulShellBranch(
               builder: (BuildContext context, GoRouterState state) =>
                   PaymentEntryPage(
                     collectionId: state.pathParameters['collectionId']!,
+                  ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
+
+StatefulShellBranch _reportsBranch() => StatefulShellBranch(
+  routes: <RouteBase>[
+    GoRoute(
+      path: AppRoutes.reports,
+      name: AppRouteNames.reports,
+      builder: (BuildContext context, GoRouterState state) =>
+          const ReportsHomePage(),
+      routes: <RouteBase>[
+        GoRoute(
+          path: 'daily',
+          name: AppRouteNames.reportsDaily,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CollectionReportPage(type: ReportType.dailyCollection),
+        ),
+        GoRoute(
+          path: 'weekly',
+          name: AppRouteNames.reportsWeekly,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CollectionReportPage(type: ReportType.weeklyCollection),
+        ),
+        GoRoute(
+          path: 'monthly',
+          name: AppRouteNames.reportsMonthly,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CollectionReportPage(type: ReportType.monthlyCollection),
+        ),
+        GoRoute(
+          path: 'missed',
+          name: AppRouteNames.reportsMissed,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CollectionReportPage(type: ReportType.missedCollections),
+        ),
+        GoRoute(
+          path: 'payment-history',
+          name: AppRouteNames.reportsPaymentHistory,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CollectionReportPage(type: ReportType.paymentHistory),
+        ),
+        GoRoute(
+          path: 'outstanding',
+          name: AppRouteNames.reportsOutstanding,
+          builder: (BuildContext context, GoRouterState state) =>
+              const OutstandingReportPage(),
+        ),
+        GoRoute(
+          path: 'cash-summary',
+          name: AppRouteNames.reportsCashSummary,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CashSummaryPage(),
+        ),
+        GoRoute(
+          path: 'collector-performance',
+          name: AppRouteNames.reportsCollectorPerformance,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CollectorPerformancePage(),
+        ),
+        GoRoute(
+          path: 'customer-ledger',
+          name: AppRouteNames.reportsCustomerLedger,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CustomerLedgerPage(),
+          routes: <RouteBase>[
+            GoRoute(
+              path: ':customerId',
+              name: AppRouteNames.reportsCustomerLedgerDetails,
+              builder: (BuildContext context, GoRouterState state) =>
+                  CustomerLedgerPage(
+                    customerId: state.pathParameters['customerId'],
                   ),
             ),
           ],
