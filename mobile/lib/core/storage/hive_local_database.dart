@@ -12,6 +12,8 @@ abstract interface class LocalDatabase {
 
   Box<Object?> get customers;
 
+  Box<Object?> get collections;
+
   Future<void> close();
 
   Future<void> initialize();
@@ -24,6 +26,10 @@ final class HiveLocalDatabase implements LocalDatabase {
   Box<Object?>? _preferences;
   Box<Object?>? _syncQueue;
   Box<Object?>? _customers;
+  Box<Object?>? _collections;
+
+  @override
+  Box<Object?> get collections => _requireBox(_collections);
 
   @override
   Box<Object?> get customers => _requireBox(_customers);
@@ -39,6 +45,7 @@ final class HiveLocalDatabase implements LocalDatabase {
     await _preferences?.close();
     await _syncQueue?.close();
     await _customers?.close();
+    await _collections?.close();
   }
 
   @override
@@ -55,6 +62,10 @@ final class HiveLocalDatabase implements LocalDatabase {
     );
     _customers = await Hive.openBox<Object?>(
       AppConstants.customersBox,
+      encryptionCipher: cipher,
+    );
+    _collections = await Hive.openBox<Object?>(
+      AppConstants.collectionsBox,
       encryptionCipher: cipher,
     );
   }

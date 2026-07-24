@@ -8,6 +8,13 @@ import 'package:vasool_os/features/authentication/presentation/controllers/authe
 import 'package:vasool_os/features/authentication/presentation/pages/authentication_splash_page.dart';
 import 'package:vasool_os/features/authentication/presentation/pages/login_page.dart';
 import 'package:vasool_os/features/authentication/presentation/widgets/logout_button.dart';
+import 'package:vasool_os/features/collection/presentation/pages/collection_calendar_page.dart';
+import 'package:vasool_os/features/collection/presentation/pages/collection_details_page.dart';
+import 'package:vasool_os/features/collection/presentation/pages/collection_history_page.dart';
+import 'package:vasool_os/features/collection/presentation/pages/offline_queue_page.dart';
+import 'package:vasool_os/features/collection/presentation/pages/payment_entry_page.dart';
+import 'package:vasool_os/features/collection/presentation/pages/pending_collections_page.dart';
+import 'package:vasool_os/features/collection/presentation/pages/today_collections_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/add_customer_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/customer_details_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/customer_list_page.dart';
@@ -73,12 +80,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             title: (AppLocalizations value) => value.dashboard,
           ),
           _customerBranch(),
-          _branch(
-            path: AppRoutes.collections,
-            name: AppRouteNames.collections,
-            icon: Icons.payments_outlined,
-            title: (AppLocalizations value) => value.collections,
-          ),
+          _collectionBranch(),
           _branch(
             path: AppRoutes.reports,
             name: AppRouteNames.reports,
@@ -131,6 +133,61 @@ StatefulShellBranch _customerBranch() => StatefulShellBranch(
               builder: (BuildContext context, GoRouterState state) =>
                   EditCustomerPage(
                     customerId: state.pathParameters['customerId']!,
+                  ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
+
+StatefulShellBranch _collectionBranch() => StatefulShellBranch(
+  routes: <RouteBase>[
+    GoRoute(
+      path: AppRoutes.collections,
+      name: AppRouteNames.collections,
+      builder: (BuildContext context, GoRouterState state) =>
+          const TodayCollectionsPage(),
+      routes: <RouteBase>[
+        GoRoute(
+          path: 'pending',
+          name: AppRouteNames.pendingCollections,
+          builder: (BuildContext context, GoRouterState state) =>
+              const PendingCollectionsPage(),
+        ),
+        GoRoute(
+          path: 'history',
+          name: AppRouteNames.collectionHistory,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CollectionHistoryPage(),
+        ),
+        GoRoute(
+          path: 'calendar',
+          name: AppRouteNames.collectionCalendar,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CollectionCalendarPage(),
+        ),
+        GoRoute(
+          path: 'offline',
+          name: AppRouteNames.collectionOfflineQueue,
+          builder: (BuildContext context, GoRouterState state) =>
+              const OfflineQueuePage(),
+        ),
+        GoRoute(
+          path: ':collectionId',
+          name: AppRouteNames.collectionDetails,
+          builder: (BuildContext context, GoRouterState state) =>
+              CollectionDetailsPage(
+                collectionId: state.pathParameters['collectionId']!,
+              ),
+          routes: <RouteBase>[
+            GoRoute(
+              path: 'payment',
+              name: AppRouteNames.collectionPayment,
+              builder: (BuildContext context, GoRouterState state) =>
+                  PaymentEntryPage(
+                    collectionId: state.pathParameters['collectionId']!,
                   ),
             ),
           ],
