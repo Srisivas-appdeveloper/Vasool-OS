@@ -45,6 +45,6 @@ dist/
 *.egg-info/
 
 # Test and tool output
-test-results/
-reports/
+/test-results/
+/reports/
 *.log

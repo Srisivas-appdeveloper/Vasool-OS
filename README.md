@@ -6,7 +6,7 @@ Vasool OS is **not lending software**. It does not originate, underwrite, price,
 
 ## Project Status
 
-The repository is in its architecture and product-definition phase. The approved [Product Vision](docs/01_PRODUCT_VISION.md) is the current source of truth. Mobile and backend application scaffolds will be generated only after the relevant architecture, database, API, security, and testing documents are approved.
+The approved [Product Vision](docs/01_PRODUCT_VISION.md) is the product source of truth. Phase 1 now includes a foundation-only Flutter application under `mobile/`; business features remain deferred. Backend application scaffolding will follow its approved architecture and API boundaries.
 
 ## Product Experience Direction
 
