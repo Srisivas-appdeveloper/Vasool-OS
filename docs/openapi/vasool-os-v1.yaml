@@ -1,0 +1,3867 @@
+openapi: 3.1.0
+info:
+  title: Vasool OS API
+  version: 1.0.0
+  summary: Offline-first recurring collection management API
+  description: |
+    Canonical REST contract for Vasool OS. Vasool OS records recurring
+    collections; it is not lending software. All financial amounts are exact
+    decimal strings and all timestamps are RFC 3339 UTC timestamps.
+  contact:
+    name: Vasool OS Engineering
+  license:
+    name: Proprietary
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+servers:
+  - url: /api/v1
+    description: Current HTTPS origin
+tags:
+  - name: Authentication
+  - name: Customers
+  - name: Collections
+  - name: Dashboard
+  - name: Reports
+  - name: Settings
+  - name: Notifications
+  - name: Sync
+
+paths:
+  /auth/login:
+    post:
+      tags: [Authentication]
+      operationId: login
+      summary: Authenticate a user and create a session
+      description: |
+        Verifies credentials, registers or updates the device, and returns a
+        short-lived access token plus a rotating refresh token. Failed
+        authentication never reveals whether an account exists.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/DeviceIdOptional"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+            examples:
+              password:
+                value:
+                  identifier: collector@example.com
+                  password: correct-horse-battery-staple
+                  device:
+                    installation_id: 019c7a39-4f21-7bf2-b244-07eb12342810
+                    platform: android
+                    app_version: 1.0.0
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthEnvelope"
+              examples:
+                success:
+                  value:
+                    data:
+                      token_type: Bearer
+                      access_token: eyJhbGciOi...
+                      expires_in: 900
+                      refresh_token: rt_8xJ...
+                      refresh_expires_in: 2592000
+                      session_id: 019c7a3b-90bd-7b21-946a-52555df98df4
+                      user:
+                        id: 019c79f1-6df1-780c-a352-e354e883ec91
+                        display_name: Arul Kumar
+                        email: collector@example.com
+                        phone_e164: "+919876543210"
+                        status: active
+                        version: 3
+                      businesses:
+                        - id: 019c79f8-9c57-769a-b9e6-f52eb51322c1
+                          name: Arul Daily Collections
+                          roles: [collector]
+                    meta:
+                      request_id: 019c7a3b-aebf-75a9-b362-c8a73cc18826
+                      timestamp: "2026-07-24T04:30:00Z"
+                      api_version: v1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/InvalidCredentials"
+        "423":
+          $ref: "#/components/responses/AccountLocked"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      x-permissions: []
+      x-business-rules:
+        - Password comparison uses an approved adaptive hash.
+        - A locked or disabled account cannot create a session.
+        - Access tokens expire after 15 minutes by default.
+        - Refresh tokens are returned once and stored hashed by the server.
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      operationId: logout
+      summary: Revoke the current session
+      description: Revokes the active refresh-token family and session.
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogoutRequest"
+            examples:
+              all_devices:
+                value:
+                  all_sessions: false
+      responses:
+        "200":
+          $ref: "#/components/responses/MutationAccepted"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+      security:
+        - bearerAuth: []
+      x-permissions: [auth.logout]
+      x-business-rules:
+        - Logout is idempotent.
+        - all_sessions=true revokes every session for the authenticated user.
+
+  /auth/refresh:
+    post:
+      tags: [Authentication]
+      operationId: refreshSession
+      summary: Rotate a refresh token
+      description: |
+        Exchanges an unexpired refresh token for a new access token and refresh
+        token. Reuse of an already rotated token revokes its entire family.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/DeviceIdRequired"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+            examples:
+              refresh:
+                value:
+                  refresh_token: rt_8xJbR5QmJ8p0x2V7cN6aL4sT9uK3wZ1d
+      responses:
+        "200":
+          description: Token rotated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/InvalidRefreshToken"
+        "409":
+          $ref: "#/components/responses/TokenReuseDetected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      x-permissions: []
+      x-business-rules:
+        - Rotation is single use and atomic.
+        - Device and session must match the refresh token.
+
+  /auth/profile:
+    get:
+      tags: [Authentication]
+      operationId: getProfile
+      summary: Get the authenticated profile
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+      responses:
+        "200":
+          description: Current user profile and memberships
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+      security:
+        - bearerAuth: []
+      x-permissions: [profile.read]
+      x-business-rules:
+        - Disabled memberships are omitted.
+    put:
+      tags: [Authentication]
+      operationId: updateProfile
+      summary: Update the authenticated profile
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdateRequest"
+            examples:
+              update:
+                value:
+                  display_name: Arul Kumar
+                  locale: ta-IN
+      responses:
+        "200":
+          description: Profile updated
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
+      security:
+        - bearerAuth: []
+      x-permissions: [profile.update]
+      x-business-rules:
+        - Email and phone verification use separate future verification flows.
+
+  /auth/change-password:
+    post:
+      tags: [Authentication]
+      operationId: changePassword
+      summary: Change the authenticated user's password
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+            examples:
+              change:
+                value:
+                  current_password: current-secret
+                  new_password: a-new-long-secret-phrase
+                  revoke_other_sessions: true
+      responses:
+        "200":
+          $ref: "#/components/responses/MutationAccepted"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+        - bearerAuth: []
+      x-permissions: [profile.change_password]
+      x-business-rules:
+        - The new password must not equal the current password.
+        - Other refresh-token families are revoked when requested.
+
+  /auth/forgot-password:
+    post:
+      tags: [Authentication]
+      operationId: forgotPassword
+      summary: Start password recovery
+      description: Always returns 202 to prevent account enumeration.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordRequest"
+            examples:
+              email:
+                value:
+                  identifier: collector@example.com
+      responses:
+        "202":
+          $ref: "#/components/responses/MutationAccepted"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      x-permissions: []
+      x-business-rules:
+        - The response is identical for known and unknown identifiers.
+        - Recovery tokens are short lived, single use, and stored hashed.
+
+  /customers:
+    get:
+      tags: [Customers]
+      operationId: listCustomers
+      summary: List customers visible to the caller
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/CustomerStatus"
+        - $ref: "#/components/parameters/BranchId"
+        - $ref: "#/components/parameters/CollectorId"
+        - name: q
+          in: query
+          description: Customer code, normalized phone, or display-name search.
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 100
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [display_name, -display_name, created_at, -created_at, customer_code]
+            default: display_name
+        - name: updated_after
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Cursor-paginated customers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerListEnvelope"
+              examples:
+                page:
+                  value:
+                    data:
+                      items:
+                        - id: 019c7a50-39f9-7d56-b658-47cfd32ef136
+                          customer_code: C-1042
+                          display_name: Meena Stores
+                          status: active
+                          primary_phone: "+919876543211"
+                          branch_id: 019c79ff-3452-7686-b952-538539010e5f
+                          version: 7
+                      page:
+                        limit: 50
+                        next_cursor: eyJpZCI6IjAxOW...
+                        has_more: true
+                    meta:
+                      request_id: 019c7a52-14b7-7100-a13f-8e15a7866bf8
+                      timestamp: "2026-07-24T04:35:00Z"
+                      api_version: v1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [customers.read]
+      x-business-rules:
+        - Collectors see only currently assigned customers unless granted broader access.
+        - Soft-deleted customers are excluded.
+    post:
+      tags: [Customers]
+      operationId: createCustomer
+      summary: Create a customer
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/DeviceIdOptional"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerCreateRequest"
+            examples:
+              customer:
+                value:
+                  id: 019c7a50-39f9-7d56-b658-47cfd32ef136
+                  customer_code: C-1042
+                  display_name: Meena Stores
+                  branch_id: 019c79ff-3452-7686-b952-538539010e5f
+                  onboarding_date: "2026-07-24"
+                  contacts:
+                    - contact_type: phone
+                      value: "+919876543211"
+                      is_primary: true
+                  addresses:
+                    - address_type: business
+                      line1: 12 Market Road
+                      city: Coimbatore
+                      postal_code: "641001"
+                      country_code: IN
+                      is_primary: true
+      responses:
+        "201":
+          description: Customer created
+          headers:
+            Location:
+              schema:
+                type: string
+              example: /api/v1/customers/019c7a50-39f9-7d56-b658-47cfd32ef136
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+      security:
+        - bearerAuth: []
+      x-permissions: [customers.create]
+      x-business-rules:
+        - Client-generated UUIDs are accepted for offline creation.
+        - Customer code and primary contact uniqueness are evaluated within the business.
+
+  /customers/{id}:
+    parameters:
+      - $ref: "#/components/parameters/CustomerId"
+    get:
+      tags: [Customers]
+      operationId: getCustomer
+      summary: Get a customer and active profile details
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - name: include
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [addresses, contacts, notes, documents, active_plan, assignment]
+          style: form
+          explode: false
+      responses:
+        "200":
+          description: Customer detail
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      security:
+        - bearerAuth: []
+      x-permissions: [customers.read]
+      x-business-rules:
+        - A soft-deleted customer responds with 404 to ordinary callers.
+    put:
+      tags: [Customers]
+      operationId: updateCustomer
+      summary: Replace mutable customer profile fields
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/DeviceIdOptional"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerUpdateRequest"
+            examples:
+              update:
+                value:
+                  customer_code: C-1042
+                  display_name: Meena Super Stores
+                  branch_id: 019c79ff-3452-7686-b952-538539010e5f
+                  status: active
+      responses:
+        "200":
+          description: Customer updated
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
+      security:
+        - bearerAuth: []
+      x-permissions: [customers.update]
+      x-business-rules:
+        - Payment schedules and collection history cannot be changed through this operation.
+    delete:
+      tags: [Customers]
+      operationId: deleteCustomer
+      summary: Soft-delete a customer
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - name: reason
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 3
+            maxLength: 240
+      responses:
+        "200":
+          $ref: "#/components/responses/MutationAccepted"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
+      security:
+        - bearerAuth: []
+      x-permissions: [customers.delete]
+      x-business-rules:
+        - Deletion writes a tombstone and audit event; financial history is retained.
+        - Active payment schedules must first be closed or transferred.
+
+  /customers/search:
+    get:
+      tags: [Customers]
+      operationId: searchCustomers
+      summary: Search customers for fast field lookup
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 100
+        - $ref: "#/components/parameters/BranchId"
+        - $ref: "#/components/parameters/CollectorId"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 25
+            default: 10
+      responses:
+        "200":
+          description: Ranked customer matches
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerSearchEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [customers.read]
+      x-business-rules:
+        - Exact customer-code and phone matches rank ahead of fuzzy name matches.
+        - The endpoint must meet the 150 ms customer-search performance budget at p95.
+
+  /customers/history:
+    get:
+      tags: [Customers]
+      operationId: getCustomerHistory
+      summary: Get the chronological history for one customer
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - name: customer_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: event_type
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [collection, adjustment, occurrence, note, assignment, profile_change]
+          style: form
+          explode: false
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Cursor-paginated customer timeline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      security:
+        - bearerAuth: []
+      x-permissions: [customers.history.read]
+      x-business-rules:
+        - History is ordered newest first using keyset pagination.
+        - Adjustments are separate events and do not overwrite original collections.
+
+  /collections/today:
+    get:
+      tags: [Collections]
+      operationId: getTodaysCollections
+      summary: Get today's collection worklist
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/BranchId"
+        - $ref: "#/components/parameters/CollectorId"
+        - name: business_date
+          in: query
+          description: Defaults to today in the business time zone.
+          schema:
+            type: string
+            format: date
+        - name: status
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/OccurrenceStatus"
+          style: form
+          explode: false
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [customer_name, scheduled_for, -remaining_amount]
+            default: customer_name
+      responses:
+        "200":
+          description: Today's occurrence worklist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TodayCollectionsEnvelope"
+              examples:
+                worklist:
+                  value:
+                    data:
+                      items:
+                        - occurrence_id: 019c7a82-04ac-7872-b007-f6b15026a1c2
+                          customer_id: 019c7a50-39f9-7d56-b658-47cfd32ef136
+                          customer_name: Meena Stores
+                          scheduled_for: "2026-07-24"
+                          expected_amount: "500.00"
+                          received_amount: "0.00"
+                          remaining_amount: "500.00"
+                          currency: INR
+                          status: pending
+                          version: 1
+                      page:
+                        limit: 50
+                        next_cursor: null
+                        has_more: false
+                    meta:
+                      request_id: 019c7a83-458b-7665-af0b-810fc44152d7
+                      timestamp: "2026-07-24T05:00:00Z"
+                      api_version: v1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [collections.worklist.read]
+      x-business-rules:
+        - Business date is derived from the business time zone and financial-day boundary.
+        - Collectors see assigned occurrences unless granted branch-wide access.
+
+  /collections:
+    post:
+      tags: [Collections]
+      operationId: recordCollection
+      summary: Record receipt of money
+      description: |
+        Creates an immutable Collection against an expected Occurrence. This
+        endpoint is safe to retry with the same Idempotency-Key and
+        client_mutation_id.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/DeviceIdRequired"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CollectionCreateRequest"
+            examples:
+              cash:
+                value:
+                  id: 019c7a88-85bb-7f45-8d3c-b4b049e7abe8
+                  client_mutation_id: 019c7a88-5e17-7485-9559-9573baf5f418
+                  occurrence_id: 019c7a82-04ac-7872-b007-f6b15026a1c2
+                  customer_id: 019c7a50-39f9-7d56-b658-47cfd32ef136
+                  amount_received: "500.00"
+                  currency: INR
+                  payment_method: cash
+                  collected_at: "2026-07-24T04:58:41Z"
+                  outcome: full
+                  note: Collected at shop
+      responses:
+        "201":
+          description: Collection recorded
+          headers:
+            Location:
+              schema:
+                type: string
+              example: /api/v1/collections/019c7a88-85bb-7f45-8d3c-b4b049e7abe8
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/BusinessRuleViolation"
+      security:
+        - bearerAuth: []
+      x-permissions: [collections.create]
+      x-business-rules:
+        - Amount must be positive and use the occurrence currency.
+        - The occurrence is locked while totals and pending projections update.
+        - A missed payment is never represented by a zero-value collection.
+        - Financial fields cannot be edited after creation.
+
+  /collections/{id}:
+    parameters:
+      - $ref: "#/components/parameters/CollectionId"
+    put:
+      tags: [Collections]
+      operationId: updateCollectionMetadata
+      summary: Update non-financial collection metadata or void the collection
+      description: |
+        This required compatibility endpoint cannot change customer,
+        occurrence, amount, currency, method, collector, or collection time.
+        Financial corrections require an Adjustment workflow.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CollectionUpdateRequest"
+            examples:
+              note:
+                value:
+                  note: Corrected spelling in collection note
+                  receipt_number: R-2026-00831
+              void:
+                value:
+                  status: voided
+                  void_reason: Duplicate entry confirmed by supervisor
+      responses:
+        "200":
+          description: Collection metadata updated
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
+        "422":
+          $ref: "#/components/responses/BusinessRuleViolation"
+      security:
+        - bearerAuth: []
+      x-permissions: [collections.update_metadata]
+      x-business-rules:
+        - Voiding requires collections.void in addition to update_metadata.
+        - Voiding records actor, time, reason, audit event, and occurrence recalculation.
+
+  /collections/history:
+    get:
+      tags: [Collections]
+      operationId: getCollectionHistory
+      summary: List collection and adjustment history
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - name: customer_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/CollectorId"
+        - $ref: "#/components/parameters/BranchId"
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: payment_method
+          in: query
+          schema:
+            $ref: "#/components/schemas/PaymentMethod"
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [recorded, voided, reversed]
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [-collected_at, collected_at]
+            default: -collected_at
+      responses:
+        "200":
+          description: Collection history with effective adjusted amounts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionListEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [collections.history.read]
+      x-business-rules:
+        - At least one date or entity filter is required for ranges over 31 days.
+        - Original and effective adjusted amounts are both returned.
+
+  /collections/partial-payment:
+    post:
+      tags: [Collections]
+      operationId: recordPartialPayment
+      summary: Record a payment below the remaining occurrence amount
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/DeviceIdRequired"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartialPaymentRequest"
+            examples:
+              partial:
+                value:
+                  id: 019c7a90-7a95-7974-aa27-a422e7a3c88c
+                  client_mutation_id: 019c7a90-6611-7924-a63b-08b54fac3b4c
+                  occurrence_id: 019c7a82-04ac-7872-b007-f6b15026a1c2
+                  customer_id: 019c7a50-39f9-7d56-b658-47cfd32ef136
+                  amount_received: "200.00"
+                  currency: INR
+                  payment_method: upi
+                  collected_at: "2026-07-24T05:02:00Z"
+                  outcome: partial
+                  note: Customer will pay balance tomorrow
+      responses:
+        "201":
+          description: Partial collection recorded and occurrence recalculated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionWithOccurrenceEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/BusinessRuleViolation"
+      security:
+        - bearerAuth: []
+      x-permissions: [collections.create]
+      x-business-rules:
+        - Amount must be less than the remaining amount at commit time.
+        - The occurrence becomes partial and remains in the pending worklist.
+
+  /collections/missed-payment:
+    post:
+      tags: [Collections]
+      operationId: markMissedPayment
+      summary: Resolve an occurrence as missed or defer its next attempt
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/DeviceIdRequired"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MissedPaymentRequest"
+            examples:
+              unavailable:
+                value:
+                  client_mutation_id: 019c7a95-91fc-716e-a8bc-a741159b82a5
+                  occurrence_id: 019c7a82-04ac-7872-b007-f6b15026a1c2
+                  reason_code: customer_unavailable
+                  note: Shop closed
+                  resolution: defer
+                  next_attempt_on: "2026-07-25"
+                  recorded_at: "2026-07-24T05:05:00Z"
+      responses:
+        "200":
+          description: Occurrence updated without creating a Collection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OccurrenceEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
+      security:
+        - bearerAuth: []
+      x-permissions: [collections.mark_missed]
+      x-business-rules:
+        - No zero-value collection is created.
+        - defer keeps the occurrence pending; skip resolves it with zero received.
+
+  /collections/pending:
+    get:
+      tags: [Collections]
+      operationId: listPendingCollections
+      summary: List pending, partial, overdue, or deferred occurrences
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/BranchId"
+        - $ref: "#/components/parameters/CollectorId"
+        - name: status
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [pending, partial, overdue, deferred]
+          style: form
+          explode: false
+        - name: due_before
+          in: query
+          schema:
+            type: string
+            format: date
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [scheduled_for, -remaining_amount, customer_name]
+            default: scheduled_for
+      responses:
+        "200":
+          description: Pending worklist projection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PendingListEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [collections.pending.read]
+      x-business-rules:
+        - Values come from a rebuildable projection; collection facts remain authoritative.
+
+  /dashboard/summary:
+    get:
+      tags: [Dashboard]
+      operationId: getDashboardSummary
+      summary: Get KPI totals for a business date or date range
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/BranchId"
+        - $ref: "#/components/parameters/CollectorId"
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Dashboard KPI summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummaryEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [dashboard.read]
+      x-business-rules:
+        - Default range is the current business date.
+        - Response states its data watermark and whether it is final.
+
+  /dashboard/charts:
+    get:
+      tags: [Dashboard]
+      operationId: getDashboardCharts
+      summary: Get bounded chart series
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/BranchId"
+        - $ref: "#/components/parameters/CollectorId"
+        - name: metric
+          in: query
+          required: true
+          schema:
+            type: array
+            minItems: 1
+            maxItems: 5
+            items:
+              type: string
+              enum: [expected, collected, pending, expenses, completion_rate]
+          style: form
+          explode: false
+        - name: interval
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [day, week, month]
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Chart series and watermark
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChartEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [dashboard.read]
+      x-business-rules:
+        - Maximum range is 366 days for day interval and five years otherwise.
+
+  /dashboard/recent:
+    get:
+      tags: [Dashboard]
+      operationId: getRecentActivity
+      summary: Get recent authorized business activity
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/BranchId"
+        - $ref: "#/components/parameters/CollectorId"
+        - name: types
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [collection, adjustment, customer, assignment, expense]
+          style: form
+          explode: false
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecentActivityEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [dashboard.read]
+      x-business-rules:
+        - Activity fields are filtered by the caller's entity permissions.
+
+  /reports/daily:
+    get:
+      tags: [Reports]
+      operationId: getDailyReport
+      summary: Get daily collection report rows
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - $ref: "#/components/parameters/BranchId"
+        - $ref: "#/components/parameters/CollectorId"
+        - name: group_by
+          in: query
+          schema:
+            type: string
+            enum: [business, branch, collector]
+            default: business
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Daily report rows and totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportEnvelope"
+              examples:
+                daily:
+                  value:
+                    data:
+                      report_type: daily
+                      from: "2026-07-24"
+                      to: "2026-07-24"
+                      currency: INR
+                      rows:
+                        - period: "2026-07-24"
+                          expected_count: 84
+                          completed_count: 72
+                          partial_count: 4
+                          pending_count: 8
+                          expected_amount: "42000.00"
+                          collected_amount: "37200.00"
+                          pending_amount: "4800.00"
+                          expense_amount: "650.00"
+                      totals:
+                        period: total
+                        expected_count: 84
+                        completed_count: 72
+                        partial_count: 4
+                        pending_count: 8
+                        expected_amount: "42000.00"
+                        collected_amount: "37200.00"
+                        pending_amount: "4800.00"
+                        expense_amount: "650.00"
+                      source_watermark: "2026-07-24T05:10:00Z"
+                      is_final: false
+                    meta:
+                      request_id: 019c7aae-bc8b-7eae-b1c2-a60f9c9a6bac
+                      timestamp: "2026-07-24T05:10:02Z"
+                      api_version: v1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [reports.daily.read]
+      x-business-rules:
+        - Maximum synchronous range is 93 days.
+        - Finalized snapshots remain explainable through source watermark and version.
+
+  /reports/weekly:
+    get:
+      tags: [Reports]
+      operationId: getWeeklyReport
+      summary: Get ISO-week collection report rows
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - $ref: "#/components/parameters/BranchId"
+        - $ref: "#/components/parameters/CollectorId"
+        - name: group_by
+          in: query
+          schema:
+            type: string
+            enum: [business, branch, collector]
+            default: business
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Weekly report rows and totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [reports.weekly.read]
+      x-business-rules:
+        - Weeks use ISO 8601 Monday-to-Sunday boundaries in the business time zone.
+        - Maximum synchronous range is two years.
+
+  /reports/monthly:
+    get:
+      tags: [Reports]
+      operationId: getMonthlyReport
+      summary: Get calendar-month collection report rows
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - name: from_month
+          in: query
+          required: true
+          description: First day of the first requested month.
+          schema:
+            type: string
+            format: date
+        - name: to_month
+          in: query
+          required: true
+          description: First day of the last requested month.
+          schema:
+            type: string
+            format: date
+        - $ref: "#/components/parameters/BranchId"
+        - $ref: "#/components/parameters/CollectorId"
+        - name: group_by
+          in: query
+          schema:
+            type: string
+            enum: [business, branch, collector]
+            default: business
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Monthly report rows and totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [reports.monthly.read]
+      x-business-rules:
+        - Month parameters must be the first day of their month.
+        - Maximum synchronous range is five years.
+
+  /reports/customer:
+    get:
+      tags: [Reports]
+      operationId: getCustomerReport
+      summary: Get one customer's expected and received history
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - name: customer_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: include
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [occurrences, collections, adjustments, notes]
+          style: form
+          explode: false
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Customer report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerReportEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+      security:
+        - bearerAuth: []
+      x-permissions: [reports.customer.read]
+      x-business-rules:
+        - Original collection facts and adjustments are both visible.
+        - Notes require customers.notes.read in addition to report permission.
+
+  /reports/export:
+    get:
+      tags: [Reports]
+      operationId: exportReport
+      summary: Queue a report export
+      description: Returns an asynchronous export job; it never streams large exports.
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - name: report_type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [daily, weekly, monthly, customer, collection, pending]
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [csv, xlsx, pdf]
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - $ref: "#/components/parameters/BranchId"
+        - $ref: "#/components/parameters/CollectorId"
+        - name: customer_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "202":
+          description: Export job queued
+          headers:
+            Location:
+              schema:
+                type: string
+              example: /api/v1/reports/exports/019c7ab8-b98a-733d-a6ee-82e0c6a15ec5
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportJobEnvelope"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+      security:
+        - bearerAuth: []
+      x-permissions: [reports.export]
+      x-business-rules:
+        - Export rows are tenant and permission filtered.
+        - Download URLs are short-lived, signed, and delivered through notifications.
+
+  /settings:
+    get:
+      tags: [Settings]
+      operationId: getSettings
+      summary: Get effective business and user settings
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - name: scope
+          in: query
+          schema:
+            type: string
+            enum: [effective, business, user]
+            default: effective
+      responses:
+        "200":
+          description: Effective settings
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SettingsEnvelope"
+              examples:
+                settings:
+                  value:
+                    data:
+                      scope: effective
+                      values:
+                        appearance.theme: system
+                        localization.language: ta
+                        notifications.collection_reminders: true
+                        collection.default_payment_method: cash
+                      schema_version: 1
+                      version: 12
+                    meta:
+                      request_id: 019c7abe-caf6-7042-889a-9725759d281d
+                      timestamp: "2026-07-24T05:15:00Z"
+                      api_version: v1
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [settings.read]
+      x-business-rules:
+        - Effective values merge approved defaults, business values, and user overrides.
+        - Sensitive server settings are never returned.
+    put:
+      tags: [Settings]
+      operationId: updateSettings
+      summary: Update settings in one scope
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsUpdateRequest"
+            examples:
+              user:
+                value:
+                  scope: user
+                  values:
+                    appearance.theme: dark
+                    localization.language: ta
+      responses:
+        "200":
+          description: Settings updated
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SettingsEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
+      security:
+        - bearerAuth: []
+      x-permissions: [settings.update]
+      x-business-rules:
+        - Business-scope updates require settings.business.update.
+        - Unknown or read-only keys are rejected atomically.
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      summary: List the authenticated user's notifications
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - name: unread_only
+          in: query
+          schema:
+            type: boolean
+            default: false
+        - name: type
+          in: query
+          schema:
+            type: string
+            maxLength: 80
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Cursor-paginated notifications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationListEnvelope"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [notifications.read]
+      x-business-rules:
+        - Users can read only their own notifications.
+
+  /notifications/read:
+    put:
+      tags: [Notifications]
+      operationId: markNotificationsRead
+      summary: Mark selected notifications or all visible notifications as read
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationsReadRequest"
+            examples:
+              selected:
+                value:
+                  notification_ids:
+                    - 019c7ac7-eb5f-779f-8cb8-4299895ec358
+                  read_at: "2026-07-24T05:20:00Z"
+              all:
+                value:
+                  all: true
+                  before: "2026-07-24T05:20:00Z"
+                  read_at: "2026-07-24T05:20:00Z"
+      responses:
+        "200":
+          $ref: "#/components/responses/MutationAccepted"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+      security:
+        - bearerAuth: []
+      x-permissions: [notifications.update]
+      x-business-rules:
+        - The operation is idempotent and ignores already-read notifications.
+
+  /sync/upload:
+    post:
+      tags: [Sync]
+      operationId: uploadSyncMutations
+      summary: Upload an ordered batch of offline mutations
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/DeviceIdRequired"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncUploadRequest"
+            examples:
+              batch:
+                value:
+                  batch_id: 019c7ad0-582c-7f41-ac81-68758173bf25
+                  client_time: "2026-07-24T05:25:00Z"
+                  mutations:
+                    - mutation_id: 019c7a88-5e17-7485-9559-9573baf5f418
+                      entity_type: collection
+                      entity_id: 019c7a88-85bb-7f45-8d3c-b4b049e7abe8
+                      operation: create
+                      base_version: null
+                      occurred_at: "2026-07-24T04:58:41Z"
+                      payload:
+                        occurrence_id: 019c7a82-04ac-7872-b007-f6b15026a1c2
+                        customer_id: 019c7a50-39f9-7d56-b658-47cfd32ef136
+                        amount_received: "500.00"
+                        currency: INR
+                        payment_method: cash
+      responses:
+        "200":
+          description: Per-mutation outcomes; the batch may contain conflicts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncUploadEnvelope"
+              examples:
+                applied:
+                  value:
+                    data:
+                      batch_id: 019c7ad0-582c-7f41-ac81-68758173bf25
+                      results:
+                        - mutation_id: 019c7a88-5e17-7485-9559-9573baf5f418
+                          status: applied
+                          entity_id: 019c7a88-85bb-7f45-8d3c-b4b049e7abe8
+                          server_version: 1
+                          change_sequence: 98411
+                      latest_change_sequence: 98411
+                    meta:
+                      request_id: 019c7ad1-c792-7870-96d2-ad71d579064e
+                      timestamp: "2026-07-24T05:25:02Z"
+                      api_version: v1
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+        - bearerAuth: []
+      x-permissions: [sync.upload]
+      x-business-rules:
+        - Maximum 100 mutations and 1 MiB uncompressed payload per request.
+        - Mutations are processed in supplied order with independent outcomes.
+        - Replayed device mutation IDs return their stored outcome.
+        - A collection conflict never falls back to last-write-wins.
+
+  /sync/download:
+    get:
+      tags: [Sync]
+      operationId: downloadSyncChanges
+      summary: Download an ordered page of tenant changes after a cursor
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/DeviceIdRequired"
+        - name: after
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 500
+        - name: entity_types
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/SyncEntityType"
+          style: form
+          explode: false
+      responses:
+        "200":
+          description: Ordered change page and high-water mark
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncDownloadEnvelope"
+              examples:
+                page:
+                  value:
+                    data:
+                      changes:
+                        - sequence: 98411
+                          entity_type: collection
+                          entity_id: 019c7a88-85bb-7f45-8d3c-b4b049e7abe8
+                          operation: upsert
+                          entity_version: 1
+                          changed_at: "2026-07-24T05:25:01Z"
+                          payload:
+                            amount_received: "500.00"
+                            currency: INR
+                            status: recorded
+                      next_cursor: 98411
+                      high_watermark: 98411
+                      has_more: false
+                    meta:
+                      request_id: 019c7ad5-9061-77e4-b797-283407a97fe1
+                      timestamp: "2026-07-24T05:26:00Z"
+                      api_version: v1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "410":
+          $ref: "#/components/responses/SyncCursorExpired"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+      security:
+        - bearerAuth: []
+      x-permissions: [sync.download]
+      x-business-rules:
+        - Changes are strictly ascending by sequence.
+        - Delete operations carry tombstones.
+        - An expired cursor requires a full resynchronization.
+
+  /sync/conflicts:
+    post:
+      tags: [Sync]
+      operationId: resolveSyncConflicts
+      summary: Submit explicit resolutions for eligible sync conflicts
+      parameters:
+        - $ref: "#/components/parameters/BusinessId"
+        - $ref: "#/components/parameters/RequestId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/DeviceIdRequired"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConflictResolutionRequest"
+            examples:
+              customer_merge:
+                value:
+                  resolutions:
+                    - conflict_id: 019c7add-18cc-762d-9aa8-65d9cbe7af33
+                      strategy: merge
+                      server_version: 9
+                      merged_fields:
+                        display_name: Meena Super Stores
+      responses:
+        "200":
+          description: Per-conflict outcomes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictResolutionEnvelope"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/BusinessRuleViolation"
+      security:
+        - bearerAuth: []
+      x-permissions: [sync.conflicts.resolve]
+      x-business-rules:
+        - Financial conflicts cannot use client_wins or arbitrary merge.
+        - Delete tombstones win over stale edits unless an authorized restore exists.
+        - Every resolution creates audit evidence.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived JWT access token.
+
+  headers:
+    ETag:
+      description: Strong entity version tag used with If-Match.
+      schema:
+        type: string
+      example: '"7"'
+    RetryAfter:
+      description: Seconds before retrying.
+      schema:
+        type: integer
+        minimum: 1
+
+  parameters:
+    BusinessId:
+      name: X-Business-ID
+      in: header
+      required: true
+      description: Active tenant UUID; must be present in the access-token memberships.
+      schema:
+        type: string
+        format: uuid
+    RequestId:
+      name: X-Request-ID
+      in: header
+      required: false
+      description: Client-generated correlation UUID; server generates one when absent.
+      schema:
+        type: string
+        format: uuid
+    DeviceIdRequired:
+      name: X-Device-ID
+      in: header
+      required: true
+      description: Registered device UUID bound to the authenticated user.
+      schema:
+        type: string
+        format: uuid
+    DeviceIdOptional:
+      name: X-Device-ID
+      in: header
+      required: false
+      description: Registered device UUID when one is already known.
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID retained for at least 30 days with request hash and response.
+      schema:
+        type: string
+        format: uuid
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: Strong ETag from the latest representation.
+      schema:
+        type: string
+        pattern: '^"[1-9][0-9]*"$'
+      example: '"7"'
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque keyset-pagination cursor returned by the previous page.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 1024
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    CustomerStatus:
+      name: status
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [active, inactive, archived]
+    BranchId:
+      name: branch_id
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    CollectorId:
+      name: collector_id
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    CustomerId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CollectionId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    MutationAccepted:
+      description: Mutation accepted or already applied
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/MutationEnvelope"
+          examples:
+            accepted:
+              value:
+                data:
+                  status: accepted
+                  mutation_id: 019c7ae6-c356-7e9f-8845-060334a60bdd
+                meta:
+                  request_id: 019c7ae6-d239-7a30-a696-15ac917b84a9
+                  timestamp: "2026-07-24T05:30:00Z"
+                  api_version: v1
+    BadRequest:
+      description: Malformed parameter, header, or JSON
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          examples:
+            invalid_parameter:
+              value:
+                error:
+                  code: request.invalid_parameter
+                  message: One or more parameters are invalid.
+                  details:
+                    - field: to
+                      reason: must_not_precede_from
+                  retryable: false
+                meta:
+                  request_id: 019c7ae8-4708-7932-9194-12673460fe5b
+                  timestamp: "2026-07-24T05:31:00Z"
+                  api_version: v1
+    ValidationFailed:
+      description: Syntactically valid request with invalid field values
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          examples:
+            validation:
+              value:
+                error:
+                  code: request.validation_failed
+                  message: The request contains invalid values.
+                  details:
+                    - field: display_name
+                      reason: min_length
+                  retryable: false
+                meta:
+                  request_id: 019c7aea-1998-7a19-848a-169522e387f2
+                  timestamp: "2026-07-24T05:32:00Z"
+                  api_version: v1
+    InvalidCredentials:
+      description: Credentials are invalid
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          examples:
+            invalid:
+              value:
+                error:
+                  code: auth.invalid_credentials
+                  message: The credentials are invalid.
+                  details: []
+                  retryable: false
+                meta:
+                  request_id: 019c7aec-e585-7cd3-823b-66c05ab788ac
+                  timestamp: "2026-07-24T05:33:00Z"
+                  api_version: v1
+    Unauthorized:
+      description: Missing, invalid, expired, or revoked access token
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+          example: Bearer error="invalid_token"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          examples:
+            expired:
+              value:
+                error:
+                  code: auth.access_token_expired
+                  message: The access token has expired.
+                  details: []
+                  retryable: true
+                meta:
+                  request_id: 019c7aee-8361-7aa2-a66d-aa13105316ba
+                  timestamp: "2026-07-24T05:34:00Z"
+                  api_version: v1
+    InvalidRefreshToken:
+      description: Refresh token is invalid, expired, or revoked
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    TokenReuseDetected:
+      description: A rotated refresh token was reused and its family revoked
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Forbidden:
+      description: Authenticated caller lacks permission or tenant access
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          examples:
+            denied:
+              value:
+                error:
+                  code: authorization.forbidden
+                  message: You do not have permission to perform this action.
+                  details: []
+                  retryable: false
+                meta:
+                  request_id: 019c7af0-3c9b-71be-93b5-705b2918ec62
+                  timestamp: "2026-07-24T05:35:00Z"
+                  api_version: v1
+    NotFound:
+      description: Entity does not exist, is soft-deleted, or is not visible
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          examples:
+            missing:
+              value:
+                error:
+                  code: resource.not_found
+                  message: The requested resource was not found.
+                  details: []
+                  retryable: false
+                meta:
+                  request_id: 019c7af2-6ad2-74d1-b61d-af07bbe5f06e
+                  timestamp: "2026-07-24T05:36:00Z"
+                  api_version: v1
+    Conflict:
+      description: Uniqueness, state, idempotency-hash, or concurrent-write conflict
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          examples:
+            version:
+              value:
+                error:
+                  code: concurrency.conflict
+                  message: The resource changed since it was read.
+                  details:
+                    - field: version
+                      reason: stale
+                      current_version: 8
+                  retryable: false
+                meta:
+                  request_id: 019c7af4-f236-7d84-a513-8963283deae9
+                  timestamp: "2026-07-24T05:37:00Z"
+                  api_version: v1
+    PreconditionFailed:
+      description: If-Match does not match the current entity version
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    PreconditionRequired:
+      description: A current If-Match header is required
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    BusinessRuleViolation:
+      description: Domain invariant prevents the operation
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          examples:
+            overpayment:
+              value:
+                error:
+                  code: collection.amount_exceeds_remaining
+                  message: The amount exceeds the occurrence remaining amount.
+                  details:
+                    - field: amount_received
+                      reason: maximum
+                      maximum: "300.00"
+                  retryable: false
+                meta:
+                  request_id: 019c7af7-60f6-7940-83d9-7cc3c91e422f
+                  timestamp: "2026-07-24T05:38:00Z"
+                  api_version: v1
+    AccountLocked:
+      description: Account is temporarily locked
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    RateLimited:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    PayloadTooLarge:
+      description: Request exceeds configured payload or batch limits
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    SyncCursorExpired:
+      description: Sync cursor is older than retained change history
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+          examples:
+            resync:
+              value:
+                error:
+                  code: sync.full_resync_required
+                  message: The change cursor has expired; perform a full resynchronization.
+                  details:
+                    - field: cursor
+                      reason: expired_before_sequence
+                      value: 95000
+                  retryable: false
+                meta:
+                  request_id: 019c7af9-4c1a-73dc-896d-d99160f72c12
+                  timestamp: "2026-07-24T05:39:00Z"
+                  api_version: v1
+
+  schemas:
+    Uuid:
+      type: string
+      format: uuid
+    Timestamp:
+      type: string
+      format: date-time
+      examples: ["2026-07-24T05:00:00Z"]
+    Currency:
+      type: string
+      pattern: "^[A-Z]{3}$"
+      examples: [INR]
+    Money:
+      type: string
+      pattern: "^(0|[1-9][0-9]{0,13})\\.[0-9]{2}$"
+      examples: ["500.00"]
+    Version:
+      type: integer
+      format: int64
+      minimum: 1
+    PaymentMethod:
+      type: string
+      enum: [cash, upi, bank_transfer, card, cheque, other]
+    OccurrenceStatus:
+      type: string
+      enum: [pending, partial, paid, skipped, cancelled]
+    SyncEntityType:
+      type: string
+      enum:
+        - customer
+        - customer_address
+        - customer_contact
+        - customer_note
+        - collection_plan
+        - occurrence
+        - assignment
+        - collection
+        - adjustment
+        - expense
+        - notification
+        - setting
+    StandardMeta:
+      type: object
+      additionalProperties: false
+      required: [request_id, timestamp, api_version]
+      properties:
+        request_id:
+          $ref: "#/components/schemas/Uuid"
+        timestamp:
+          $ref: "#/components/schemas/Timestamp"
+        api_version:
+          type: string
+          const: v1
+        warnings:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [code, message]
+            properties:
+              code:
+                type: string
+              message:
+                type: string
+    Page:
+      type: object
+      additionalProperties: false
+      required: [limit, has_more]
+      properties:
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        next_cursor:
+          type: [string, "null"]
+        has_more:
+          type: boolean
+    ErrorDetail:
+      type: object
+      additionalProperties: true
+      required: [reason]
+      properties:
+        field:
+          type: string
+        reason:
+          type: string
+        value: {}
+    ErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required: [error, meta]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, details, retryable]
+          properties:
+            code:
+              type: string
+              pattern: "^[a-z][a-z0-9_.]+$"
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                $ref: "#/components/schemas/ErrorDetail"
+            retryable:
+              type: boolean
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    MutationEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [status, mutation_id]
+          properties:
+            status:
+              type: string
+              enum: [accepted, applied, already_applied]
+            mutation_id:
+              $ref: "#/components/schemas/Uuid"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+
+    DeviceRegistration:
+      type: object
+      additionalProperties: false
+      required: [installation_id, platform, app_version]
+      properties:
+        installation_id:
+          $ref: "#/components/schemas/Uuid"
+        platform:
+          type: string
+          enum: [android, ios]
+        app_version:
+          type: string
+          pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?$"
+        model:
+          type: string
+          maxLength: 160
+        os_version:
+          type: string
+          maxLength: 80
+        push_token:
+          type: string
+          maxLength: 4096
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [identifier, password, device]
+      properties:
+        identifier:
+          type: string
+          minLength: 3
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 1024
+          writeOnly: true
+        device:
+          $ref: "#/components/schemas/DeviceRegistration"
+    LogoutRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        all_sessions:
+          type: boolean
+          default: false
+    RefreshRequest:
+      type: object
+      additionalProperties: false
+      required: [refresh_token]
+      properties:
+        refresh_token:
+          type: string
+          minLength: 32
+          maxLength: 4096
+          writeOnly: true
+    ChangePasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [current_password, new_password]
+      properties:
+        current_password:
+          type: string
+          minLength: 8
+          maxLength: 1024
+          writeOnly: true
+        new_password:
+          type: string
+          minLength: 12
+          maxLength: 1024
+          writeOnly: true
+        revoke_other_sessions:
+          type: boolean
+          default: true
+    ForgotPasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [identifier]
+      properties:
+        identifier:
+          type: string
+          minLength: 3
+          maxLength: 254
+    ProfileUpdateRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        display_name:
+          type: string
+          minLength: 2
+          maxLength: 160
+        locale:
+          type: string
+          enum: [en-IN, ta-IN]
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, display_name, status, version]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        display_name:
+          type: string
+        email:
+          type: [string, "null"]
+          format: email
+        phone_e164:
+          type: [string, "null"]
+          pattern: "^\\+[1-9][0-9]{7,14}$"
+        locale:
+          type: string
+        status:
+          type: string
+          enum: [invited, active, locked, disabled]
+        version:
+          $ref: "#/components/schemas/Version"
+    BusinessMembership:
+      type: object
+      additionalProperties: false
+      required: [id, name, roles]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        name:
+          type: string
+        roles:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+    AuthData:
+      type: object
+      additionalProperties: false
+      required:
+        - token_type
+        - access_token
+        - expires_in
+        - refresh_token
+        - refresh_expires_in
+        - session_id
+        - user
+        - businesses
+      properties:
+        token_type:
+          type: string
+          const: Bearer
+        access_token:
+          type: string
+          writeOnly: true
+        expires_in:
+          type: integer
+          minimum: 1
+        refresh_token:
+          type: string
+          writeOnly: true
+        refresh_expires_in:
+          type: integer
+          minimum: 1
+        session_id:
+          $ref: "#/components/schemas/Uuid"
+        user:
+          $ref: "#/components/schemas/User"
+        businesses:
+          type: array
+          items:
+            $ref: "#/components/schemas/BusinessMembership"
+    AuthEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          $ref: "#/components/schemas/AuthData"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    TokenEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          $ref: "#/components/schemas/AuthData"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    ProfileData:
+      type: object
+      additionalProperties: false
+      required: [user, businesses]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        businesses:
+          type: array
+          items:
+            $ref: "#/components/schemas/BusinessMembership"
+    ProfileEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          $ref: "#/components/schemas/ProfileData"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+
+    CustomerContactInput:
+      type: object
+      additionalProperties: false
+      required: [contact_type, value]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        contact_type:
+          type: string
+          enum: [phone, email, whatsapp, other]
+        value:
+          type: string
+          minLength: 3
+          maxLength: 254
+        label:
+          type: string
+          maxLength: 80
+        is_primary:
+          type: boolean
+          default: false
+    CustomerAddressInput:
+      type: object
+      additionalProperties: false
+      required: [address_type, line1, country_code]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        address_type:
+          type: string
+          enum: [home, business, collection, other]
+        line1:
+          type: string
+          minLength: 1
+          maxLength: 240
+        line2:
+          type: [string, "null"]
+          maxLength: 240
+        locality:
+          type: [string, "null"]
+          maxLength: 120
+        city:
+          type: [string, "null"]
+          maxLength: 120
+        state:
+          type: [string, "null"]
+          maxLength: 120
+        postal_code:
+          type: [string, "null"]
+          maxLength: 20
+        country_code:
+          type: string
+          pattern: "^[A-Z]{2}$"
+        latitude:
+          type: [number, "null"]
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: [number, "null"]
+          minimum: -180
+          maximum: 180
+        is_primary:
+          type: boolean
+          default: false
+    CustomerCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [id, customer_code, display_name, onboarding_date]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        customer_code:
+          type: string
+          pattern: "^[A-Z0-9_-]{1,40}$"
+        display_name:
+          type: string
+          minLength: 2
+          maxLength: 180
+        branch_id:
+          oneOf:
+            - $ref: "#/components/schemas/Uuid"
+            - type: "null"
+        onboarding_date:
+          type: string
+          format: date
+        notes:
+          type: string
+          maxLength: 2000
+        contacts:
+          type: array
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/CustomerContactInput"
+        addresses:
+          type: array
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/CustomerAddressInput"
+    CustomerUpdateRequest:
+      type: object
+      additionalProperties: false
+      required: [customer_code, display_name, status]
+      properties:
+        customer_code:
+          type: string
+          pattern: "^[A-Z0-9_-]{1,40}$"
+        display_name:
+          type: string
+          minLength: 2
+          maxLength: 180
+        branch_id:
+          oneOf:
+            - $ref: "#/components/schemas/Uuid"
+            - type: "null"
+        status:
+          type: string
+          enum: [active, inactive, archived]
+    Customer:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - customer_code
+        - display_name
+        - status
+        - onboarding_date
+        - created_at
+        - updated_at
+        - version
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        customer_code:
+          type: string
+        display_name:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, archived]
+        branch_id:
+          oneOf:
+            - $ref: "#/components/schemas/Uuid"
+            - type: "null"
+        primary_phone:
+          type: [string, "null"]
+        onboarding_date:
+          type: string
+          format: date
+        addresses:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerAddressInput"
+        contacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerContactInput"
+        created_at:
+          $ref: "#/components/schemas/Timestamp"
+        updated_at:
+          $ref: "#/components/schemas/Timestamp"
+        version:
+          $ref: "#/components/schemas/Version"
+    CustomerSummary:
+      type: object
+      additionalProperties: false
+      required: [id, customer_code, display_name, status, version]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        customer_code:
+          type: string
+        display_name:
+          type: string
+        status:
+          type: string
+        primary_phone:
+          type: [string, "null"]
+        branch_id:
+          oneOf:
+            - $ref: "#/components/schemas/Uuid"
+            - type: "null"
+        version:
+          $ref: "#/components/schemas/Version"
+    CustomerEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          $ref: "#/components/schemas/Customer"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    CustomerListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, page]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/CustomerSummary"
+            page:
+              $ref: "#/components/schemas/Page"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    CustomerSearchResult:
+      type: object
+      additionalProperties: false
+      required: [customer, matched_on, score]
+      properties:
+        customer:
+          $ref: "#/components/schemas/CustomerSummary"
+        matched_on:
+          type: string
+          enum: [customer_code, phone, display_name]
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
+    CustomerSearchEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/CustomerSearchResult"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+
+    TimelineEvent:
+      type: object
+      additionalProperties: false
+      required: [id, event_type, occurred_at, summary, entity_version]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        event_type:
+          type: string
+          enum: [collection, adjustment, occurrence, note, assignment, profile_change]
+        occurred_at:
+          $ref: "#/components/schemas/Timestamp"
+        summary:
+          type: string
+        entity_id:
+          $ref: "#/components/schemas/Uuid"
+        entity_version:
+          $ref: "#/components/schemas/Version"
+        details:
+          type: object
+          additionalProperties: true
+    HistoryEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [customer_id, items, page]
+          properties:
+            customer_id:
+              $ref: "#/components/schemas/Uuid"
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/TimelineEvent"
+            page:
+              $ref: "#/components/schemas/Page"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+
+    CollectionCreateRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - client_mutation_id
+        - occurrence_id
+        - customer_id
+        - amount_received
+        - currency
+        - payment_method
+        - collected_at
+        - outcome
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        client_mutation_id:
+          $ref: "#/components/schemas/Uuid"
+        occurrence_id:
+          $ref: "#/components/schemas/Uuid"
+        customer_id:
+          $ref: "#/components/schemas/Uuid"
+        amount_received:
+          $ref: "#/components/schemas/Money"
+        currency:
+          $ref: "#/components/schemas/Currency"
+        payment_method:
+          $ref: "#/components/schemas/PaymentMethod"
+        collected_at:
+          $ref: "#/components/schemas/Timestamp"
+        outcome:
+          type: string
+          enum: [full, partial, custom]
+        receipt_number:
+          type: string
+          maxLength: 80
+        note:
+          type: string
+          maxLength: 2000
+    PartialPaymentRequest:
+      allOf:
+        - $ref: "#/components/schemas/CollectionCreateRequest"
+        - type: object
+          properties:
+            outcome:
+              const: partial
+    CollectionUpdateRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        note:
+          type: [string, "null"]
+          maxLength: 2000
+        receipt_number:
+          type: [string, "null"]
+          maxLength: 80
+        status:
+          type: string
+          const: voided
+        void_reason:
+          type: string
+          minLength: 3
+          maxLength: 240
+      dependentRequired:
+        status: [void_reason]
+    MissedPaymentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - client_mutation_id
+        - occurrence_id
+        - reason_code
+        - resolution
+        - recorded_at
+      properties:
+        client_mutation_id:
+          $ref: "#/components/schemas/Uuid"
+        occurrence_id:
+          $ref: "#/components/schemas/Uuid"
+        reason_code:
+          type: string
+          enum:
+            - customer_unavailable
+            - insufficient_funds
+            - business_closed
+            - refused
+            - disputed
+            - other
+        note:
+          type: string
+          maxLength: 1000
+        resolution:
+          type: string
+          enum: [defer, skip]
+        next_attempt_on:
+          type: string
+          format: date
+        recorded_at:
+          $ref: "#/components/schemas/Timestamp"
+      allOf:
+        - if:
+            properties:
+              resolution:
+                const: defer
+          then:
+            required: [next_attempt_on]
+    Collection:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - occurrence_id
+        - customer_id
+        - original_amount
+        - effective_amount
+        - currency
+        - payment_method
+        - outcome
+        - status
+        - collected_at
+        - business_date
+        - version
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        occurrence_id:
+          $ref: "#/components/schemas/Uuid"
+        plan_id:
+          oneOf:
+            - $ref: "#/components/schemas/Uuid"
+            - type: "null"
+        customer_id:
+          $ref: "#/components/schemas/Uuid"
+        collector_id:
+          oneOf:
+            - $ref: "#/components/schemas/Uuid"
+            - type: "null"
+        original_amount:
+          $ref: "#/components/schemas/Money"
+        adjustment_total:
+          type: string
+          pattern: "^-?(0|[1-9][0-9]{0,13})\\.[0-9]{2}$"
+        effective_amount:
+          $ref: "#/components/schemas/Money"
+        currency:
+          $ref: "#/components/schemas/Currency"
+        payment_method:
+          $ref: "#/components/schemas/PaymentMethod"
+        outcome:
+          type: string
+          enum: [full, partial, custom]
+        status:
+          type: string
+          enum: [recorded, voided, reversed]
+        collected_at:
+          $ref: "#/components/schemas/Timestamp"
+        business_date:
+          type: string
+          format: date
+        receipt_number:
+          type: [string, "null"]
+        note:
+          type: [string, "null"]
+        version:
+          $ref: "#/components/schemas/Version"
+    Occurrence:
+      type: object
+      required:
+        - occurrence_id
+        - customer_id
+        - scheduled_for
+        - expected_amount
+        - received_amount
+        - remaining_amount
+        - currency
+        - status
+        - version
+      properties:
+        occurrence_id:
+          $ref: "#/components/schemas/Uuid"
+        customer_id:
+          $ref: "#/components/schemas/Uuid"
+        plan_id:
+          $ref: "#/components/schemas/Uuid"
+        scheduled_for:
+          type: string
+          format: date
+        expected_amount:
+          $ref: "#/components/schemas/Money"
+        received_amount:
+          $ref: "#/components/schemas/Money"
+        remaining_amount:
+          $ref: "#/components/schemas/Money"
+        currency:
+          $ref: "#/components/schemas/Currency"
+        status:
+          $ref: "#/components/schemas/OccurrenceStatus"
+        resolution_reason:
+          type: [string, "null"]
+        next_attempt_on:
+          type: [string, "null"]
+          format: date
+        version:
+          $ref: "#/components/schemas/Version"
+    WorklistOccurrence:
+      allOf:
+        - $ref: "#/components/schemas/Occurrence"
+        - type: object
+          required: [customer_name]
+          properties:
+            customer_name:
+              type: string
+    CollectionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          $ref: "#/components/schemas/Collection"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    OccurrenceEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          $ref: "#/components/schemas/Occurrence"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    CollectionWithOccurrenceEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [collection, occurrence]
+          properties:
+            collection:
+              $ref: "#/components/schemas/Collection"
+            occurrence:
+              $ref: "#/components/schemas/Occurrence"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    CollectionListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, page]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/Collection"
+            page:
+              $ref: "#/components/schemas/Page"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    TodayCollectionsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, page]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/WorklistOccurrence"
+            page:
+              $ref: "#/components/schemas/Page"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    PendingItem:
+      allOf:
+        - $ref: "#/components/schemas/WorklistOccurrence"
+        - type: object
+          required: [pending_status]
+          properties:
+            pending_status:
+              type: string
+              enum: [pending, partial, overdue, deferred]
+    PendingListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, page]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/PendingItem"
+            page:
+              $ref: "#/components/schemas/Page"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+
+    DashboardTotals:
+      type: object
+      additionalProperties: false
+      required:
+        - expected_count
+        - completed_count
+        - partial_count
+        - pending_count
+        - customer_count
+        - expected_amount
+        - collected_amount
+        - pending_amount
+        - expense_amount
+        - currency
+      properties:
+        expected_count:
+          type: integer
+          minimum: 0
+        completed_count:
+          type: integer
+          minimum: 0
+        partial_count:
+          type: integer
+          minimum: 0
+        pending_count:
+          type: integer
+          minimum: 0
+        customer_count:
+          type: integer
+          minimum: 0
+        expected_amount:
+          $ref: "#/components/schemas/Money"
+        collected_amount:
+          $ref: "#/components/schemas/Money"
+        pending_amount:
+          $ref: "#/components/schemas/Money"
+        expense_amount:
+          $ref: "#/components/schemas/Money"
+        currency:
+          $ref: "#/components/schemas/Currency"
+    DashboardSummaryEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [from, to, totals, source_watermark, is_final]
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+            totals:
+              $ref: "#/components/schemas/DashboardTotals"
+            source_watermark:
+              $ref: "#/components/schemas/Timestamp"
+            is_final:
+              type: boolean
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    ChartPoint:
+      type: object
+      additionalProperties: false
+      required: [period_start, value]
+      properties:
+        period_start:
+          type: string
+          format: date
+        value:
+          oneOf:
+            - $ref: "#/components/schemas/Money"
+            - type: number
+    ChartSeries:
+      type: object
+      additionalProperties: false
+      required: [metric, points]
+      properties:
+        metric:
+          type: string
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChartPoint"
+    ChartEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [series, source_watermark]
+          properties:
+            series:
+              type: array
+              items:
+                $ref: "#/components/schemas/ChartSeries"
+            source_watermark:
+              $ref: "#/components/schemas/Timestamp"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    Activity:
+      type: object
+      additionalProperties: false
+      required: [id, type, occurred_at, title]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        type:
+          type: string
+        occurred_at:
+          $ref: "#/components/schemas/Timestamp"
+        title:
+          type: string
+        subtitle:
+          type: [string, "null"]
+        amount:
+          oneOf:
+            - $ref: "#/components/schemas/Money"
+            - type: "null"
+        currency:
+          oneOf:
+            - $ref: "#/components/schemas/Currency"
+            - type: "null"
+    RecentActivityEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/Activity"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+
+    ReportRow:
+      type: object
+      additionalProperties: false
+      required:
+        - period
+        - expected_count
+        - completed_count
+        - partial_count
+        - pending_count
+        - expected_amount
+        - collected_amount
+        - pending_amount
+        - expense_amount
+      properties:
+        period:
+          type: string
+        branch_id:
+          oneOf:
+            - $ref: "#/components/schemas/Uuid"
+            - type: "null"
+        collector_id:
+          oneOf:
+            - $ref: "#/components/schemas/Uuid"
+            - type: "null"
+        expected_count:
+          type: integer
+          minimum: 0
+        completed_count:
+          type: integer
+          minimum: 0
+        partial_count:
+          type: integer
+          minimum: 0
+        pending_count:
+          type: integer
+          minimum: 0
+        expected_amount:
+          $ref: "#/components/schemas/Money"
+        collected_amount:
+          $ref: "#/components/schemas/Money"
+        pending_amount:
+          $ref: "#/components/schemas/Money"
+        expense_amount:
+          $ref: "#/components/schemas/Money"
+    ReportEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required:
+            - report_type
+            - from
+            - to
+            - currency
+            - rows
+            - totals
+            - source_watermark
+            - is_final
+          properties:
+            report_type:
+              type: string
+              enum: [daily, weekly, monthly]
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+            currency:
+              $ref: "#/components/schemas/Currency"
+            rows:
+              type: array
+              items:
+                $ref: "#/components/schemas/ReportRow"
+            totals:
+              $ref: "#/components/schemas/ReportRow"
+            page:
+              $ref: "#/components/schemas/Page"
+            source_watermark:
+              $ref: "#/components/schemas/Timestamp"
+            is_final:
+              type: boolean
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    CustomerReportEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [customer, totals, timeline, page, source_watermark]
+          properties:
+            customer:
+              $ref: "#/components/schemas/CustomerSummary"
+            totals:
+              type: object
+              additionalProperties: false
+              required: [expected_amount, collected_amount, pending_amount, currency]
+              properties:
+                expected_amount:
+                  $ref: "#/components/schemas/Money"
+                collected_amount:
+                  $ref: "#/components/schemas/Money"
+                pending_amount:
+                  $ref: "#/components/schemas/Money"
+                currency:
+                  $ref: "#/components/schemas/Currency"
+            timeline:
+              type: array
+              items:
+                $ref: "#/components/schemas/TimelineEvent"
+            page:
+              $ref: "#/components/schemas/Page"
+            source_watermark:
+              $ref: "#/components/schemas/Timestamp"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    ExportJob:
+      type: object
+      additionalProperties: false
+      required: [id, status, report_type, format, created_at]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        status:
+          type: string
+          enum: [queued, processing, completed, failed, expired]
+        report_type:
+          type: string
+        format:
+          type: string
+          enum: [csv, xlsx, pdf]
+        created_at:
+          $ref: "#/components/schemas/Timestamp"
+        expires_at:
+          oneOf:
+            - $ref: "#/components/schemas/Timestamp"
+            - type: "null"
+    ExportJobEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          $ref: "#/components/schemas/ExportJob"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+
+    SettingsUpdateRequest:
+      type: object
+      additionalProperties: false
+      required: [scope, values]
+      properties:
+        scope:
+          type: string
+          enum: [business, user]
+        values:
+          type: object
+          minProperties: 1
+          maxProperties: 50
+          propertyNames:
+            pattern: "^[a-z][a-z0-9_.:-]+$"
+          additionalProperties: true
+    SettingsData:
+      type: object
+      additionalProperties: false
+      required: [scope, values, schema_version, version]
+      properties:
+        scope:
+          type: string
+          enum: [effective, business, user]
+        values:
+          type: object
+          additionalProperties: true
+        schema_version:
+          type: integer
+          minimum: 1
+        version:
+          $ref: "#/components/schemas/Version"
+    SettingsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          $ref: "#/components/schemas/SettingsData"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+
+    Notification:
+      type: object
+      additionalProperties: false
+      required: [id, type, title, body, priority, created_at]
+      properties:
+        id:
+          $ref: "#/components/schemas/Uuid"
+        type:
+          type: string
+          maxLength: 80
+        title:
+          type: string
+        body:
+          type: string
+        priority:
+          type: string
+          enum: [low, normal, high]
+        data:
+          type: object
+          additionalProperties: true
+        created_at:
+          $ref: "#/components/schemas/Timestamp"
+        read_at:
+          oneOf:
+            - $ref: "#/components/schemas/Timestamp"
+            - type: "null"
+        expires_at:
+          oneOf:
+            - $ref: "#/components/schemas/Timestamp"
+            - type: "null"
+    NotificationListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [items, unread_count, page]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/Notification"
+            unread_count:
+              type: integer
+              minimum: 0
+            page:
+              $ref: "#/components/schemas/Page"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    NotificationsReadRequest:
+      type: object
+      additionalProperties: false
+      required: [read_at]
+      properties:
+        notification_ids:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/Uuid"
+        all:
+          type: boolean
+        before:
+          $ref: "#/components/schemas/Timestamp"
+        read_at:
+          $ref: "#/components/schemas/Timestamp"
+      oneOf:
+        - required: [notification_ids]
+        - required: [all, before]
+          properties:
+            all:
+              const: true
+
+    SyncMutation:
+      type: object
+      additionalProperties: false
+      required:
+        - mutation_id
+        - entity_type
+        - entity_id
+        - operation
+        - occurred_at
+        - payload
+      properties:
+        mutation_id:
+          $ref: "#/components/schemas/Uuid"
+        entity_type:
+          $ref: "#/components/schemas/SyncEntityType"
+        entity_id:
+          $ref: "#/components/schemas/Uuid"
+        operation:
+          type: string
+          enum: [create, update, delete, adjust]
+        base_version:
+          oneOf:
+            - $ref: "#/components/schemas/Version"
+            - type: "null"
+        occurred_at:
+          $ref: "#/components/schemas/Timestamp"
+        payload:
+          type: object
+          additionalProperties: true
+    SyncUploadRequest:
+      type: object
+      additionalProperties: false
+      required: [batch_id, client_time, mutations]
+      properties:
+        batch_id:
+          $ref: "#/components/schemas/Uuid"
+        client_time:
+          $ref: "#/components/schemas/Timestamp"
+        mutations:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/SyncMutation"
+    SyncMutationResult:
+      type: object
+      additionalProperties: false
+      required: [mutation_id, status, entity_id]
+      properties:
+        mutation_id:
+          $ref: "#/components/schemas/Uuid"
+        status:
+          type: string
+          enum: [applied, already_applied, conflict, rejected, retry]
+        entity_id:
+          $ref: "#/components/schemas/Uuid"
+        server_version:
+          oneOf:
+            - $ref: "#/components/schemas/Version"
+            - type: "null"
+        change_sequence:
+          type: [integer, "null"]
+          format: int64
+        conflict_id:
+          oneOf:
+            - $ref: "#/components/schemas/Uuid"
+            - type: "null"
+        error:
+          oneOf:
+            - $ref: "#/components/schemas/ErrorEnvelope"
+            - type: "null"
+    SyncUploadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [batch_id, results, latest_change_sequence]
+          properties:
+            batch_id:
+              $ref: "#/components/schemas/Uuid"
+            results:
+              type: array
+              items:
+                $ref: "#/components/schemas/SyncMutationResult"
+            latest_change_sequence:
+              type: integer
+              format: int64
+              minimum: 0
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    SyncChange:
+      type: object
+      additionalProperties: false
+      required:
+        - sequence
+        - entity_type
+        - entity_id
+        - operation
+        - entity_version
+        - changed_at
+        - payload
+      properties:
+        sequence:
+          type: integer
+          format: int64
+          minimum: 1
+        entity_type:
+          $ref: "#/components/schemas/SyncEntityType"
+        entity_id:
+          $ref: "#/components/schemas/Uuid"
+        operation:
+          type: string
+          enum: [upsert, delete]
+        entity_version:
+          $ref: "#/components/schemas/Version"
+        changed_fields:
+          type: array
+          items:
+            type: string
+        changed_at:
+          $ref: "#/components/schemas/Timestamp"
+        payload:
+          type: object
+          additionalProperties: true
+    SyncDownloadEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [changes, next_cursor, high_watermark, has_more]
+          properties:
+            changes:
+              type: array
+              items:
+                $ref: "#/components/schemas/SyncChange"
+            next_cursor:
+              type: integer
+              format: int64
+              minimum: 0
+            high_watermark:
+              type: integer
+              format: int64
+              minimum: 0
+            has_more:
+              type: boolean
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+    ConflictResolution:
+      type: object
+      additionalProperties: false
+      required: [conflict_id, strategy, server_version]
+      properties:
+        conflict_id:
+          $ref: "#/components/schemas/Uuid"
+        strategy:
+          type: string
+          enum: [server_wins, merge, discard_local]
+        server_version:
+          $ref: "#/components/schemas/Version"
+        merged_fields:
+          type: object
+          additionalProperties: true
+    ConflictResolutionRequest:
+      type: object
+      additionalProperties: false
+      required: [resolutions]
+      properties:
+        resolutions:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/ConflictResolution"
+    ConflictResolutionResult:
+      type: object
+      additionalProperties: false
+      required: [conflict_id, status]
+      properties:
+        conflict_id:
+          $ref: "#/components/schemas/Uuid"
+        status:
+          type: string
+          enum: [resolved, stale, rejected]
+        entity_version:
+          oneOf:
+            - $ref: "#/components/schemas/Version"
+            - type: "null"
+    ConflictResolutionEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: false
+          required: [results]
+          properties:
+            results:
+              type: array
+              items:
+                $ref: "#/components/schemas/ConflictResolutionResult"
+        meta:
+          $ref: "#/components/schemas/StandardMeta"
+
+security:
+  - bearerAuth: []
