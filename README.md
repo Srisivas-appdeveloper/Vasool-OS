@@ -6,7 +6,10 @@ Vasool OS is **not lending software**. It does not originate, underwrite, price,
 
 ## Project Status
 
-The approved [Product Vision](docs/01_PRODUCT_VISION.md) is the product source of truth. Phase 1 now includes a foundation-only Flutter application under `mobile/`; business features remain deferred. Backend application scaffolding will follow its approved architecture and API boundaries.
+The approved [Product Vision](docs/01_PRODUCT_VISION.md) is the product source
+of truth. The repository contains the Flutter foundation and a production-grade
+FastAPI backend foundation. Customer, Collection, reporting, and other business
+features remain deferred until their domain contracts are approved.
 
 ## Product Experience Direction
 
@@ -27,7 +30,7 @@ Vasool-OS/
 ├── branding/               Approved brand source assets
 ├── .github/                GitHub Actions and repository templates
 ├── .env.example            Local non-secret environment template
-├── docker-compose.yml      Local PostgreSQL infrastructure
+├── docker-compose.yml      PostgreSQL, Redis, API, and Nginx stack
 ├── README.md               Repository orientation
 └── LICENSE                 Proprietary license
 ```
@@ -61,7 +64,9 @@ There is intentionally no `website/` or `admin/` application. New deployable app
 - Nginx
 - HTTPS
 
-Exact versions, dependency locks, and implementation templates will be established in the platform architecture documents before application code is generated.
+Runtime version ranges and quality gates are defined in each application
+package. Dependency upgrades require review and must preserve committed API,
+security, persistence, and offline contracts.
 
 ## Architecture Invariants
 
@@ -75,21 +80,27 @@ Exact versions, dependency locks, and implementation templates will be establish
 - Explicit synchronization, retry, idempotency, and conflict rules
 - Major decisions documented as ADRs before implementation
 
-## Local PostgreSQL
+## Local Backend Stack
 
-Docker is required for the local database.
+Docker is required for the complete local backend stack.
 
 ```bash
 cp .env.example .env
 ```
 
-Replace `POSTGRES_PASSWORD` in `.env`, then run:
+Replace `POSTGRES_PASSWORD` and `JWT_SECRET_KEY` in `.env`, then run:
 
 ```bash
-docker compose up -d postgres
+docker compose up --build
 ```
 
-The committed configuration contains no production credentials. `.env` is ignored by Git.
+Nginx exposes the API at `http://localhost:8080`. PostgreSQL and Redis stay on
+the internal backend network except for PostgreSQL's explicitly configured
+development port. See [backend/README.md](backend/README.md) for direct Python
+setup, migrations, API contracts, and security behavior.
+
+The committed configuration contains no production credentials. `.env` is
+ignored by Git.
 
 ## Documentation Workflow
 
