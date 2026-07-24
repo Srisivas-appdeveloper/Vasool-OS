@@ -1,0 +1,19 @@
+{
+  "@@locale": "ta",
+  "appName": "வசூல் OS",
+  "authenticationRequired": "உள்நுழைவு தேவை",
+  "authenticationFoundationMessage": "இந்த அடித்தளத்தை மாற்றாமல் பாதுகாப்பான உள்நுழைவு வசதி தனி அம்சமாக சேர்க்கப்படும்.",
+  "dashboard": "முகப்புப் பலகை",
+  "customers": "வாடிக்கையாளர்கள்",
+  "collections": "வசூல்கள்",
+  "reports": "அறிக்கைகள்",
+  "settings": "அமைப்புகள்",
+  "foundationReady": "அடித்தளம் தயார்",
+  "featureBoundaryMessage": "இந்தப் பகுதி அதன் அம்ச செயலாக்கத்திற்குத் தயாராக உள்ளது.",
+  "retry": "மீண்டும் முயற்சி",
+  "cancel": "ரத்து செய்",
+  "confirm": "உறுதிப்படுத்து",
+  "search": "தேடு",
+  "noData": "தரவு இன்னும் இல்லை",
+  "unexpectedError": "ஏதோ தவறு ஏற்பட்டது"
+}

@@ -1,0 +1,4 @@
+Alembic migrations are generated from app.database.Base.metadata.
+
+Import every approved SQLAlchemy model from app/models/__init__.py before
+generating a revision. Review generated SQL manually before applying it.
