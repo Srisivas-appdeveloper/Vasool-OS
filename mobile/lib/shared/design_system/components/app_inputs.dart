@@ -4,6 +4,7 @@ class AppTextField extends StatelessWidget {
   const AppTextField({
     required this.label,
     this.controller,
+    this.initialValue,
     this.errorText,
     this.helperText,
     this.hintText,
@@ -23,6 +24,7 @@ class AppTextField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
+  final String? initialValue;
   final String? errorText;
   final String? helperText;
   final String? hintText;
@@ -43,6 +45,7 @@ class AppTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextFormField(
     controller: controller,
+    initialValue: controller == null ? initialValue : null,
     autofillHints: autofillHints,
     enabled: enabled,
     readOnly: readOnly,

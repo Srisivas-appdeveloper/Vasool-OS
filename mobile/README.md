@@ -1,8 +1,9 @@
 # Vasool OS Mobile Foundation
 
-This package contains the Flutter foundation and production authentication
-boundary for Vasool OS. Dashboard metrics, Customer behavior, Collection
-behavior, reports, and other collection-domain rules are not implemented yet.
+This package contains the Flutter foundation, production authentication
+boundary, and offline-first Customer Module for Vasool OS. Dashboard metrics,
+Collection behavior, reports, and other collection-domain rules are not
+implemented yet.
 
 ## Toolchain
 
@@ -33,6 +34,10 @@ lib/
 │       ├── data/     API/secure-storage data sources, DTOs, repository
 │       ├── domain/   Entities, repository contract, and use cases
 │       └── presentation/ Riverpod state, login/splash UI, logout action
+│   └── customer/
+│       ├── data/     Encrypted-Hive data source and repository implementation
+│       ├── domain/   Customer/loan entities, contracts, use cases, validation
+│       └── presentation/ Riverpod controllers, responsive pages, and widgets
 ├── l10n/             English and Tamil ARB resources
 └── shared/
     ├── design_system/ Reusable Material 3 components and tokens
@@ -103,7 +108,14 @@ password or token value is written to application logs.
 - background execution depends on the `BackgroundSyncService` interface;
 - no generic last-write-wins implementation exists.
 
-Typed Hive adapters are intentionally absent because no business models exist yet. Adding a persistence model or generator requires the database design and an ADR.
+Customer snapshots are JSON encoded inside the encrypted Hive customer box.
+Repository consumers do not depend on Hive, and every local mutation is added
+to the encrypted pending queue for future API synchronization. Money is stored
+as integer paise, deletion is soft, and Aadhaar/PAN values are masked wherever
+they are displayed.
+
+See [Customer Module](docs/CUSTOMER_MODULE.md) for its contracts, data flow,
+routes, validation rules, and extension points.
 
 ## Localization
 
@@ -138,11 +150,15 @@ Authentication repository tests cover login persistence, API error mapping,
 near-expiry refresh, offline restoration, expired refresh credentials, logout
 cleanup, and JSON wire contracts.
 
+Customer tests cover validation, serialization, encrypted-store data-source
+behavior, repository search/pagination, duplicate prevention, sync mutations,
+soft deletion, and reusable card rendering.
+
 ## Development Roadmap
 
 - [x] Flutter foundation
 - [x] Authentication
-- [ ] Customers
+- [x] Customers
 - [ ] Collections
 - [ ] Dashboard
 - [ ] Reports
