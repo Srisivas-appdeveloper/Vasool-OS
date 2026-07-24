@@ -1,0 +1,19 @@
+{
+  "@@locale": "en",
+  "appName": "Vasool OS",
+  "authenticationRequired": "Authentication required",
+  "authenticationFoundationMessage": "Secure authentication UI will be added as a feature without changing this foundation.",
+  "dashboard": "Dashboard",
+  "customers": "Customers",
+  "collections": "Collections",
+  "reports": "Reports",
+  "settings": "Settings",
+  "foundationReady": "Foundation ready",
+  "featureBoundaryMessage": "This module is ready for its feature implementation.",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "search": "Search",
+  "noData": "No data yet",
+  "unexpectedError": "Something went wrong"
+}
