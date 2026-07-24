@@ -36,6 +36,7 @@ class TokenPair(BaseModel):
     token_type: str = "bearer"  # noqa: S105 - OAuth token type, not a secret
     access_token_expires_at: datetime
     refresh_token_expires_at: datetime
+    business_id: str | None = None
 
 
 class TokenService:
@@ -83,6 +84,7 @@ class TokenService:
             refresh_token=self._encode(refresh_claims),
             access_token_expires_at=access_expiry,
             refresh_token_expires_at=refresh_expiry,
+            business_id=business_id,
         )
         return pair, refresh_claims
 

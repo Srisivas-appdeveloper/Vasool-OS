@@ -25,7 +25,7 @@ final class SessionManager {
         return null;
       }
       return SessionTokens.fromJson(json);
-    } on FormatException {
+    } on Object {
       await clear();
       return null;
     }

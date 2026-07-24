@@ -6,6 +6,7 @@ from app.config import Settings
 from app.core.runtime import Runtime
 from app.dependencies.runtime import get_runtime
 from app.security.jwt import TokenService
+from app.security.passwords import PasswordHasher
 from app.services.authentication import AuthenticationService
 from app.services.refresh_tokens import RedisRefreshTokenStore
 
@@ -37,4 +38,6 @@ def get_authentication_service(
     return AuthenticationService(
         token_service,
         RedisRefreshTokenStore(runtime.redis, runtime.settings),
+        runtime.settings,
+        PasswordHasher(),
     )

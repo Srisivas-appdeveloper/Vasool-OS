@@ -6,6 +6,7 @@ import 'package:vasool_os/core/config/locale_controller.dart';
 import 'package:vasool_os/core/router/app_router.dart';
 import 'package:vasool_os/core/theme/app_theme.dart';
 import 'package:vasool_os/core/theme/theme_mode_controller.dart';
+import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
 
 class VasoolApp extends ConsumerWidget {
@@ -13,6 +14,8 @@ class VasoolApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Initializes session restoration and binds refresh/invalidation handlers.
+    ref.watch(authenticationControllerProvider);
     final GoRouter router = ref.watch(appRouterProvider);
     final ThemeMode themeMode = ref.watch(themeModeProvider);
     final Locale? locale = ref.watch(localeProvider);

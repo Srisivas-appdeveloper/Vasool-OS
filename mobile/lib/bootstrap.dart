@@ -19,6 +19,8 @@ final class AppDependencies {
     required this.pendingChangesQueue,
     required this.secureStorage,
     required this.sessionManager,
+    required this.tokenRefreshHandler,
+    required this.sessionInvalidationHandler,
   });
 
   final ApiClient apiClient;
@@ -29,6 +31,8 @@ final class AppDependencies {
   final AppPreferences preferences;
   final SecureStorageService secureStorage;
   final SessionManager sessionManager;
+  final DelegatingTokenRefreshHandler tokenRefreshHandler;
+  final DelegatingSessionInvalidationHandler sessionInvalidationHandler;
 }
 
 abstract final class AppBootstrap {
@@ -57,11 +61,17 @@ abstract final class AppBootstrap {
       localDatabase.syncQueue,
     );
     final SessionManager sessionManager = SessionManager(secureStorage);
+    final DelegatingTokenRefreshHandler tokenRefreshHandler =
+        DelegatingTokenRefreshHandler();
+    final DelegatingSessionInvalidationHandler sessionInvalidationHandler =
+        DelegatingSessionInvalidationHandler();
     final ApiClient apiClient = await ApiClientFactory.create(
       config: config,
       sessionManager: sessionManager,
       logger: logger,
       certificateContextFactory: certificateContextFactory,
+      tokenRefreshHandler: tokenRefreshHandler,
+      sessionInvalidationHandler: sessionInvalidationHandler,
     );
 
     logger.info('Application foundation initialized', <String, Object?>{
@@ -77,6 +87,8 @@ abstract final class AppBootstrap {
       pendingChangesQueue: queue,
       secureStorage: secureStorage,
       sessionManager: sessionManager,
+      tokenRefreshHandler: tokenRefreshHandler,
+      sessionInvalidationHandler: sessionInvalidationHandler,
     );
   }
 }

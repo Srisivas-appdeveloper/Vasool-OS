@@ -74,3 +74,23 @@ def test_production_rejects_default_database_credentials() -> None:
             jwt_secret_key="production-secret-that-is-longer-than-thirty-two-characters",
             trusted_hosts=["api.example.com"],
         )
+
+
+def test_non_local_environment_rejects_development_login() -> None:
+    with pytest.raises(ValidationError, match="only in local and test"):
+        Settings(
+            _env_file=None,
+            environment=Environment.STAGING,
+            development_login_enabled=True,
+            development_login_password_hash="$2b$12$development-hash-value",
+        )
+
+
+def test_development_login_requires_bcrypt_hash() -> None:
+    with pytest.raises(ValidationError, match="requires a bcrypt"):
+        Settings(
+            _env_file=None,
+            environment=Environment.LOCAL,
+            development_login_enabled=True,
+            development_login_password_hash="plain-text-is-not-accepted",
+        )

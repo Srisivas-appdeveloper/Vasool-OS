@@ -16,6 +16,12 @@ Future<void> main() async {
         appConfigProvider.overrideWithValue(dependencies.config),
         appLoggerProvider.overrideWithValue(dependencies.logger),
         apiClientProvider.overrideWithValue(dependencies.apiClient),
+        tokenRefreshHandlerProvider.overrideWithValue(
+          dependencies.tokenRefreshHandler,
+        ),
+        sessionInvalidationHandlerProvider.overrideWithValue(
+          dependencies.sessionInvalidationHandler,
+        ),
         appPreferencesProvider.overrideWithValue(dependencies.preferences),
         localDatabaseProvider.overrideWithValue(dependencies.localDatabase),
         pendingChangesQueueProvider.overrideWithValue(

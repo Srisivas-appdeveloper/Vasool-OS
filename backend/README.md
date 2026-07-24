@@ -91,8 +91,9 @@ inside `DATABASE_URL`.
 
 - `GET /health/live` — process liveness
 - `GET /health/ready` — PostgreSQL and Redis readiness
-- `POST /api/v1/authentication/refresh` — one-time refresh-token rotation
-- `POST /api/v1/authentication/logout` — refresh-token revocation
+- `POST /api/v1/auth/login` — local/test bootstrap login when explicitly enabled
+- `POST /api/v1/auth/refresh` — one-time, device-bound refresh-token rotation
+- `POST /api/v1/auth/logout` — device-bound refresh-token revocation
 - `/docs`, `/redoc`, `/openapi.json` — enabled outside locked-down production
 
 Customer, Collection, dashboard, report, settings, and user router boundaries
@@ -110,8 +111,13 @@ scope, and optional device scope.
 
 Refresh JTIs are hashed before becoming Redis keys. Rotation atomically
 consumes the previous credential, preventing replay. Logout revokes the current
-refresh credential. Future login and user persistence will call
-`AuthenticationService.issue_tokens`; no mock user database exists.
+refresh credential.
+
+The local/test bootstrap login is disabled by default, requires a bcrypt hash,
+and is rejected by configuration outside local/test environments. It exists
+only to exercise the mobile-to-backend authentication contract until approved
+user persistence is implemented. Production login will replace that credential
+source without changing the mobile response contract.
 
 RBAC uses `require_roles(...)`, while tenant/business isolation must also be
 enforced by every future repository query. Roles never replace tenant checks.

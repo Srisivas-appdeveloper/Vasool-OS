@@ -1,6 +1,7 @@
 from enum import StrEnum
 from functools import lru_cache
 from typing import Literal, Self
+from uuid import UUID
 
 from pydantic import AnyHttpUrl, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -47,6 +48,13 @@ class Settings(BaseSettings):
     jwt_issuer: str = "vasool-os"
     jwt_audience: str = "vasool-os-mobile"
 
+    development_login_enabled: bool = False
+    development_login_identifier: str = "owner@vasool.local"
+    development_login_password_hash: SecretStr = SecretStr("")
+    development_login_user_id: UUID = UUID("10000000-0000-4000-8000-000000000001")
+    development_login_business_id: UUID = UUID("20000000-0000-4000-8000-000000000001")
+    development_login_display_name: str = "Vasool Owner"
+
     cors_origins: list[AnyHttpUrl] = Field(default_factory=list)
     trusted_hosts: list[str] = Field(default_factory=lambda: ["localhost", "127.0.0.1"])
     secure_headers_enabled: bool = True
@@ -63,6 +71,16 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_security(self) -> Self:
+        if self.development_login_enabled:
+            if self.environment not in {Environment.LOCAL, Environment.TEST}:
+                raise ValueError(
+                    "Development login is permitted only in local and test environments."
+                )
+            password_hash = self.development_login_password_hash.get_secret_value()
+            if not password_hash.startswith("$2"):
+                raise ValueError(
+                    "Development login requires a bcrypt DEVELOPMENT_LOGIN_PASSWORD_HASH."
+                )
         if not self.is_production:
             return self
         secret = self.jwt_secret_key.get_secret_value()

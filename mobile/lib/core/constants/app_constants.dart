@@ -6,6 +6,7 @@ abstract final class AppConstants {
   static const String syncQueueBox = 'sync_queue';
   static const String encryptionKeyName = 'hive_encryption_key';
   static const String sessionKeyName = 'secure_session';
+  static const String authenticatedUserKeyName = 'authenticated_user';
   static const String installationIdKeyName = 'installation_id';
 
   static const Duration connectTimeout = Duration(seconds: 15);
