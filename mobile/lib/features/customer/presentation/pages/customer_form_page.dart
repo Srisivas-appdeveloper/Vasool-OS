@@ -24,9 +24,13 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
   @override
   void initState() {
     super.initState();
-    ref
-        .read(customerFormControllerProvider.notifier)
-        .initialize(widget.customer);
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (mounted) {
+        ref
+            .read(customerFormControllerProvider.notifier)
+            .initialize(widget.customer);
+      }
+    });
   }
 
   @override
@@ -49,6 +53,9 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                 maxWidth: AppConstants.expandedBreakpoint,
               ),
               child: ListView(
+                key: ValueKey<String>(
+                  state.original?.id ?? 'new-customer-form',
+                ),
                 padding: const EdgeInsets.all(AppSpacing.md),
                 children: <Widget>[
                   _PhotoPlaceholder(
