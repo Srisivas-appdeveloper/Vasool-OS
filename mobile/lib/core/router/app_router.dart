@@ -8,6 +8,11 @@ import 'package:vasool_os/features/authentication/presentation/controllers/authe
 import 'package:vasool_os/features/authentication/presentation/pages/authentication_splash_page.dart';
 import 'package:vasool_os/features/authentication/presentation/pages/login_page.dart';
 import 'package:vasool_os/features/authentication/presentation/widgets/logout_button.dart';
+import 'package:vasool_os/features/customer/presentation/pages/add_customer_page.dart';
+import 'package:vasool_os/features/customer/presentation/pages/customer_details_page.dart';
+import 'package:vasool_os/features/customer/presentation/pages/customer_list_page.dart';
+import 'package:vasool_os/features/customer/presentation/pages/customer_search_page.dart';
+import 'package:vasool_os/features/customer/presentation/pages/edit_customer_page.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/presentation/module_boundary_page.dart';
 
@@ -67,12 +72,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             icon: Icons.dashboard_outlined,
             title: (AppLocalizations value) => value.dashboard,
           ),
-          _branch(
-            path: AppRoutes.customers,
-            name: AppRouteNames.customers,
-            icon: Icons.people_outline,
-            title: (AppLocalizations value) => value.customers,
-          ),
+          _customerBranch(),
           _branch(
             path: AppRoutes.collections,
             name: AppRouteNames.collections,
@@ -96,6 +96,49 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
     ],
   );
 });
+
+StatefulShellBranch _customerBranch() => StatefulShellBranch(
+  routes: <RouteBase>[
+    GoRoute(
+      path: AppRoutes.customers,
+      name: AppRouteNames.customers,
+      builder: (BuildContext context, GoRouterState state) =>
+          const CustomerListPage(),
+      routes: <RouteBase>[
+        GoRoute(
+          path: 'search',
+          name: AppRouteNames.customerSearch,
+          builder: (BuildContext context, GoRouterState state) =>
+              const CustomerSearchPage(),
+        ),
+        GoRoute(
+          path: 'new',
+          name: AppRouteNames.customerAdd,
+          builder: (BuildContext context, GoRouterState state) =>
+              const AddCustomerPage(),
+        ),
+        GoRoute(
+          path: ':customerId',
+          name: AppRouteNames.customerDetails,
+          builder: (BuildContext context, GoRouterState state) =>
+              CustomerDetailsPage(
+                customerId: state.pathParameters['customerId']!,
+              ),
+          routes: <RouteBase>[
+            GoRoute(
+              path: 'edit',
+              name: AppRouteNames.customerEdit,
+              builder: (BuildContext context, GoRouterState state) =>
+                  EditCustomerPage(
+                    customerId: state.pathParameters['customerId']!,
+                  ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
 
 StatefulShellBranch _branch({
   required String path,

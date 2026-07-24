@@ -307,6 +307,474 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong'**
   String get unexpectedError;
+
+  /// No description provided for @addCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add customer'**
+  String get addCustomer;
+
+  /// No description provided for @editCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit customer'**
+  String get editCustomer;
+
+  /// No description provided for @customerDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer details'**
+  String get customerDetails;
+
+  /// No description provided for @searchCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customers'**
+  String get searchCustomers;
+
+  /// No description provided for @filterCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter customers'**
+  String get filterCustomers;
+
+  /// No description provided for @customerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, code, phone, or city'**
+  String get customerSearchHint;
+
+  /// No description provided for @noCustomersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers yet'**
+  String get noCustomersYet;
+
+  /// No description provided for @noCustomersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first customer to start managing their account.'**
+  String get noCustomersMessage;
+
+  /// No description provided for @noMatchingCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching customers'**
+  String get noMatchingCustomers;
+
+  /// No description provided for @noMatchingCustomersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name, code, phone number, city, or filter.'**
+  String get noMatchingCustomersMessage;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
+
+  /// No description provided for @loadingCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading customers'**
+  String get loadingCustomers;
+
+  /// No description provided for @customersLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers could not be loaded from this device.'**
+  String get customersLoadError;
+
+  /// No description provided for @searchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Search unavailable'**
+  String get searchUnavailable;
+
+  /// No description provided for @localSearchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Local customer search could not be completed.'**
+  String get localSearchError;
+
+  /// No description provided for @findCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a customer'**
+  String get findCustomer;
+
+  /// No description provided for @findCustomerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, customer code, phone number, or city.'**
+  String get findCustomerMessage;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// No description provided for @inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get inactive;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @collectionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection type'**
+  String get collectionType;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @outstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get outstanding;
+
+  /// No description provided for @totalPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Total paid'**
+  String get totalPaid;
+
+  /// No description provided for @balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get balance;
+
+  /// No description provided for @loanAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan amount'**
+  String get loanAmount;
+
+  /// No description provided for @interest.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get interest;
+
+  /// No description provided for @collection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get collection;
+
+  /// No description provided for @period.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get period;
+
+  /// No description provided for @customerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer unavailable'**
+  String get customerUnavailable;
+
+  /// No description provided for @customerLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer could not be loaded from this device.'**
+  String get customerLoadError;
+
+  /// No description provided for @customerNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer not found'**
+  String get customerNotFound;
+
+  /// No description provided for @customerRemovedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer may have been removed.'**
+  String get customerRemovedMessage;
+
+  /// No description provided for @deleteCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete customer'**
+  String get deleteCustomer;
+
+  /// No description provided for @deleteCustomerQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete customer?'**
+  String get deleteCustomerQuestion;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @customerDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer deleted'**
+  String get customerDeleted;
+
+  /// No description provided for @accountSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Account summary'**
+  String get accountSummary;
+
+  /// No description provided for @loanInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan information'**
+  String get loanInformation;
+
+  /// No description provided for @contactAndAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact and address'**
+  String get contactAndAddress;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @noNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes added.'**
+  String get noNotes;
+
+  /// No description provided for @paymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment history'**
+  String get paymentHistory;
+
+  /// No description provided for @noPaymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment history yet'**
+  String get noPaymentHistory;
+
+  /// No description provided for @paymentHistoryPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment history will appear when Collections is implemented.'**
+  String get paymentHistoryPlaceholder;
+
+  /// No description provided for @personalInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal information'**
+  String get personalInformation;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @mobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get mobileNumber;
+
+  /// No description provided for @alternateNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternate number'**
+  String get alternateNumber;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get address;
+
+  /// No description provided for @streetAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Street address'**
+  String get streetAddress;
+
+  /// No description provided for @city.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get city;
+
+  /// No description provided for @state.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get state;
+
+  /// No description provided for @pinCode.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code'**
+  String get pinCode;
+
+  /// No description provided for @identityOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity (optional)'**
+  String get identityOptional;
+
+  /// No description provided for @aadhaarNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Aadhaar number'**
+  String get aadhaarNumber;
+
+  /// No description provided for @panNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'PAN number'**
+  String get panNumber;
+
+  /// No description provided for @interestType.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest type'**
+  String get interestType;
+
+  /// No description provided for @interestRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest rate (%)'**
+  String get interestRate;
+
+  /// No description provided for @collectionAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection amount'**
+  String get collectionAmount;
+
+  /// No description provided for @startDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get startDate;
+
+  /// No description provided for @endDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get endDate;
+
+  /// No description provided for @selectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get selectDate;
+
+  /// No description provided for @saveCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Save customer'**
+  String get saveCustomer;
+
+  /// No description provided for @customerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer saved on this device'**
+  String get customerSaved;
+
+  /// No description provided for @checkFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the highlighted fields and dates.'**
+  String get checkFields;
+
+  /// No description provided for @addPhotoComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo (coming soon)'**
+  String get addPhotoComingSoon;
+
+  /// No description provided for @imagePickerFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Image selection will be connected in a future sprint.'**
+  String get imagePickerFuture;
+
+  /// No description provided for @daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get daily;
+
+  /// No description provided for @weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get weekly;
+
+  /// No description provided for @monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get monthly;
+
+  /// No description provided for @custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get custom;
+
+  /// No description provided for @flat.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get flat;
+
+  /// No description provided for @reducingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Reducing balance'**
+  String get reducingBalance;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
 }
 
 class _AppLocalizationsDelegate
