@@ -20,6 +20,7 @@ import 'package:vasool_os/features/reports/presentation/widgets/outstanding_card
 import 'package:vasool_os/features/reports/presentation/widgets/report_distribution_chart.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/report_skeleton.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/summary_tile.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 class OutstandingReportPage extends ConsumerStatefulWidget {
@@ -41,31 +42,32 @@ class _OutstandingReportPageState extends ConsumerState<OutstandingReportPage> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     final AsyncValue<OutstandingReportState> value = ref.watch(
       outstandingReportControllerProvider,
     );
     return Scaffold(
       appBar: VasoolAppBar(
-        title: 'Outstanding report',
+        title: strings.outstandingReport,
         actions: <Widget>[
           PopupMenuButton<OutstandingSort>(
-            tooltip: 'Sort',
+            tooltip: strings.filterCustomers,
             icon: const Icon(Icons.sort),
             onSelected: (OutstandingSort sort) => ref
                 .read(outstandingReportControllerProvider.notifier)
                 .applySort(sort),
-            itemBuilder: (_) => const <PopupMenuEntry<OutstandingSort>>[
+            itemBuilder: (_) => <PopupMenuEntry<OutstandingSort>>[
               PopupMenuItem<OutstandingSort>(
                 value: OutstandingSort.balanceHighest,
-                child: Text('Highest balance'),
+                child: Text(strings.outstanding),
               ),
               PopupMenuItem<OutstandingSort>(
                 value: OutstandingSort.balanceLowest,
-                child: Text('Lowest balance'),
+                child: Text(strings.balance),
               ),
               PopupMenuItem<OutstandingSort>(
                 value: OutstandingSort.nameAscending,
-                child: Text('Name (A–Z)'),
+                child: Text(strings.fullName),
               ),
             ],
           ),
@@ -77,7 +79,7 @@ class _OutstandingReportPageState extends ConsumerState<OutstandingReportPage> {
         error: (Object error, StackTrace stack) => Center(
           child: TextButton(
             onPressed: () => ref.invalidate(outstandingReportControllerProvider),
-            child: Text('${_message(error)}\nTap to retry'),
+            child: Text('${_message(error)}\n${strings.retry}'),
           ),
         ),
         data: _body,
@@ -86,6 +88,7 @@ class _OutstandingReportPageState extends ConsumerState<OutstandingReportPage> {
   }
 
   Widget _body(OutstandingReportState state) {
+    final strings = AppLocalizations.of(context);
     final currency = ref.watch(currencyFormatterProvider);
     final dates = ref.watch(dateFormatterProvider);
     final String locale = Localizations.localeOf(context).toLanguageTag();
@@ -113,7 +116,7 @@ class _OutstandingReportPageState extends ConsumerState<OutstandingReportPage> {
               children: <Widget>[
                 Expanded(
                   child: SummaryTile(
-                    label: 'Outstanding amount',
+                    label: strings.outstanding,
                     value: money(value.outstandingAmountMinor),
                     icon: Icons.account_balance_wallet_outlined,
                   ),
@@ -121,7 +124,7 @@ class _OutstandingReportPageState extends ConsumerState<OutstandingReportPage> {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: SummaryTile(
-                    label: 'Active customers',
+                    label: strings.customers,
                     value: '${value.activeCustomerCount}',
                     icon: Icons.people_outline,
                   ),
@@ -131,8 +134,8 @@ class _OutstandingReportPageState extends ConsumerState<OutstandingReportPage> {
           ),
           const SizedBox(height: AppSpacing.md),
           ChartSection(
-            title: 'Outstanding distribution',
-            subtitle: 'Customers grouped by outstanding balance.',
+            title: strings.outstandingReport,
+            subtitle: strings.outstanding,
             child: Consumer(
               builder: (BuildContext context, WidgetRef ref, Widget? child) {
                 final AsyncValue<List<AmountBreakdown>> value = ref.watch(
@@ -144,7 +147,7 @@ class _OutstandingReportPageState extends ConsumerState<OutstandingReportPage> {
                     child: TextButton(
                       onPressed: () =>
                           ref.invalidate(outstandingBreakdownProvider),
-                      child: const Text('Could not load. Tap to retry.'),
+                      child: Text(strings.retry),
                     ),
                   ),
                   data: (List<AmountBreakdown> slices) => ReportDistributionChart(
@@ -159,7 +162,7 @@ class _OutstandingReportPageState extends ConsumerState<OutstandingReportPage> {
           const SizedBox(height: AppSpacing.md),
           AppSearchBar(
             controller: _search,
-            hintText: 'Search customer name or code',
+            hintText: strings.customerSearchHint,
             onChanged: ref.read(outstandingReportControllerProvider.notifier).search,
             onClear: _search.text.isEmpty
                 ? null
@@ -186,9 +189,9 @@ class _OutstandingReportPageState extends ConsumerState<OutstandingReportPage> {
                       );
                     },
                   )
-                : const EmptyReportState(
-                    title: 'No outstanding balances',
-                    message: 'Every customer is fully settled.',
+                : EmptyReportState(
+                    title: strings.noMatchingCustomers,
+                    message: strings.noMatchingCustomersMessage,
                     icon: Icons.check_circle_outline,
                   )
           else
@@ -215,7 +218,7 @@ class _OutstandingReportPageState extends ConsumerState<OutstandingReportPage> {
                     : ref
                           .read(outstandingReportControllerProvider.notifier)
                           .loadMore,
-                child: Text(state.isLoadingMore ? 'Loading…' : 'Load more'),
+                child: Text(state.isLoadingMore ? strings.loadingCustomers : strings.loadMore),
               ),
             ),
         ],

@@ -27,6 +27,7 @@ final class CustomerFormState extends Equatable {
     this.pinCode = '',
     this.aadhaarNumber = '',
     this.panNumber = '',
+    this.photoPath = '',
     this.notes = '',
     this.status = CustomerStatus.active,
     this.loanAmount = '',
@@ -58,6 +59,7 @@ final class CustomerFormState extends Equatable {
   final String notes;
   final Customer? original;
   final String panNumber;
+  final String photoPath;
   final String pinCode;
   final String region;
   final DateTime? startDate;
@@ -85,6 +87,7 @@ final class CustomerFormState extends Equatable {
     String? notes,
     Customer? original,
     String? panNumber,
+    String? photoPath,
     String? pinCode,
     String? region,
     DateTime? startDate,
@@ -108,6 +111,7 @@ final class CustomerFormState extends Equatable {
     notes: notes ?? this.notes,
     original: original ?? this.original,
     panNumber: panNumber ?? this.panNumber,
+    photoPath: photoPath ?? this.photoPath,
     pinCode: pinCode ?? this.pinCode,
     region: region ?? this.region,
     startDate: startDate ?? this.startDate,
@@ -127,6 +131,7 @@ final class CustomerFormState extends Equatable {
     pinCode,
     aadhaarNumber,
     panNumber,
+    photoPath,
     notes,
     status,
     loanAmount,
@@ -162,6 +167,7 @@ final class CustomerFormController extends Notifier<CustomerFormState> {
       pinCode: customer.pinCode,
       aadhaarNumber: customer.aadhaarNumber ?? '',
       panNumber: customer.panNumber ?? '',
+      photoPath: customer.photoPath ?? '',
       notes: customer.notes,
       status: customer.status,
       loanAmount: _major(customer.loan.loanAmountMinor),
@@ -207,6 +213,7 @@ final class CustomerFormController extends Notifier<CustomerFormState> {
         pinCode: state.pinCode,
         aadhaarNumber: _nullable(state.aadhaarNumber),
         panNumber: _nullable(state.panNumber),
+        photoPath: _nullable(state.photoPath),
         status: state.status,
         notes: state.notes,
         loan: LoanInformation(

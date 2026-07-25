@@ -52,7 +52,7 @@ class CustomerCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xxs),
-                  Text('${customer.customerCode} · ${customer.mobileNumber}'),
+                  Text(l10n.codeAndPhone(customer.customerCode, customer.mobileNumber)),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     '${l10n.outstanding} $formattedOutstanding',

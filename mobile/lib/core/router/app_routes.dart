@@ -2,6 +2,7 @@ abstract final class AppRoutes {
   static const String splash = '/splash';
   static const String authentication = '/authentication';
   static const String dashboard = '/dashboard';
+  static const String notificationsCenter = '/notifications';
   static const String customers = '/customers';
   static const String customerAdd = '/customers/new';
   static const String customerSearch = '/customers/search';
@@ -22,6 +23,21 @@ abstract final class AppRoutes {
       '/reports/collector-performance';
   static const String reportsCustomerLedger = '/reports/customer-ledger';
   static const String settings = '/settings';
+  static const String settingsProfile = '/settings/profile';
+  static const String settingsProfileEdit = '/settings/profile/edit';
+  static const String settingsBusiness = '/settings/business';
+  static const String settingsBusinessEdit = '/settings/business/edit';
+  static const String settingsPreferences = '/settings/preferences';
+  static const String settingsTheme = '/settings/theme';
+  static const String settingsLanguage = '/settings/language';
+  static const String settingsNotifications = '/settings/notifications';
+  static const String settingsSecurity = '/settings/security';
+  static const String settingsBackup = '/settings/backup';
+  static const String settingsAbout = '/settings/about';
+  static const String settingsPrivacy = '/settings/privacy';
+  static const String settingsTerms = '/settings/terms';
+  static const String settingsLicenses = '/settings/licenses';
+  static const String settingsHelp = '/settings/help';
 
   static String customerDetails(String customerId) => '/customers/$customerId';
 
@@ -42,6 +58,7 @@ abstract final class AppRouteNames {
   static const String splash = 'splash';
   static const String authentication = 'authentication';
   static const String dashboard = 'dashboard';
+  static const String notificationsCenter = 'notifications-center';
   static const String customers = 'customers';
   static const String customerAdd = 'customer-add';
   static const String customerDetails = 'customer-details';
@@ -68,4 +85,19 @@ abstract final class AppRouteNames {
   static const String reportsCustomerLedgerDetails =
       'reports-customer-ledger-details';
   static const String settings = 'settings';
+  static const String settingsProfile = 'settings-profile';
+  static const String settingsProfileEdit = 'settings-profile-edit';
+  static const String settingsBusiness = 'settings-business';
+  static const String settingsBusinessEdit = 'settings-business-edit';
+  static const String settingsPreferences = 'settings-preferences';
+  static const String settingsTheme = 'settings-theme';
+  static const String settingsLanguage = 'settings-language';
+  static const String settingsNotifications = 'settings-notifications';
+  static const String settingsSecurity = 'settings-security';
+  static const String settingsBackup = 'settings-backup';
+  static const String settingsAbout = 'settings-about';
+  static const String settingsPrivacy = 'settings-privacy';
+  static const String settingsTerms = 'settings-terms';
+  static const String settingsLicenses = 'settings-licenses';
+  static const String settingsHelp = 'settings-help';
 }

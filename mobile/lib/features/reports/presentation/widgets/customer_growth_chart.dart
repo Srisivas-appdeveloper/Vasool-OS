@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:vasool_os/features/reports/domain/entities/collection_trend_point.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 /// Bar chart for the Customer Growth chart: bar height tracks the running
@@ -20,7 +21,7 @@ class CustomerGrowthChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (points.isEmpty) {
-      return const Center(child: Text('No customer growth data yet'));
+      return Center(child: Text(AppLocalizations.of(context).noCustomerGrowthData));
     }
     final ThemeData theme = Theme.of(context);
     final int maxTotal = points.fold(

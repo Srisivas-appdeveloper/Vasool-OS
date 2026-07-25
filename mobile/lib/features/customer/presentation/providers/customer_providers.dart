@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vasool_os/core/providers/app_providers.dart';
+import 'package:vasool_os/core/sync/sync_providers.dart';
 import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
 import 'package:vasool_os/features/customer/data/datasources/customer_local_data_source.dart';
 import 'package:vasool_os/features/customer/data/repositories/customer_repository_impl.dart';
@@ -37,10 +38,13 @@ final Provider<CustomerRepository> customerRepositoryProvider =
     Provider<CustomerRepository>((Ref ref) {
       return CustomerRepositoryImpl(
         local: ref.watch(customerLocalDataSourceProvider),
-        pendingChanges: ref.watch(pendingChangesQueueProvider),
+        syncQueue: ref.watch(syncQueueProvider),
+        syncEngine: ref.watch(syncEngineProvider),
         logger: ref.watch(appLoggerProvider),
         uuidGenerator: ref.watch(customerUuidGeneratorProvider),
         businessId: ref.watch(customerBusinessIdProvider),
+        apiService: ref.watch(customerApiServiceProvider),
+        connectivityService: ref.watch(connectivityServiceProvider),
       );
     });
 

@@ -4,7 +4,7 @@ import 'package:vasool_os/core/constants/app_constants.dart';
 import 'package:vasool_os/core/security/session_tokens.dart';
 import 'package:vasool_os/core/storage/secure_storage_service.dart';
 
-final class SessionManager {
+class SessionManager {
   SessionManager(this._secureStorage);
 
   final SecureStorageService _secureStorage;

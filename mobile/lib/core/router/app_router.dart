@@ -7,7 +7,6 @@ import 'package:vasool_os/features/authentication/domain/entities/auth_session.d
 import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
 import 'package:vasool_os/features/authentication/presentation/pages/authentication_splash_page.dart';
 import 'package:vasool_os/features/authentication/presentation/pages/login_page.dart';
-import 'package:vasool_os/features/authentication/presentation/widgets/logout_button.dart';
 import 'package:vasool_os/features/collection/presentation/pages/collection_calendar_page.dart';
 import 'package:vasool_os/features/collection/presentation/pages/collection_details_page.dart';
 import 'package:vasool_os/features/collection/presentation/pages/collection_history_page.dart';
@@ -20,6 +19,8 @@ import 'package:vasool_os/features/customer/presentation/pages/customer_details_
 import 'package:vasool_os/features/customer/presentation/pages/customer_list_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/customer_search_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/edit_customer_page.dart';
+import 'package:vasool_os/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:vasool_os/features/notifications/presentation/pages/notification_center_page.dart';
 import 'package:vasool_os/features/reports/domain/entities/report_type.dart';
 import 'package:vasool_os/features/reports/presentation/pages/cash_summary_page.dart';
 import 'package:vasool_os/features/reports/presentation/pages/collection_report_page.dart';
@@ -27,8 +28,22 @@ import 'package:vasool_os/features/reports/presentation/pages/collector_performa
 import 'package:vasool_os/features/reports/presentation/pages/customer_ledger_page.dart';
 import 'package:vasool_os/features/reports/presentation/pages/outstanding_report_page.dart';
 import 'package:vasool_os/features/reports/presentation/pages/reports_home_page.dart';
-import 'package:vasool_os/l10n/app_localizations.dart';
-import 'package:vasool_os/shared/presentation/module_boundary_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/about_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/app_preferences_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/backup_restore_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/business_profile_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/edit_business_profile_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/edit_profile_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/help_support_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/language_settings_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/licenses_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/notification_settings_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/privacy_policy_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/profile_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/security_settings_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/settings_home_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/terms_conditions_page.dart';
+import 'package:vasool_os/features/settings/presentation/pages/theme_settings_page.dart';
 
 final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
   final AsyncValue<AuthSession?> authentication = ref.watch(
@@ -72,6 +87,12 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext context, GoRouterState state) =>
             const LoginPage(),
       ),
+      GoRoute(
+        path: AppRoutes.notificationsCenter,
+        name: AppRouteNames.notificationsCenter,
+        builder: (BuildContext context, GoRouterState state) =>
+            const NotificationCenterPage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder:
             (
@@ -80,21 +101,20 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
               StatefulNavigationShell navigationShell,
             ) => ResponsiveNavigationShell(navigationShell: navigationShell),
         branches: <StatefulShellBranch>[
-          _branch(
-            path: AppRoutes.dashboard,
-            name: AppRouteNames.dashboard,
-            icon: Icons.dashboard_outlined,
-            title: (AppLocalizations value) => value.dashboard,
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.dashboard,
+                name: AppRouteNames.dashboard,
+                builder: (BuildContext context, GoRouterState state) =>
+                    const DashboardPage(),
+              ),
+            ],
           ),
           _customerBranch(),
           _collectionBranch(),
           _reportsBranch(),
-          _branch(
-            path: AppRoutes.settings,
-            name: AppRouteNames.settings,
-            icon: Icons.settings_outlined,
-            title: (AppLocalizations value) => value.settings,
-          ),
+          _settingsBranch(),
         ],
       ),
     ],
@@ -276,22 +296,109 @@ StatefulShellBranch _reportsBranch() => StatefulShellBranch(
   ],
 );
 
-StatefulShellBranch _branch({
-  required String path,
-  required String name,
-  required IconData icon,
-  required String Function(AppLocalizations) title,
-}) => StatefulShellBranch(
+StatefulShellBranch _settingsBranch() => StatefulShellBranch(
   routes: <RouteBase>[
     GoRoute(
-      path: path,
-      name: name,
+      path: AppRoutes.settings,
+      name: AppRouteNames.settings,
       builder: (BuildContext context, GoRouterState state) =>
-          ModuleBoundaryPage(
-            title: title(AppLocalizations.of(context)),
-            icon: icon,
-            actions: const <Widget>[LogoutButton()],
-          ),
+          const SettingsHomePage(),
+      routes: <RouteBase>[
+        GoRoute(
+          path: 'profile',
+          name: AppRouteNames.settingsProfile,
+          builder: (BuildContext context, GoRouterState state) =>
+              const ProfilePage(),
+          routes: <RouteBase>[
+            GoRoute(
+              path: 'edit',
+              name: AppRouteNames.settingsProfileEdit,
+              builder: (BuildContext context, GoRouterState state) =>
+                  const EditProfilePage(),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: 'business',
+          name: AppRouteNames.settingsBusiness,
+          builder: (BuildContext context, GoRouterState state) =>
+              const BusinessProfilePage(),
+          routes: <RouteBase>[
+            GoRoute(
+              path: 'edit',
+              name: AppRouteNames.settingsBusinessEdit,
+              builder: (BuildContext context, GoRouterState state) =>
+                  const EditBusinessProfilePage(),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: 'preferences',
+          name: AppRouteNames.settingsPreferences,
+          builder: (BuildContext context, GoRouterState state) =>
+              const AppPreferencesPage(),
+        ),
+        GoRoute(
+          path: 'theme',
+          name: AppRouteNames.settingsTheme,
+          builder: (BuildContext context, GoRouterState state) =>
+              const ThemeSettingsPage(),
+        ),
+        GoRoute(
+          path: 'language',
+          name: AppRouteNames.settingsLanguage,
+          builder: (BuildContext context, GoRouterState state) =>
+              const LanguageSettingsPage(),
+        ),
+        GoRoute(
+          path: 'notifications',
+          name: AppRouteNames.settingsNotifications,
+          builder: (BuildContext context, GoRouterState state) =>
+              const NotificationSettingsPage(),
+        ),
+        GoRoute(
+          path: 'security',
+          name: AppRouteNames.settingsSecurity,
+          builder: (BuildContext context, GoRouterState state) =>
+              const SecuritySettingsPage(),
+        ),
+        GoRoute(
+          path: 'backup',
+          name: AppRouteNames.settingsBackup,
+          builder: (BuildContext context, GoRouterState state) =>
+              const BackupRestorePage(),
+        ),
+        GoRoute(
+          path: 'about',
+          name: AppRouteNames.settingsAbout,
+          builder: (BuildContext context, GoRouterState state) =>
+              const AboutPage(),
+        ),
+        GoRoute(
+          path: 'privacy',
+          name: AppRouteNames.settingsPrivacy,
+          builder: (BuildContext context, GoRouterState state) =>
+              const PrivacyPolicyPage(),
+        ),
+        GoRoute(
+          path: 'terms',
+          name: AppRouteNames.settingsTerms,
+          builder: (BuildContext context, GoRouterState state) =>
+              const TermsConditionsPage(),
+        ),
+        GoRoute(
+          path: 'licenses',
+          name: AppRouteNames.settingsLicenses,
+          builder: (BuildContext context, GoRouterState state) =>
+              const LicensesPage(),
+        ),
+        GoRoute(
+          path: 'help',
+          name: AppRouteNames.settingsHelp,
+          builder: (BuildContext context, GoRouterState state) =>
+              const HelpSupportPage(),
+        ),
+      ],
     ),
   ],
 );

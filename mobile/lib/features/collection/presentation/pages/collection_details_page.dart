@@ -12,6 +12,7 @@ import 'package:vasool_os/features/collection/presentation/widgets/outstanding_a
 import 'package:vasool_os/features/collection/presentation/widgets/payment_dialog.dart';
 import 'package:vasool_os/features/collection/presentation/widgets/payment_status_badge.dart';
 import 'package:vasool_os/features/customer/presentation/controllers/customer_details_controller.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 class CollectionDetailsPage extends ConsumerWidget {
@@ -21,25 +22,26 @@ class CollectionDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
     final AsyncValue<Collection?> value = ref.watch(
       collectionDetailsProvider(collectionId),
     );
     return Scaffold(
-      appBar: const VasoolAppBar(title: 'Collection details'),
+      appBar: VasoolAppBar(title: strings.collectionDetails),
       body: value.when(
-        loading: () => const AppLoadingIndicator(label: 'Loading collection'),
+        loading: () => AppLoadingIndicator(label: strings.collectionDetails),
         error: (Object error, StackTrace stack) => AppErrorState(
-          title: 'Collection unavailable',
+          title: strings.unexpectedError,
           message: error.toString(),
-          retryLabel: 'Retry',
+          retryLabel: strings.retry,
           onRetry: () =>
               ref.invalidate(collectionDetailsProvider(collectionId)),
         ),
         data: (Collection? collection) => collection == null
-            ? const AppEmptyState(
+            ? AppEmptyState(
                 icon: Icons.receipt_long_outlined,
-                title: 'Collection not found',
-                message: 'It may have been removed from this device.',
+                title: strings.noCollectionsYet,
+                message: strings.noCollectionsMessage,
               )
             : _CollectionDetails(collection: collection),
       ),
@@ -54,6 +56,7 @@ class _CollectionDetails extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
     final customer = ref.watch(customerDetailsProvider(collection.customerId));
     final formatter = ref.watch(currencyFormatterProvider);
     final dates = ref.watch(dateFormatterProvider);
@@ -75,7 +78,7 @@ class _CollectionDetails extends ConsumerWidget {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          customer.value?.fullName ?? 'Customer',
+                          customer.value?.fullName ?? strings.customers,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
@@ -85,7 +88,7 @@ class _CollectionDetails extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.sm),
                   SelectableText(collection.collectionCode),
                   Text(
-                    'Scheduled ${dates.date(collection.scheduledDate, locale)}',
+                    '${strings.startDate}: ${dates.date(collection.scheduledDate, locale)}',
                   ),
                   Text(
                     'Sync: ${collection.syncStatus.name}'
@@ -109,14 +112,14 @@ class _CollectionDetails extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             if (collection.isActionable) ...<Widget>[
               AppPrimaryButton(
-                label: 'Record payment',
+                label: strings.recordPayment,
                 icon: Icons.payments_outlined,
                 onPressed: () =>
                     context.push(AppRoutes.collectionPayment(collection.id)),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppSecondaryButton(
-                label: 'Mark missed',
+                label: strings.missedCollections,
                 icon: Icons.event_busy_outlined,
                 onPressed: () => _missed(context, ref),
               ),
@@ -127,12 +130,12 @@ class _CollectionDetails extends ConsumerWidget {
               TextButton.icon(
                 onPressed: () => _cancel(context, ref),
                 icon: const Icon(Icons.cancel_outlined),
-                label: const Text('Cancel collection'),
+                label: Text(strings.cancel),
               ),
             ],
             if (collection.syncStatus == CollectionSyncStatus.failed)
               AppSecondaryButton(
-                label: 'Retry failed sync',
+                label: strings.retry,
                 icon: Icons.sync,
                 onPressed: () => ref
                     .read(collectionActionControllerProvider.notifier)
@@ -145,11 +148,12 @@ class _CollectionDetails extends ConsumerWidget {
   }
 
   Future<void> _missed(BuildContext context, WidgetRef ref) async {
+    final strings = AppLocalizations.of(context);
     final String? notes = await showCollectionNoteDialog(
       context: context,
-      title: 'Mark collection missed?',
-      message: 'The outstanding amount will remain unchanged.',
-      confirmLabel: 'Mark missed',
+      title: strings.missedCollections,
+      message: strings.outstanding,
+      confirmLabel: strings.confirm,
     );
     if (notes == null) return;
     final Collection? result = await ref
@@ -159,19 +163,20 @@ class _CollectionDetails extends ConsumerWidget {
       showAppSnackBar(
         context,
         message: result == null
-            ? 'Could not update collection'
-            : 'Collection marked missed',
+            ? strings.unexpectedError
+            : strings.missedCollections,
         isError: result == null,
       );
     }
   }
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
+    final strings = AppLocalizations.of(context);
     final String? notes = await showCollectionNoteDialog(
       context: context,
-      title: 'Cancel collection?',
-      message: 'Cancellation is recorded in the audit-ready history.',
-      confirmLabel: 'Cancel collection',
+      title: strings.cancel,
+      message: strings.unexpectedError,
+      confirmLabel: strings.confirm,
       destructive: true,
     );
     if (notes == null) return;
@@ -182,8 +187,8 @@ class _CollectionDetails extends ConsumerWidget {
       showAppSnackBar(
         context,
         message: result == null
-            ? 'Could not cancel collection'
-            : 'Collection cancelled',
+            ? strings.unexpectedError
+            : strings.cancel,
         isError: result == null,
       );
     }

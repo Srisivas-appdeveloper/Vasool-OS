@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'package:vasool_os/core/services/api/customer_api_service.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
-import 'package:vasool_os/core/storage/sync/pending_changes_queue.dart';
-import 'package:vasool_os/core/storage/sync/sync_mutation.dart';
+import 'package:vasool_os/core/services/connectivity_service.dart';
+import 'package:vasool_os/core/sync/sync_engine.dart';
+import 'package:vasool_os/core/sync/sync_queue.dart';
+import 'package:vasool_os/core/sync/sync_status.dart';
 import 'package:vasool_os/features/customer/data/datasources/customer_local_data_source.dart';
 import 'package:vasool_os/features/customer/data/models/customer_model.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer.dart';
@@ -12,108 +17,116 @@ import 'package:vasool_os/features/customer/domain/utils/uuid_generator.dart';
 final class CustomerRepositoryImpl implements CustomerRepository {
   factory CustomerRepositoryImpl({
     required CustomerLocalDataSource local,
-    required PendingChangesQueue pendingChanges,
     required AppLogger logger,
     required UuidGenerator uuidGenerator,
     required String businessId,
+    SyncQueue? syncQueue,
+    SyncEngine? syncEngine,
+    CustomerApiService? apiService,
+    ConnectivityService? connectivityService,
     DateTime Function()? clock,
   }) => CustomerRepositoryImpl._(
     local,
-    pendingChanges,
     logger,
     uuidGenerator,
-    businessId,
+    syncQueue,
+    syncEngine,
     clock ?? DateTime.now,
   );
 
   CustomerRepositoryImpl._(
     this._local,
-    this._pendingChanges,
     this._logger,
     this._uuidGenerator,
-    this._businessId,
+    this._syncQueue,
+    this._syncEngine,
     this._clock,
   );
 
-  final String _businessId;
   final DateTime Function() _clock;
   final CustomerLocalDataSource _local;
   final AppLogger _logger;
-  final PendingChangesQueue _pendingChanges;
+  final SyncEngine? _syncEngine;
+  final SyncQueue? _syncQueue;
   final UuidGenerator _uuidGenerator;
 
   @override
-  Future<void> deleteCustomer(String customerId) async {
+  Future<void> deleteCustomer(String id) async {
     try {
-      final CustomerModel? current = await _local.getById(customerId);
-      if (current == null || current.customer.isDeleted) {
+      final CustomerModel? existingModel = await _local.getById(id);
+      if (existingModel == null) {
         throw const CustomerFailure(CustomerFailureType.notFound);
       }
       final DateTime now = _clock().toUtc();
-      final Customer deleted = current.customer.copyWith(
+      final Customer deleted = existingModel.toDomain().copyWith(
         status: CustomerStatus.inactive,
         updatedAt: now,
         deletedAt: now,
       );
       await _local.put(CustomerModel.fromDomain(deleted));
-      await _enqueue(
-        deleted,
-        SyncOperation.delete,
-        payload: <String, Object?>{'deleted_at': now.toIso8601String()},
-      );
-      _logger.info('Customer soft deleted', <String, Object?>{
-        'entityType': 'customer',
+      await _enqueue(deleted, SyncOperation.delete);
+      _logger.info('Customer marked deleted locally', <String, Object?>{
+        'customerId': id,
       });
+      _triggerSyncIfOnline();
     } on CustomerFailure {
       rethrow;
     } on Object catch (error, stackTrace) {
-      throw _storageFailure('Customer deletion failed', error, stackTrace);
+      throw _storageFailure('Customer delete failed', error, stackTrace);
     }
   }
 
   @override
-  Future<Customer?> getCustomer(String customerId) async {
+  Future<Customer?> getCustomer(String id) async {
     try {
-      final Customer? customer = (await _local.getById(customerId))?.toDomain();
-      return customer == null || customer.isDeleted ? null : customer;
+      final CustomerModel? model = await _local.getById(id);
+      if (model == null || model.customer.deletedAt != null) {
+        return null;
+      }
+      return model.toDomain();
     } on Object catch (error, stackTrace) {
-      throw _storageFailure('Customer lookup failed', error, stackTrace);
+      throw _storageFailure('Customer fetch failed', error, stackTrace);
     }
   }
 
   @override
   Future<CustomerPage> getCustomers(CustomerQuery query) async {
     try {
+      final List<Customer> all = (await _local.getAll())
+          .map((CustomerModel model) => model.toDomain())
+          .where((Customer customer) => customer.deletedAt == null)
+          .toList(growable: false);
+
       final String search = _normalize(query.searchTerm);
-      final List<Customer> matches =
-          (await _local.getAll())
-              .map((CustomerModel model) => model.toDomain())
-              .where((Customer customer) => !customer.isDeleted)
-              .where((Customer customer) => _matchesSearch(customer, search))
-              .where(
-                (Customer customer) =>
-                    query.filter.statuses.isEmpty ||
-                    query.filter.statuses.contains(customer.status),
-              )
-              .where(
-                (Customer customer) =>
-                    query.filter.collectionTypes.isEmpty ||
-                    query.filter.collectionTypes.contains(
-                      customer.loan.collectionType,
-                    ),
-              )
-              .toList()
-            ..sort(
-              (Customer left, Customer right) => left.fullName
-                  .toLowerCase()
-                  .compareTo(right.fullName.toLowerCase()),
-            );
+      final List<Customer> matches = all.where((Customer customer) {
+        final CustomerFilter filter = query.filter;
+        if (filter.statuses.isNotEmpty &&
+            !filter.statuses.contains(customer.status)) {
+          return false;
+        }
+        if (filter.collectionTypes.isNotEmpty &&
+            !filter.collectionTypes.contains(customer.loan.collectionType)) {
+          return false;
+        }
+        return _matchesSearch(customer, search);
+      }).toList(growable: false);
+
       final int start = (query.page - 1) * query.pageSize;
-      final List<Customer> page = start >= matches.length
+      if (start >= matches.length && matches.isNotEmpty) {
+        return CustomerPage(
+          items: const <Customer>[],
+          total: matches.length,
+          page: query.page,
+          pageSize: query.pageSize,
+        );
+      }
+
+      final List<Customer> items = matches.isEmpty
           ? const <Customer>[]
           : matches.skip(start).take(query.pageSize).toList(growable: false);
+
       return CustomerPage(
-        items: page,
+        items: items,
         total: matches.length,
         page: query.page,
         pageSize: query.pageSize,
@@ -126,23 +139,23 @@ final class CustomerRepositoryImpl implements CustomerRepository {
   @override
   Future<Customer> saveCustomer(Customer customer) async {
     try {
-      final CustomerModel? existing = await _local.getById(customer.id);
-      final String mobile = _normalize(customer.mobileNumber);
-      final bool duplicate = (await _local.getAll()).any(
-        (CustomerModel candidate) =>
-            candidate.customer.id != customer.id &&
-            !candidate.customer.isDeleted &&
-            _normalize(candidate.customer.mobileNumber) == mobile,
-      );
-      if (duplicate) {
-        throw const CustomerFailure(CustomerFailureType.duplicateMobile);
+      final List<Customer> allCustomers = (await _local.getAll())
+          .map((CustomerModel model) => model.toDomain())
+          .toList(growable: false);
+      for (final Customer existingCust in allCustomers) {
+        if (existingCust.id != customer.id &&
+            existingCust.deletedAt == null &&
+            existingCust.mobileNumber == customer.mobileNumber) {
+          throw const CustomerFailure(CustomerFailureType.duplicateMobile);
+        }
       }
+
+      final CustomerModel? existing = await _local.getById(customer.id);
       final DateTime now = _clock().toUtc();
       final Customer normalized = customer.copyWith(
         fullName: customer.fullName.trim(),
         mobileNumber: customer.mobileNumber.trim(),
         alternateNumber: _nullableTrim(customer.alternateNumber),
-        email: _nullableTrim(customer.email)?.toLowerCase(),
         address: customer.address.trim(),
         city: customer.city.trim(),
         state: customer.state.trim(),
@@ -163,6 +176,7 @@ final class CustomerRepositoryImpl implements CustomerRepository {
         'entityType': 'customer',
         'operation': existing == null ? 'create' : 'update',
       });
+      _triggerSyncIfOnline();
       return normalized;
     } on CustomerFailure {
       rethrow;
@@ -175,17 +189,29 @@ final class CustomerRepositoryImpl implements CustomerRepository {
     Customer customer,
     SyncOperation operation, {
     Map<String, Object?>? payload,
-  }) => _pendingChanges.enqueue(
-    SyncMutation(
-      id: _uuidGenerator.generate(),
-      businessId: _businessId,
-      entityType: 'customer',
-      entityId: customer.id,
-      operation: operation,
-      payload: payload ?? customer.toJson(),
-      occurredAt: _clock().toUtc(),
-    ),
-  );
+  }) async {
+    final SyncQueue? queue = _syncQueue;
+    if (queue != null) {
+      await queue.enqueue(
+        SyncJob(
+          jobId: _uuidGenerator.generate(),
+          entityType: 'customer',
+          entityId: customer.id,
+          operation: operation,
+          payload: payload ?? customer.toJson(),
+          priority: SyncPriority.medium,
+          createdAt: _clock().toUtc(),
+        ),
+      );
+    }
+  }
+
+  void _triggerSyncIfOnline() {
+    final SyncEngine? engine = _syncEngine;
+    if (engine != null) {
+      unawaited(engine.syncNow());
+    }
+  }
 
   bool _matchesSearch(Customer customer, String search) {
     if (search.isEmpty) {

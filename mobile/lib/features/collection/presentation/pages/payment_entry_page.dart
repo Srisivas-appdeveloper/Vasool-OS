@@ -10,6 +10,7 @@ import 'package:vasool_os/features/collection/domain/validation/collection_valid
 import 'package:vasool_os/features/collection/presentation/controllers/collection_action_controller.dart';
 import 'package:vasool_os/features/collection/presentation/controllers/collection_details_controller.dart';
 import 'package:vasool_os/features/collection/presentation/widgets/outstanding_amount_card.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 class PaymentEntryPage extends ConsumerWidget {
@@ -19,23 +20,24 @@ class PaymentEntryPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
     final value = ref.watch(collectionDetailsProvider(collectionId));
     return Scaffold(
-      appBar: const VasoolAppBar(title: 'Record payment'),
+      appBar: VasoolAppBar(title: strings.recordPayment),
       body: value.when(
-        loading: () => const AppLoadingIndicator(label: 'Loading payment form'),
+        loading: () => AppLoadingIndicator(label: strings.recordPayment),
         error: (Object error, StackTrace stack) => AppErrorState(
-          title: 'Payment unavailable',
+          title: strings.unexpectedError,
           message: error.toString(),
-          retryLabel: 'Retry',
+          retryLabel: strings.retry,
           onRetry: () =>
               ref.invalidate(collectionDetailsProvider(collectionId)),
         ),
         data: (Collection? collection) => collection == null
-            ? const AppEmptyState(
+            ? AppEmptyState(
                 icon: Icons.money_off,
-                title: 'Collection not found',
-                message: 'Return and select another collection.',
+                title: strings.noCollectionsYet,
+                message: strings.noCollectionsMessage,
               )
             : _PaymentForm(collection: collection),
       ),
@@ -76,6 +78,7 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     final action = ref.watch(collectionActionControllerProvider);
     final currency = ref.watch(currencyFormatterProvider);
     final String locale = Localizations.localeOf(context).toLanguageTag();
@@ -92,7 +95,7 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
           ),
           const SizedBox(height: AppSpacing.lg),
           AppTextField(
-            label: 'Payment amount',
+            label: strings.collectionAmount,
             controller: _amount,
             prefixIcon: const Icon(Icons.currency_rupee),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -104,12 +107,12 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
           const SizedBox(height: AppSpacing.md),
           DropdownButtonFormField<PaymentMethod>(
             initialValue: _method,
-            decoration: const InputDecoration(labelText: 'Payment method'),
+            decoration: InputDecoration(labelText: strings.paymentMode),
             items: PaymentMethod.values
                 .map(
                   (PaymentMethod method) => DropdownMenuItem<PaymentMethod>(
                     value: method,
-                    child: Text(_methodLabel(method)),
+                    child: Text(_methodLabel(method, strings)),
                   ),
                 )
                 .toList(growable: false),
@@ -120,7 +123,7 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
           const SizedBox(height: AppSpacing.md),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Payment date'),
+            title: Text(strings.collectedDate),
             subtitle: Text(
               MaterialLocalizations.of(context).formatFullDate(_date),
             ),
@@ -129,23 +132,17 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
           ),
           const SizedBox(height: AppSpacing.sm),
           AppTextField(
-            label: 'Payment notes',
+            label: strings.notes,
             controller: _notes,
             maxLines: 3,
             textInputAction: TextInputAction.newline,
           ),
           const SizedBox(height: AppSpacing.lg),
           AppPrimaryButton(
-            label: 'Save payment',
+            label: strings.recordPayment,
             icon: Icons.check,
             isLoading: action.isLoading,
             onPressed: action.isLoading ? null : _submit,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          const Text(
-            'Receipt generation will be enabled when the backend receipt '
-            'contract is available.',
-            textAlign: TextAlign.center,
           ),
         ],
       ),
@@ -163,6 +160,7 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
   }
 
   Future<void> _submit() async {
+    final strings = AppLocalizations.of(context);
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final String? dateError = CollectionValidation.paymentDate(_date);
     if (dateError != null) {
@@ -191,29 +189,29 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
           context,
           message: error is CollectionFailure
               ? error.userMessage
-              : 'Payment could not be saved',
+              : strings.unexpectedError,
           isError: true,
         );
         return;
       }
-      showAppSnackBar(context, message: 'Payment saved to offline queue');
+      showAppSnackBar(context, message: strings.paymentRecorded);
       context.pop();
     } on Object {
       if (mounted) {
         showAppSnackBar(
           context,
-          message: 'Payment could not be saved',
+          message: strings.unexpectedError,
           isError: true,
         );
       }
     }
   }
 
-  String _methodLabel(PaymentMethod method) => switch (method) {
-    PaymentMethod.cash => 'Cash',
-    PaymentMethod.upi => 'UPI',
-    PaymentMethod.bankTransfer => 'Bank transfer',
-    PaymentMethod.card => 'Card',
-    PaymentMethod.other => 'Other',
+  String _methodLabel(PaymentMethod method, AppLocalizations strings) => switch (method) {
+    PaymentMethod.cash => strings.cash,
+    PaymentMethod.upi => strings.upi,
+    PaymentMethod.bankTransfer => strings.bankTransfer,
+    PaymentMethod.card => strings.cheque,
+    PaymentMethod.other => strings.none,
   };
 }

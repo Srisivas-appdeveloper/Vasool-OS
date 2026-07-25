@@ -31,6 +31,8 @@ final Provider<ReportRepository> reportRepositoryProvider =
         collections: ref.watch(collectionRepositoryProvider),
         local: ref.watch(reportLocalDataSourceProvider),
         logger: ref.watch(appLoggerProvider),
+        apiService: ref.watch(reportApiServiceProvider),
+        connectivityService: ref.watch(connectivityServiceProvider),
       ),
     );
 

@@ -1,0 +1,67 @@
+import 'package:equatable/equatable.dart';
+
+enum AuditEventType {
+  loginSuccess,
+  loginFailed,
+  logout,
+  passwordChange,
+  customerCreated,
+  customerUpdated,
+  collectionEntry,
+  settingsChanged,
+  adminAction,
+}
+
+class AuditEvent extends Equatable {
+  const AuditEvent({
+    required this.id,
+    required this.eventType,
+    required this.actorId,
+    required this.timestamp,
+    this.details = const <String, Object?>{},
+    this.status = 'SUCCESS',
+  });
+
+  factory AuditEvent.fromJson(Map<String, Object?> json) => AuditEvent(
+        id: json['id'] as String? ?? '',
+        eventType: AuditEventType.values.firstWhere(
+          (e) => e.name == (json['eventType'] as String?),
+          orElse: () => AuditEventType.adminAction,
+        ),
+        actorId: json['actorId'] as String? ?? '',
+        timestamp: json['timestamp'] != null
+            ? DateTime.parse(json['timestamp'] as String)
+            : DateTime.now().toUtc(),
+        details: (json['details'] as Map<Object?, Object?>?)?.map(
+              (k, v) => MapEntry(k.toString(), v),
+            ) ??
+            const <String, Object?>{},
+        status: json['status'] as String? ?? 'SUCCESS',
+      );
+
+  final String id;
+  final AuditEventType eventType;
+  final String actorId;
+  final DateTime timestamp;
+  final Map<String, Object?> details;
+  final String status;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'id': id,
+        'eventType': eventType.name,
+        'actorId': actorId,
+        'timestamp': timestamp.toIso8601String(),
+        'details': details,
+        'status': status,
+      };
+
+  @override
+  List<Object?> get props => <Object?>[
+        id,
+        eventType,
+        actorId,
+        timestamp,
+        details,
+        status,
+      ];
+}

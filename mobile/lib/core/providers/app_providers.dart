@@ -3,6 +3,12 @@ import 'package:vasool_os/core/config/app_config.dart';
 import 'package:vasool_os/core/network/api_client.dart';
 import 'package:vasool_os/core/security/device_identification_service.dart';
 import 'package:vasool_os/core/security/session_manager.dart';
+import 'package:vasool_os/core/services/api/auth_api_service.dart';
+import 'package:vasool_os/core/services/api/collection_api_service.dart';
+import 'package:vasool_os/core/services/api/customer_api_service.dart';
+import 'package:vasool_os/core/services/api/dashboard_api_service.dart';
+import 'package:vasool_os/core/services/api/report_api_service.dart';
+import 'package:vasool_os/core/services/api/settings_api_service.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
 import 'package:vasool_os/core/services/app_metadata_service.dart';
 import 'package:vasool_os/core/services/authentication_service.dart';
@@ -12,7 +18,6 @@ import 'package:vasool_os/core/services/permission_service.dart';
 import 'package:vasool_os/core/storage/app_preferences.dart';
 import 'package:vasool_os/core/storage/hive_local_database.dart';
 import 'package:vasool_os/core/storage/secure_storage_service.dart';
-import 'package:vasool_os/core/storage/sync/pending_changes_queue.dart';
 import 'package:vasool_os/core/utils/currency_formatter.dart';
 import 'package:vasool_os/core/utils/date_formatter.dart';
 
@@ -52,12 +57,6 @@ final Provider<LocalDatabase> localDatabaseProvider = Provider<LocalDatabase>(
   (Ref ref) => throw UnimplementedError('LocalDatabase must be overridden.'),
 );
 
-final Provider<PendingChangesQueue> pendingChangesQueueProvider =
-    Provider<PendingChangesQueue>(
-      (Ref ref) =>
-          throw UnimplementedError('PendingChangesQueue must be overridden.'),
-    );
-
 final Provider<SecureStorageService> secureStorageProvider =
     Provider<SecureStorageService>(
       (Ref ref) =>
@@ -78,6 +77,36 @@ final Provider<AuthenticationService> authenticationServiceProvider =
 
 final Provider<ConnectivityService> connectivityServiceProvider =
     Provider<ConnectivityService>((Ref ref) => ConnectivityPlusService());
+
+final Provider<AuthApiService> authApiServiceProvider =
+    Provider<AuthApiService>(
+      (Ref ref) => DioAuthApiService(ref.watch(apiClientProvider)),
+    );
+
+final Provider<CustomerApiService> customerApiServiceProvider =
+    Provider<CustomerApiService>(
+      (Ref ref) => DioCustomerApiService(ref.watch(apiClientProvider)),
+    );
+
+final Provider<CollectionApiService> collectionApiServiceProvider =
+    Provider<CollectionApiService>(
+      (Ref ref) => DioCollectionApiService(ref.watch(apiClientProvider)),
+    );
+
+final Provider<DashboardApiService> dashboardApiServiceProvider =
+    Provider<DashboardApiService>(
+      (Ref ref) => DioDashboardApiService(ref.watch(apiClientProvider)),
+    );
+
+final Provider<ReportApiService> reportApiServiceProvider =
+    Provider<ReportApiService>(
+      (Ref ref) => DioReportApiService(ref.watch(apiClientProvider)),
+    );
+
+final Provider<SettingsApiService> settingsApiServiceProvider =
+    Provider<SettingsApiService>(
+      (Ref ref) => DioSettingsApiService(ref.watch(apiClientProvider)),
+    );
 
 final Provider<FileService> fileServiceProvider = Provider<FileService>(
   (Ref ref) => AppFileService(),

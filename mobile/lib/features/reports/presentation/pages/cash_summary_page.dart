@@ -14,6 +14,7 @@ import 'package:vasool_os/features/reports/presentation/widgets/export_button.da
 import 'package:vasool_os/features/reports/presentation/widgets/report_distribution_chart.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/report_skeleton.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/summary_tile.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 class CashSummaryPage extends ConsumerWidget {
@@ -23,6 +24,7 @@ class CashSummaryPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
     final ReportDateRange range = ref.watch(periodControllerProvider(_type));
     final AsyncValue<ReportSummary> summary = ref.watch(
       reportSummaryProvider(range),
@@ -35,9 +37,9 @@ class CashSummaryPage extends ConsumerWidget {
     String money(int minor) => currency.format(minor / 100, locale: locale);
 
     return Scaffold(
-      appBar: const VasoolAppBar(
-        title: 'Cash summary',
-        actions: <Widget>[ExportButton()],
+      appBar: VasoolAppBar(
+        title: strings.cashSummary,
+        actions: const <Widget>[ExportButton()],
       ),
       body: summary.isLoading && !summary.hasValue
           ? const ReportSkeleton()
@@ -68,14 +70,14 @@ class CashSummaryPage extends ConsumerWidget {
                     child: TextButton(
                       onPressed: () =>
                           ref.invalidate(reportSummaryProvider(range)),
-                      child: const Text('Could not load. Tap to retry.'),
+                      child: Text(strings.retry),
                     ),
                   ),
                   data: (ReportSummary value) => Row(
                     children: <Widget>[
                       Expanded(
                         child: SummaryTile(
-                          label: 'Amount collected',
+                          label: strings.totalCollected,
                           value: money(value.totalAmountCollectedMinor),
                           icon: Icons.payments_outlined,
                         ),
@@ -83,7 +85,7 @@ class CashSummaryPage extends ConsumerWidget {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: SummaryTile(
-                          label: 'Success rate',
+                          label: strings.successRate,
                           value:
                               '${value.collectionSuccessRatePercent.toStringAsFixed(0)}%',
                           icon: Icons.trending_up,
@@ -94,19 +96,19 @@ class CashSummaryPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 ChartSection(
-                  title: 'Amount by payment method',
+                  title: strings.paymentMode,
                   child: breakdown.when(
                     loading: () => const AppLoadingIndicator(),
                     error: (Object error, StackTrace stack) => Center(
                       child: TextButton(
                         onPressed: () =>
                             ref.invalidate(cashSummaryProvider(range)),
-                        child: const Text('Could not load. Tap to retry.'),
+                        child: Text(strings.retry),
                       ),
                     ),
                     data: (List<AmountBreakdown> slices) => slices.isEmpty
-                        ? const Center(
-                            child: Text('No payments recorded in this period'),
+                        ? Center(
+                            child: Text(strings.noReportData),
                           )
                         : ReportDistributionChart(
                             slices: slices,

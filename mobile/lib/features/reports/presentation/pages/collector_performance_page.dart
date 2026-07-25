@@ -9,12 +9,9 @@ import 'package:vasool_os/features/reports/presentation/controllers/report_perio
 import 'package:vasool_os/features/reports/presentation/widgets/date_range_picker.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/empty_report_state.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/export_button.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
-/// Placeholder: there is no collector/team directory yet, so this shows only
-/// the signed-in collector's own totals. A future Team module can populate
-/// multiple collectors through the same [ReportRepository] contract without
-/// changing this page.
 class CollectorPerformancePage extends ConsumerWidget {
   const CollectorPerformancePage({super.key});
 
@@ -22,6 +19,7 @@ class CollectorPerformancePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
     final ReportDateRange range = ref.watch(periodControllerProvider(_type));
     final AsyncValue<List<CollectorPerformanceEntry>> value = ref.watch(
       collectorPerformanceProvider(range),
@@ -31,9 +29,9 @@ class CollectorPerformancePage extends ConsumerWidget {
     String money(int minor) => currency.format(minor / 100, locale: locale);
 
     return Scaffold(
-      appBar: const VasoolAppBar(
-        title: 'Collector performance',
-        actions: <Widget>[ExportButton()],
+      appBar: VasoolAppBar(
+        title: strings.collectorPerformance,
+        actions: const <Widget>[ExportButton()],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -56,15 +54,14 @@ class CollectorPerformancePage extends ConsumerWidget {
                 ),
           ),
           const SizedBox(height: AppSpacing.md),
-          const AppCard(
+          AppCard(
             child: Row(
               children: <Widget>[
-                Icon(Icons.info_outline),
-                SizedBox(width: AppSpacing.sm),
+                const Icon(Icons.info_outline),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    'Showing your own performance. Team-wide comparison '
-                    'arrives with a future collector directory.',
+                    strings.showingPerformanceNote,
                   ),
                 ),
               ],
@@ -72,8 +69,6 @@ class CollectorPerformancePage extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           value.when(
-            // A full-page skeleton would need a bounded height it can't get
-            // as a ListView child; a plain indicator fits this inline slot.
             loading: () => const Padding(
               padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
               child: AppLoadingIndicator(),
@@ -82,13 +77,13 @@ class CollectorPerformancePage extends ConsumerWidget {
               child: TextButton(
                 onPressed: () =>
                     ref.invalidate(collectorPerformanceProvider(range)),
-                child: const Text('Could not load. Tap to retry.'),
+                child: Text(strings.retry),
               ),
             ),
             data: (List<CollectorPerformanceEntry> entries) => entries.isEmpty
-                ? const EmptyReportState(
-                    title: 'No collections in this period',
-                    message: 'Record a collection to see performance here.',
+                ? EmptyReportState(
+                    title: strings.noReportData,
+                    message: strings.noCollectionsMessage,
                   )
                 : Column(
                     children: <Widget>[
@@ -110,22 +105,22 @@ class CollectorPerformancePage extends ConsumerWidget {
                                   children: <Widget>[
                                     _metric(
                                       context,
-                                      'Collections',
+                                      strings.collections,
                                       '${entry.collectionsCount}',
                                     ),
                                     _metric(
                                       context,
-                                      'Collected',
+                                      strings.totalCollected,
                                       money(entry.collectedAmountMinor),
                                     ),
                                     _metric(
                                       context,
-                                      'Target',
+                                      strings.collectionTarget,
                                       money(entry.targetAmountMinor),
                                     ),
                                     _metric(
                                       context,
-                                      'Success rate',
+                                      strings.successRate,
                                       '${entry.successRatePercent.toStringAsFixed(0)}%',
                                     ),
                                   ],

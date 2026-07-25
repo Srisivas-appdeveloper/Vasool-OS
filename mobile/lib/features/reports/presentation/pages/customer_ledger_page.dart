@@ -14,11 +14,9 @@ import 'package:vasool_os/features/reports/presentation/widgets/empty_report_sta
 import 'package:vasool_os/features/reports/presentation/widgets/export_button.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/report_skeleton.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/summary_tile.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
-/// Reached with a customer already chosen (from the Outstanding Report or a
-/// deep link), or bare from the reports hub — in which case it shows a
-/// customer picker before rendering the ledger itself.
 class CustomerLedgerPage extends StatelessWidget {
   const CustomerLedgerPage({this.customerId, super.key});
 
@@ -26,11 +24,12 @@ class CustomerLedgerPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     final String? id = customerId;
     return Scaffold(
-      appBar: const VasoolAppBar(
-        title: 'Customer ledger',
-        actions: <Widget>[ExportButton()],
+      appBar: VasoolAppBar(
+        title: strings.customerLedger,
+        actions: const <Widget>[ExportButton()],
       ),
       body: id == null ? const _CustomerPicker() : _LedgerBody(customerId: id),
     );
@@ -56,9 +55,8 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     final String term = _term.trim();
-    // Only watch the search provider once there is a term: an empty query
-    // would otherwise fetch the whole customer list on every picker open.
     final AsyncValue<CustomerPage>? results = term.isEmpty
         ? null
         : ref.watch(ledgerCustomerSearchProvider(term));
@@ -69,7 +67,7 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
         children: <Widget>[
           AppSearchBar(
             controller: _search,
-            hintText: 'Search customer name or code',
+            hintText: strings.customerSearchHint,
             onChanged: (String value) => setState(() => _term = value),
             onClear: _search.text.isEmpty
                 ? null
@@ -81,21 +79,21 @@ class _CustomerPickerState extends ConsumerState<_CustomerPicker> {
           const SizedBox(height: AppSpacing.md),
           Expanded(
             child: term.isEmpty
-                ? const EmptyReportState(
-                    title: 'Find a customer',
-                    message: 'Search by name or customer code to open a ledger.',
+                ? EmptyReportState(
+                    title: strings.findCustomer,
+                    message: strings.findCustomerMessage,
                     icon: Icons.person_search_outlined,
                   )
                 : results!.when(
                     loading: () => const AppLoadingIndicator(),
-                    error: (Object error, StackTrace stack) => const EmptyReportState(
-                      title: 'Search unavailable',
-                      message: 'Try again in a moment.',
+                    error: (Object error, StackTrace stack) => EmptyReportState(
+                      title: strings.searchUnavailable,
+                      message: strings.localSearchError,
                     ),
                     data: (CustomerPage page) => page.items.isEmpty
-                        ? const EmptyReportState(
-                            title: 'No matching customers',
-                            message: 'Try another name or customer code.',
+                        ? EmptyReportState(
+                            title: strings.noMatchingCustomers,
+                            message: strings.noMatchingCustomersMessage,
                             icon: Icons.search_off,
                           )
                         : ListView.separated(
@@ -130,6 +128,7 @@ class _LedgerBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
     final AsyncValue<CustomerLedger?> value = ref.watch(
       customerLedgerProvider(customerId),
     );
@@ -138,13 +137,13 @@ class _LedgerBody extends ConsumerWidget {
       error: (Object error, StackTrace stack) => Center(
         child: TextButton(
           onPressed: () => ref.invalidate(customerLedgerProvider(customerId)),
-          child: const Text('Ledger unavailable. Tap to retry.'),
+          child: Text(strings.retry),
         ),
       ),
       data: (CustomerLedger? ledger) => ledger == null
-          ? const EmptyReportState(
-              title: 'Customer not found',
-              message: 'This customer may have been removed.',
+          ? EmptyReportState(
+              title: strings.customerNotFound,
+              message: strings.customerRemovedMessage,
               icon: Icons.person_off_outlined,
             )
           : _Ledger(ledger: ledger),
@@ -159,6 +158,7 @@ class _Ledger extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
     final Customer customer = ledger.customer;
     final currency = ref.watch(currencyFormatterProvider);
     final dates = ref.watch(dateFormatterProvider);
@@ -186,7 +186,7 @@ class _Ledger extends ConsumerWidget {
                       customer.fullName,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    Text('${customer.customerCode} · ${customer.mobileNumber}'),
+                    Text(AppLocalizations.of(context).codeAndPhone(customer.customerCode, customer.mobileNumber)),
                     const SizedBox(height: AppSpacing.xs),
                     CustomerBadge(status: customer.status),
                   ],
@@ -205,34 +205,34 @@ class _Ledger extends ConsumerWidget {
           childAspectRatio: wide ? 1.4 : 1.1,
           children: <Widget>[
             SummaryTile(
-              label: 'Loan amount',
+              label: strings.loanAmount,
               value: money(customer.loan.loanAmountMinor),
               icon: Icons.account_balance_outlined,
             ),
             SummaryTile(
-              label: 'Total paid',
+              label: strings.totalPaid,
               value: money(customer.loan.totalPaidMinor),
               icon: Icons.check_circle_outline,
             ),
             SummaryTile(
-              label: 'Outstanding balance',
+              label: strings.outstanding,
               value: money(customer.loan.outstandingAmountMinor),
               icon: Icons.hourglass_bottom_outlined,
             ),
             SummaryTile(
-              label: 'Balance',
+              label: strings.balance,
               value: money(customer.loan.balanceMinor),
               icon: Icons.balance_outlined,
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        AppSectionHeader(title: 'Collection history · Payment timeline'),
+        AppSectionHeader(title: strings.paymentHistory),
         const SizedBox(height: AppSpacing.sm),
         if (ledger.entries.isEmpty)
-          const EmptyReportState(
-            title: 'No collections yet',
-            message: 'Collections for this customer will appear here.',
+          EmptyReportState(
+            title: strings.noPaymentHistory,
+            message: strings.paymentHistoryPlaceholder,
           )
         else
           for (final CustomerLedgerEntry entry in ledger.entries) ...<Widget>[
@@ -245,10 +245,10 @@ class _Ledger extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
           ],
         const SizedBox(height: AppSpacing.lg),
-        AppSectionHeader(title: 'Notes'),
+        AppSectionHeader(title: strings.notes),
         const SizedBox(height: AppSpacing.sm),
         AppCard(
-          child: Text(customer.notes.isEmpty ? 'No notes recorded.' : customer.notes),
+          child: Text(customer.notes.isEmpty ? strings.noNotes : customer.notes),
         ),
       ],
     );

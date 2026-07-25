@@ -1,4 +1,7 @@
+import 'package:vasool_os/core/network/network_exceptions.dart';
+import 'package:vasool_os/core/services/api/report_api_service.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
+import 'package:vasool_os/core/services/connectivity_service.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection_query.dart';
 import 'package:vasool_os/features/collection/domain/repositories/collection_repository.dart';
@@ -22,30 +25,32 @@ import 'package:vasool_os/features/reports/domain/repositories/report_repository
 
 typedef Clock = DateTime Function();
 
-/// Aggregates every report from the customer and collection repositories.
-/// Everything is computed from device-local data; the
-/// [ReportLocalDataSource] keeps the last successful summary per range so a
-/// transient aggregation error still shows recent figures offline.
-///
-/// Listings are computed by fetching the matching collections or customers
-/// in full for the requested range and filtering/sorting/paginating in
-/// memory, the same approach the dashboard module uses. That is appropriate
-/// for a device-local dataset; a backend-backed implementation can push the
-/// filtering down to a real query without changing this contract.
 final class ReportRepositoryImpl implements ReportRepository {
   ReportRepositoryImpl({
     required CustomerRepository customers,
     required CollectionRepository collections,
     required ReportLocalDataSource local,
     required AppLogger logger,
+    ReportApiService? apiService,
+    ConnectivityService? connectivityService,
     Clock? clock,
-  }) : this._(customers, collections, local, logger, clock ?? DateTime.now);
+  }) : this._(
+         customers,
+         collections,
+         local,
+         logger,
+         apiService,
+         connectivityService,
+         clock ?? DateTime.now,
+       );
 
   ReportRepositoryImpl._(
     this._customers,
     this._collections,
     this._local,
     this._logger,
+    this._apiService,
+    this._connectivityService,
     this._clock,
   );
 
@@ -59,8 +64,10 @@ final class ReportRepositoryImpl implements ReportRepository {
     ('Above ₹1,00,000', null),
   ];
 
+  final ReportApiService? _apiService;
   final Clock _clock;
   final CollectionRepository _collections;
+  final ConnectivityService? _connectivityService;
   final CustomerRepository _customers;
   final ReportLocalDataSource _local;
   final AppLogger _logger;
@@ -68,6 +75,23 @@ final class ReportRepositoryImpl implements ReportRepository {
   @override
   Future<ReportSummary> getSummary(ReportDateRange range) async {
     final String key = _rangeKey(range);
+    final ReportApiService? api = _apiService;
+    if (await _isOnline() && api != null) {
+      try {
+        final Map<String, Object?> data = await api.getSummary(
+          startDate: range.startDate.toIso8601String(),
+          endDate: range.endDate.toIso8601String(),
+        );
+        if (data.isNotEmpty) {
+          final ReportSummary remote = ReportSummaryModel.fromJson(data).toDomain();
+          await _local.writeSummary(key, ReportSummaryModel.fromDomain(remote));
+          return remote;
+        }
+      } on NetworkException catch (e) {
+        _logger.warning('Report summary API failed, fallback to local', <String, Object?>{'error': e.message});
+      }
+    }
+
     try {
       final List<Collection> inRange = await _collectionsInRange(
         range.startDate,
@@ -432,6 +456,15 @@ final class ReportRepositoryImpl implements ReportRepository {
           totalCustomerCount: running += newByBucket[bucket]!,
         ),
     ];
+  }
+
+  Future<bool> _isOnline() async {
+    final ConnectivityService? conn = _connectivityService;
+    if (conn == null) {
+      return false;
+    }
+    final NetworkStatus status = await conn.currentStatus();
+    return status == NetworkStatus.online;
   }
 
   int Function(Collection, Collection) _comparator(ReportSort sort) =>

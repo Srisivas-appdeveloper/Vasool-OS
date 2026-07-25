@@ -270,7 +270,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get paymentHistoryPlaceholder =>
-      'வசூல் பகுதி செயல்படுத்தப்பட்டதும் கட்டண வரலாறு இங்கே தோன்றும்.';
+      'வசூல்கள் பதிவு செய்யப்படும்போது கட்டண வரலாறு தோன்றும்.';
 
   @override
   String get personalInformation => 'தனிப்பட்ட தகவல்';
@@ -367,4 +367,759 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get none => 'இல்லை';
+
+  @override
+  String get userProfile => 'பயனர் சுயவிவரம்';
+
+  @override
+  String get businessProfile => 'வணிக சுயவிவரம்';
+
+  @override
+  String get appPreferences => 'செயலி விருப்பங்கள்';
+
+  @override
+  String get themeSettings => 'தீம் அமைப்புகள்';
+
+  @override
+  String get languageSettings => 'மொழி அமைப்புகள்';
+
+  @override
+  String get notificationSettings => 'அறிவிப்பு அமைப்புகள்';
+
+  @override
+  String get securitySettings => 'பாதுகாப்பு அமைப்புகள்';
+
+  @override
+  String get backupAndRestore => 'காப்புநகல் & மீட்டமைப்பு';
+
+  @override
+  String get about => 'பற்றி';
+
+  @override
+  String get privacyPolicy => 'தனியுரிமைக் கொள்கை';
+
+  @override
+  String get termsAndConditions => 'விதிகள் & நிபந்தனைகள்';
+
+  @override
+  String get licenses => 'திறந்த மூல உரிமங்கள்';
+
+  @override
+  String get helpAndSupport => 'உதவி & ஆதரவு';
+
+  @override
+  String get logoutConfirmationTitle => 'வசூல் OS-லிருந்து வெளியேறவா?';
+
+  @override
+  String get logoutConfirmationMessage =>
+      'நிச்சயமாக வெளியேற விரும்புகிறீர்களா? உங்கள் சாதனத்தில் உள்ள தகவல்கள் பாதுகாப்பாக இருக்கும்.';
+
+  @override
+  String get role => 'பங்கு';
+
+  @override
+  String get companyName => 'நிறுவனத்தின் பெயர்';
+
+  @override
+  String get branch => 'கிளை';
+
+  @override
+  String get employeeId => 'ஊழியர் ஐடி';
+
+  @override
+  String get editProfile => 'சுயவிவரத்தைத் திருத்து';
+
+  @override
+  String get saveChanges => 'மாற்றங்களைச் சேமி';
+
+  @override
+  String get profileUpdated => 'சுயவிவரம் புதுப்பிக்கப்பட்டது';
+
+  @override
+  String get businessName => 'வணிகத்தின் பெயர்';
+
+  @override
+  String get gstNumber => 'ஜிஎஸ்டி எண்';
+
+  @override
+  String get currency => 'நாணயம்';
+
+  @override
+  String get timeZone => 'நேர மண்டலம்';
+
+  @override
+  String get dateFormat => 'தேதி வடிவம்';
+
+  @override
+  String get branches => 'கிளைகள்';
+
+  @override
+  String get multiBranchSupport => 'பல கிளை ஆதரவு';
+
+  @override
+  String get editBusinessProfile => 'வணிக சுயவிவரத்தைத் திருத்து';
+
+  @override
+  String get businessProfileUpdated => 'வணிக சுயவிவரம் புதுப்பிக்கப்பட்டது';
+
+  @override
+  String get theme => 'தீம்';
+
+  @override
+  String get lightTheme => 'வெளிச்சமான தீம்';
+
+  @override
+  String get darkTheme => 'இருண்ட தீம்';
+
+  @override
+  String get systemTheme => 'சிஸ்டம் தீம்';
+
+  @override
+  String get language => 'மொழி';
+
+  @override
+  String get english => 'ஆங்கிலம்';
+
+  @override
+  String get tamil => 'தமிழ்';
+
+  @override
+  String get notifications => 'அறிவிப்புகள்';
+
+  @override
+  String get pushNotifications => 'புஷ் அறிவிப்புகள்';
+
+  @override
+  String get collectionReminders => 'வசூல் நினைவூட்டல்கள்';
+
+  @override
+  String get paymentAlerts => 'செலுத்தல் எச்சரிக்கைகள்';
+
+  @override
+  String get appUpdates => 'செயலி புதுப்பிப்புகள்';
+
+  @override
+  String get marketingNotifications => 'சந்தைப்படுத்தல் அறிவிப்புகள்';
+
+  @override
+  String get security => 'பாதுகாப்பு';
+
+  @override
+  String get changePassword => 'கடவுச்சொல்லை மாற்று';
+
+  @override
+  String get changePin => 'பின்கோடை மாற்று';
+
+  @override
+  String get biometricLogin => 'பயோமெட்ரிக் உள்நுழைவு';
+
+  @override
+  String get autoLogoutTimer => 'தானியங்கி வெளியேற்ற நேரம்';
+
+  @override
+  String get sessionInformation => 'அமர்வுத் தகவல்';
+
+  @override
+  String get trustedDevices => 'நம்பகமான சாதனங்கள்';
+
+  @override
+  String get currentDevice => 'தற்போதைய சாதனம்';
+
+  @override
+  String get backup => 'காப்புநகல்';
+
+  @override
+  String get restore => 'மீட்டமை';
+
+  @override
+  String get localBackup => 'உள் காப்புநகல்';
+
+  @override
+  String get cloudBackup => 'கிளவுட் காப்புநகல்';
+
+  @override
+  String get exportData => 'தரவை ஏற்றுமதி செய்';
+
+  @override
+  String get importData => 'தரவை இறக்குமதி செய்';
+
+  @override
+  String get lastBackup => 'கடைசி காப்புநகல்';
+
+  @override
+  String get backupSuccess => 'காப்புநகல் வெற்றி';
+
+  @override
+  String get restoreSuccess => 'தரவு வெற்றிகரமாக மீட்டமைக்கப்பட்டது';
+
+  @override
+  String get cloudSyncFuture =>
+      'கிளவுட் காப்புநகல் எதிர்கால புதுப்பிப்பில் கிடைக்கும்.';
+
+  @override
+  String get appVersion => 'செயலி பதிப்பு';
+
+  @override
+  String get buildNumber => 'பில்ட் எண்';
+
+  @override
+  String get environment => 'சுழல்நிலை';
+
+  @override
+  String get faq => 'அடிக்கடி கேட்கப்படும் கேள்விகள்';
+
+  @override
+  String get contactSupport => 'ஆதரவைத் தொடர்பு கொள்ளவும்';
+
+  @override
+  String get reportBug => 'பிழையைப் புகாரளிக்கவும்';
+
+  @override
+  String get sendFeedback => 'கருத்து அனுப்பவும்';
+
+  @override
+  String get appLogs => 'செயலி பதிவுகள்';
+
+  @override
+  String get bugReportSent => 'பிழை அறிக்கை அனுப்பப்பட்டது';
+
+  @override
+  String get feedbackSent => 'கருத்து அனுப்பப்பட்டது';
+
+  @override
+  String get todayCollections => 'இன்றைய வசூல்கள்';
+
+  @override
+  String get pendingCollections => 'நிலுவையில் உள்ள வசூல்கள்';
+
+  @override
+  String get collectionCalendar => 'வசூல் காலண்டர்';
+
+  @override
+  String get offlineQueue => 'ஆஃப்லைன் வரிசை';
+
+  @override
+  String get recordPayment => 'கட்டணத்தைப் பதிவு செய்';
+
+  @override
+  String get quickPayment => 'விரைவு கட்டணம்';
+
+  @override
+  String get paymentEntry => 'கட்டண பதிவு';
+
+  @override
+  String get pending => 'நிலுவையில்';
+
+  @override
+  String get paid => 'செலுத்தப்பட்டது';
+
+  @override
+  String get partial => 'பகுதி கட்டணம்';
+
+  @override
+  String get overdue => 'காலக்கெடு முடிந்தது';
+
+  @override
+  String get remaining => 'மீதம்';
+
+  @override
+  String get due => 'செலுத்த வேண்டியது';
+
+  @override
+  String get dueAmount => 'செலுத்த வேண்டிய தொகை';
+
+  @override
+  String get amountPaid => 'செலுத்தப்பட்ட தொகை';
+
+  @override
+  String get paymentMode => 'செலுத்துதல் முறை';
+
+  @override
+  String get cash => 'பணம்';
+
+  @override
+  String get upi => 'யூபிஐ';
+
+  @override
+  String get bankTransfer => 'வங்கி பரிமாற்றம்';
+
+  @override
+  String get cheque => 'காசோலை';
+
+  @override
+  String get referenceNumber => 'குறிப்பு எண்';
+
+  @override
+  String get collectedDate => 'வசூலிக்கப்பட்ட தேதி';
+
+  @override
+  String get collectedBy => 'வசூலித்தவர்';
+
+  @override
+  String get collectionDetails => 'வசூல் விவரங்கள்';
+
+  @override
+  String get offlineMode => 'ஆஃப்லைன் முறை';
+
+  @override
+  String get offlineBannerMessage =>
+      'ஆஃப்லைனில் செயல்படுகிறது. இணையம் இணைக்கப்படும்போது தரவுகள் தானாக ஒத்திசைக்கப்படும்.';
+
+  @override
+  String get searchCustomerOrCollectionId =>
+      'வாடிக்கையாளர் அல்லது வசூல் ஐடியைத் தேடு';
+
+  @override
+  String get filterCollections => 'வசூல்களை வடிகட்டு';
+
+  @override
+  String get noCollectionsYet => 'வசூல்கள் எதுவும் பதிவு செய்யப்படவில்லை';
+
+  @override
+  String get noCollectionsMessage =>
+      'கட்டணம் செலுத்தப்படும்போது வசூல்கள் இங்கே தோன்றும்.';
+
+  @override
+  String get paymentRecorded => 'கட்டணம் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது';
+
+  @override
+  String get enterValidAmount => 'செல்லுபடியாகும் தொகையை உள்ளிடவும்';
+
+  @override
+  String get timeline => 'காலக்கோடு';
+
+  @override
+  String get receipt => 'ரசீது';
+
+  @override
+  String get shareReceipt => 'ரசீதைப் பகிர்';
+
+  @override
+  String get printReceipt => 'ரசீதை அச்சிடு';
+
+  @override
+  String get dailyCollectionReport => 'தினசரி வசூல் அறிக்கை';
+
+  @override
+  String get weeklyCollectionReport => 'வாராந்திர வசூல் அறிக்கை';
+
+  @override
+  String get monthlyCollectionReport => 'மாதாந்திர வசூல் அறிக்கை';
+
+  @override
+  String get outstandingReport => 'நிலுவைத் தொகை அறிக்கை';
+
+  @override
+  String get cashSummary => 'பணச் சுருக்கம்';
+
+  @override
+  String get customerLedger => 'வாடிக்கையாளர் கணக்கேடு';
+
+  @override
+  String get collectorPerformance => 'வசூலிப்பாளர் செயல்திறன்';
+
+  @override
+  String get missedCollections => 'தவறிய வசூல்கள்';
+
+  @override
+  String get export => 'ஏற்றுமதி';
+
+  @override
+  String get exportPdf => 'PDF ஏற்றுமதி';
+
+  @override
+  String get exportExcel => 'Excel ஏற்றுமதி';
+
+  @override
+  String get dateRange => 'தேதி வரம்பு';
+
+  @override
+  String get today => 'இன்று';
+
+  @override
+  String get yesterday => 'நேற்று';
+
+  @override
+  String get thisWeek => 'இந்த வாரம்';
+
+  @override
+  String get thisMonth => 'இந்த மாதம்';
+
+  @override
+  String get last30Days => 'கடந்த 30 நாட்கள்';
+
+  @override
+  String get customRange => 'தனிப்பயன் வரம்பு';
+
+  @override
+  String get totalCollected => 'மொத்த வசூல்';
+
+  @override
+  String get collectionTarget => 'வசூல் இலக்கு';
+
+  @override
+  String get efficiency => 'செயல்திறன்';
+
+  @override
+  String get successRate => 'வெற்றி விகிதம்';
+
+  @override
+  String get showingPerformanceNote =>
+      'தேர்ந்தெடுக்கப்பட்ட காலத்திற்கான உங்கள் செயல்திறன் அளவீடுகள் காட்டப்படுகின்றன.';
+
+  @override
+  String get noReportData => 'இந்த அறிக்கை காலத்திற்கு தரவு எதுவும் இல்லை.';
+
+  @override
+  String get todaySummary => 'இன்றைய சுருக்கம்';
+
+  @override
+  String get targetVsCollected => 'இலக்கு மற்றும் வசூல்';
+
+  @override
+  String get recentTransactions => 'சமீபத்திய பரிவர்த்தனைகள்';
+
+  @override
+  String get quickActions => 'விரைவு நடவடிக்கைகள்';
+
+  @override
+  String get viewAll => 'அனைத்தையும் காண்';
+
+  @override
+  String get loanType => 'கடன் வகை';
+
+  @override
+  String get principalAmount => 'முதன்மை கடன் தொகை';
+
+  @override
+  String get tenureMonths => 'கால அளவு (மாதங்கள்)';
+
+  @override
+  String get frequency => 'அதிர்வெண்';
+
+  @override
+  String get customerAdded => 'வாடிக்கையாளர் வெற்றிகரமாக சேர்க்கப்பட்டார்';
+
+  @override
+  String get customerUpdated => 'வாடிக்கையாளர் விவரங்கள் புதுப்பிக்கப்பட்டன';
+
+  @override
+  String get confirmDeleteCustomer =>
+      'இந்த வாடிக்கையாளரை நீக்க நிச்சயமாக விரும்புகிறீர்களா? அனைத்து செயலில் உள்ள கடன்களும் காப்பகப்படுத்தப்படும்.';
+
+  @override
+  String get todayPending => 'இன்றைய நிலுவை';
+
+  @override
+  String get totalCustomers => 'மொத்த வாடிக்கையாளர்கள்';
+
+  @override
+  String get collectionsThisMonth => 'இந்த மாத வசூல்';
+
+  @override
+  String get activeLoans => 'செயலில் உள்ள கடன்கள்';
+
+  @override
+  String get completedLoans => 'முடிவுற்ற கடன்கள்';
+
+  @override
+  String get recentActivity => 'சமீபத்திய நடவடிக்கை';
+
+  @override
+  String get collectionAnalytics => 'வசூல் பகுப்பாய்வு';
+
+  @override
+  String get businessKpis => 'வணிக காட்டி';
+
+  @override
+  String get averageCollection => 'சராசரி வசூல்';
+
+  @override
+  String get recoveryRate => 'மீட்பு விகிதம்';
+
+  @override
+  String get collectionEfficiency => 'வசூல் செயல்திறன்';
+
+  @override
+  String get averageEmi => 'சராசரி இ.எம்.ஐ';
+
+  @override
+  String get loanCompletionRate => 'கடன் நிறைவு விகிதம்';
+
+  @override
+  String get monthlyGrowth => 'மாதாந்திர வளர்ச்சி';
+
+  @override
+  String get yearlyGrowth => 'ஆண்டின் வளர்ச்சி';
+
+  @override
+  String get viewCustomers => 'வாடிக்கையாளர்களைக் காண்';
+
+  @override
+  String get viewReports => 'அறிக்கைகளைக் காண்';
+
+  @override
+  String get recordCollection => 'வசூலைப் பதிவு செய்';
+
+  @override
+  String get online => 'ஆன்லைன்';
+
+  @override
+  String get offline => 'ஆஃப்லைன்';
+
+  @override
+  String get syncing => 'ஒத்திசைக்கப்படுகிறது...';
+
+  @override
+  String get pendingQueue => 'நிலுவை வரிசை';
+
+  @override
+  String get failedQueue => 'தோல்வியடைந்த வரிசை';
+
+  @override
+  String get lastSynced => 'கடைசி ஒத்திசைவு';
+
+  @override
+  String get camera => 'கேமரா';
+
+  @override
+  String get gallery => 'கேலரி';
+
+  @override
+  String get cameraRear => 'கேமரா (பின்பக்கம்)';
+
+  @override
+  String get cameraFront => 'கேமரா (முன்பக்கம்)';
+
+  @override
+  String get takePhoto => 'புகைப்படம் எடு';
+
+  @override
+  String get retakePhoto => 'மீண்டும் புகைப்படம் எடு';
+
+  @override
+  String get chooseFromGallery => 'கேலரியிலிருந்து தேர்ந்தெடு';
+
+  @override
+  String get cropPhoto => 'புகைப்படத்தை வெட்டு';
+
+  @override
+  String get removePhoto => 'புகைப்படத்தை நீக்கு';
+
+  @override
+  String get viewPhoto => 'புகைப்படத்தைப் பார்';
+
+  @override
+  String get replacePhoto => 'புகைப்படத்தை மாற்று';
+
+  @override
+  String get photoPermissionRequired => 'புகைப்பட அனுமதி தேவை';
+
+  @override
+  String get cameraPermissionRequired => 'கேமரா அனுமதி தேவை';
+
+  @override
+  String get permissionRationale =>
+      'வாடிக்கையாளர் அடையாளத்திற்காக புகைப்படம் எடுக்க வசூல் OS அனுமதி கோருகிறது.';
+
+  @override
+  String get openSettings => 'அமைப்புகளைத் திற';
+
+  @override
+  String get imageTooLarge => 'படத்தின் அளவு 10MB-க்கு குறைவாக இருக்க வேண்டும்';
+
+  @override
+  String get invalidImageFormat =>
+      'செல்லாத பட வடிவம். ஆதரவுள்ள வடிவங்கள்: JPG, PNG, WEBP';
+
+  @override
+  String get photoError => 'புகைப்படத்தை செயலாக்க முடியவில்லை';
+
+  @override
+  String get photoSaved => 'புகைப்படம் வெற்றிகரமாக சேமிக்கப்பட்டது';
+
+  @override
+  String get confirmDeletePhoto =>
+      'இந்த புகைப்படத்தை நிச்சயமாக நீக்க விரும்புகிறீர்களா?';
+
+  @override
+  String failedCount(int count) {
+    return '$count தோல்வி';
+  }
+
+  @override
+  String pendingCount(int count) {
+    return '$count நிலுவையில்';
+  }
+
+  @override
+  String get syncNow => 'இப்போது ஒத்திசை';
+
+  @override
+  String get noCustomerGrowthData =>
+      'வாடிக்கையாளர் வளர்ச்சி தரவு எதுவும் இல்லை';
+
+  @override
+  String get customerFilterLabel => 'வாடிக்கையாளர்';
+
+  @override
+  String get collectorFilterLabel => 'வசூலிப்பாளர்';
+
+  @override
+  String get myCollectionsOnly => 'என் வசூல்கள் மட்டும்';
+
+  @override
+  String get resetFilter => 'மீட்டமை';
+
+  @override
+  String get applyFilter => 'பயன்படுத்து';
+
+  @override
+  String get nothingToShowYet => 'காட்டுவதற்கு எதுவுமில்லை';
+
+  @override
+  String get noCollectionsInWindow => 'இந்தக் காலக்கட்டத்தில் வசூல்கள் இல்லை';
+
+  @override
+  String dueAndPaidSummary(String due, String paid) {
+    return 'செலுத்த வேண்டியது $due · செலுத்தியது $paid';
+  }
+
+  @override
+  String codeAndPhone(String code, String phone) {
+    return '$code · $phone';
+  }
+
+  @override
+  String get clearAllNotifications => 'அனைத்து அறிவிப்புகளையும் அழி';
+
+  @override
+  String get clearAll => 'அனைத்தையும் அழி';
+
+  @override
+  String get all => 'அனைத்தும்';
+
+  @override
+  String get business => 'வணிகம்';
+
+  @override
+  String get system => 'அமைப்பு';
+
+  @override
+  String get amountHeader => 'தொகை';
+
+  @override
+  String get dateHeader => 'தேதி';
+
+  @override
+  String get currencyInr => 'INR (₹)';
+
+  @override
+  String get currencyUsd => 'USD (\$)';
+
+  @override
+  String get currencyEur => 'EUR (€)';
+
+  @override
+  String get currencyAed => 'AED (د.إ)';
+
+  @override
+  String get tzKolkata => 'ஆசியா/கொல்கத்தா (IST)';
+
+  @override
+  String get tzUtc => 'UTC (+00:00)';
+
+  @override
+  String get tzDubai => 'ஆசியா/துபாய் (GST)';
+
+  @override
+  String get dateFormatDdmmyyyy => 'DD/MM/YYYY';
+
+  @override
+  String get dateFormatMmddyyyy => 'MM/DD/YYYY';
+
+  @override
+  String get dateFormatYyyymmdd => 'YYYY-MM-DD';
+
+  @override
+  String get describeIssue =>
+      'நீங்கள் சந்தித்த பிரச்சனை அல்லது பிழையை விளக்கவும்:';
+
+  @override
+  String get submit => 'சமர்ப்பி';
+
+  @override
+  String get tellUsImprove =>
+      'உங்களிடமிருந்து கேட்க நாங்கள் விரும்புகிறோம்! நாங்கள் எவ்வாறு மேம்படலாம் என்று கூறுங்கள்:';
+
+  @override
+  String openingMailApp(String email) {
+    return '$email-க்கு மின்னஞ்சல் செயலி திறக்கப்படுகிறது';
+  }
+
+  @override
+  String callingPhone(String phone) {
+    return '$phone-க்கு அழைக்கப்படுகிறது';
+  }
+
+  @override
+  String get openingWhatsapp => 'வாட்ஸ்அப் ஆதரவு சாட் திறக்கப்படுகிறது...';
+
+  @override
+  String get invalidPhone => 'செல்லுபடியாகும் தொலைபேசி எண்ணை உள்ளிடவும்';
+
+  @override
+  String get invalidAmount => 'செல்லுபடியாகும் தொகையை உள்ளிடவும்';
+
+  @override
+  String get networkError =>
+      'பிணையப் பிழை ஏற்பட்டது. உங்கள் இணைப்பைச் சரிபார்க்கவும்.';
+
+  @override
+  String get serverError =>
+      'சேவையகப் பிழை ஏற்பட்டது. பின்னர் மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get permissionDenied => 'அனுமதி மறுக்கப்பட்டது';
+
+  @override
+  String get syncFailed => 'ஒத்திசைவு தோல்வியடைந்தது';
+
+  @override
+  String get backupFailed => 'காப்புநகல் தோல்வியடைந்தது';
+
+  @override
+  String get restoreFailed => 'மீட்டமைப்பு தோல்வியடைந்தது';
+
+  @override
+  String helloUser(String name) {
+    return 'வணக்கம் $name';
+  }
+
+  @override
+  String collectedAmount(String amount) {
+    return '$amount வசூலிக்கப்பட்டது';
+  }
+
+  @override
+  String customerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count வாடிக்கையாளர்கள்',
+      one: '1 வாடிக்கையாளர்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pendingCollectionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நிலுவை வசூல்கள்',
+      one: '1 நிலுவை வசூல்',
+    );
+    return '$_temp0';
+  }
 }

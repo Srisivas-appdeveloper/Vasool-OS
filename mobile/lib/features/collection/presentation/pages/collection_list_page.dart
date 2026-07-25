@@ -17,6 +17,7 @@ import 'package:vasool_os/features/collection/presentation/widgets/offline_banne
 import 'package:vasool_os/features/collection/presentation/widgets/outstanding_amount_card.dart';
 import 'package:vasool_os/features/collection/presentation/widgets/quick_payment_button.dart';
 import 'package:vasool_os/features/customer/presentation/controllers/customer_details_controller.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 class CollectionListPage extends ConsumerStatefulWidget {
@@ -46,6 +47,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     final provider = collectionListControllerProvider(widget.kind);
     final AsyncValue<CollectionListState> value = ref.watch(provider);
     return Scaffold(
@@ -54,29 +56,29 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
         actions: <Widget>[
           if (widget.showNavigationActions)
             PopupMenuButton<String>(
-              tooltip: 'Collection views',
+              tooltip: strings.collections,
               onSelected: context.push,
-              itemBuilder: (_) => const <PopupMenuEntry<String>>[
+              itemBuilder: (_) => <PopupMenuEntry<String>>[
                 PopupMenuItem(
                   value: AppRoutes.pendingCollections,
-                  child: Text('Pending'),
+                  child: Text(strings.pending),
                 ),
                 PopupMenuItem(
                   value: AppRoutes.collectionHistory,
-                  child: Text('History'),
+                  child: Text(strings.paymentHistory),
                 ),
                 PopupMenuItem(
                   value: AppRoutes.collectionCalendar,
-                  child: Text('Calendar'),
+                  child: Text(strings.collectionCalendar),
                 ),
                 PopupMenuItem(
                   value: AppRoutes.collectionOfflineQueue,
-                  child: Text('Offline queue'),
+                  child: Text(strings.offlineQueue),
                 ),
               ],
             ),
           IconButton(
-            tooltip: 'Filter and sort',
+            tooltip: strings.filterCollections,
             onPressed: () => _showFilters(provider),
             icon: Badge(
               isLabelVisible: value.value?.query.filter.isActive ?? false,
@@ -88,12 +90,12 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
       body: value.when(
         loading: () => const CollectionLoadingSkeleton(),
         error: (Object error, StackTrace stack) => AppErrorState(
-          title: 'Collections unavailable',
+          title: strings.noCollectionsYet,
           message: _message(error),
-          retryLabel: 'Retry',
+          retryLabel: strings.retry,
           onRetry: () => ref.invalidate(provider),
         ),
-        data: (CollectionListState state) => _body(provider, state),
+        data: (CollectionListState state) => _body(provider, state, strings),
       ),
     );
   }
@@ -102,6 +104,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
     AsyncNotifierProvider<CollectionListController, CollectionListState>
     provider,
     CollectionListState state,
+    AppLocalizations strings,
   ) {
     final totals = state.totals;
     final currency = ref.watch(currencyFormatterProvider);
@@ -120,7 +123,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
           ),
           child: AppSearchBar(
             controller: _search,
-            hintText: 'Search customer or collection ID',
+            hintText: strings.searchCustomerOrCollectionId,
             onChanged: ref.read(provider.notifier).search,
             onClear: _search.text.isEmpty
                 ? null
@@ -171,7 +174,7 @@ class _CollectionListPageState extends ConsumerState<CollectionListPage> {
                                 ? null
                                 : ref.read(provider.notifier).loadMore,
                             child: Text(
-                              state.isLoadingMore ? 'Loading…' : 'Load more',
+                              state.isLoadingMore ? strings.loadingCustomers : strings.loadMore,
                             ),
                           ),
                         );
@@ -215,13 +218,14 @@ class _CollectionRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
     final customer = ref.watch(customerDetailsProvider(collection.customerId));
     final currency = ref.watch(currencyFormatterProvider);
     final String locale = Localizations.localeOf(context).toLanguageTag();
     String money(int minor) => currency.format(minor / 100, locale: locale);
     return CollectionCard(
       collection: collection,
-      customerName: customer.value?.fullName ?? 'Customer',
+      customerName: customer.value?.fullName ?? strings.customers,
       dueAmount: money(collection.dueAmountMinor),
       remainingAmount: money(collection.remainingAmountMinor),
       onTap: () => context.push(AppRoutes.collectionDetails(collection.id)),
@@ -229,7 +233,7 @@ class _CollectionRow extends ConsumerWidget {
           ? QuickPaymentButton(onPressed: () => _quickPay(context, ref))
           : collection.syncStatus == CollectionSyncStatus.failed
           ? IconButton(
-              tooltip: 'Retry sync',
+              tooltip: strings.retry,
               onPressed: () => ref
                   .read(collectionActionControllerProvider.notifier)
                   .retry(collection.id),
@@ -240,12 +244,13 @@ class _CollectionRow extends ConsumerWidget {
   }
 
   Future<void> _quickPay(BuildContext context, WidgetRef ref) async {
+    final strings = AppLocalizations.of(context);
     final bool confirmed = await showConfirmationDialog(
       context: context,
-      title: 'Mark as fully paid?',
-      message: 'Record the full remaining amount as a cash payment.',
-      confirmLabel: 'Mark paid',
-      cancelLabel: 'Cancel',
+      title: strings.recordPayment,
+      message: strings.paymentEntry,
+      confirmLabel: strings.confirm,
+      cancelLabel: strings.cancel,
     );
     if (!confirmed) return;
     final Collection? updated = await ref
@@ -262,8 +267,8 @@ class _CollectionRow extends ConsumerWidget {
       showAppSnackBar(
         context,
         message: updated == null
-            ? 'Payment could not be recorded'
-            : 'Payment recorded offline',
+            ? strings.unexpectedError
+            : strings.paymentRecorded,
         isError: updated == null,
       );
     }
