@@ -1,3 +1,4 @@
+import 'package:vasool_os/core/config/app_config.dart';
 import 'package:vasool_os/core/network/network_exceptions.dart';
 import 'package:vasool_os/core/services/api/report_api_service.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
@@ -33,6 +34,7 @@ final class ReportRepositoryImpl implements ReportRepository {
     required AppLogger logger,
     ReportApiService? apiService,
     ConnectivityService? connectivityService,
+    AppConfig? appConfig,
     Clock? clock,
   }) : this._(
          customers,
@@ -41,6 +43,7 @@ final class ReportRepositoryImpl implements ReportRepository {
          logger,
          apiService,
          connectivityService,
+         appConfig,
          clock ?? DateTime.now,
        );
 
@@ -51,6 +54,7 @@ final class ReportRepositoryImpl implements ReportRepository {
     this._logger,
     this._apiService,
     this._connectivityService,
+    this._appConfig,
     this._clock,
   );
 
@@ -65,6 +69,7 @@ final class ReportRepositoryImpl implements ReportRepository {
   ];
 
   final ReportApiService? _apiService;
+  final AppConfig? _appConfig;
   final Clock _clock;
   final CollectionRepository _collections;
   final ConnectivityService? _connectivityService;
@@ -459,6 +464,9 @@ final class ReportRepositoryImpl implements ReportRepository {
   }
 
   Future<bool> _isOnline() async {
+    if (_appConfig?.hasBackendConfigured == false) {
+      return false;
+    }
     final ConnectivityService? conn = _connectivityService;
     if (conn == null) {
       return false;

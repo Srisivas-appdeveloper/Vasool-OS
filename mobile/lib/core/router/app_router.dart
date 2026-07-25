@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:vasool_os/core/onboarding/onboarding_controller.dart';
 import 'package:vasool_os/core/router/app_routes.dart';
+import 'package:vasool_os/core/router/splash_gate_controller.dart';
+import 'package:vasool_os/core/security/app_lock_page.dart';
+import 'package:vasool_os/core/security/app_lock_service.dart';
+import 'package:vasool_os/core/security/security_providers.dart';
 import 'package:vasool_os/core/widgets/responsive_navigation_shell.dart';
 import 'package:vasool_os/features/authentication/domain/entities/auth_session.dart';
 import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
@@ -21,6 +26,7 @@ import 'package:vasool_os/features/customer/presentation/pages/customer_search_p
 import 'package:vasool_os/features/customer/presentation/pages/edit_customer_page.dart';
 import 'package:vasool_os/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:vasool_os/features/notifications/presentation/pages/notification_center_page.dart';
+import 'package:vasool_os/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:vasool_os/features/reports/domain/entities/report_type.dart';
 import 'package:vasool_os/features/reports/presentation/pages/cash_summary_page.dart';
 import 'package:vasool_os/features/reports/presentation/pages/collection_report_page.dart';
@@ -49,9 +55,13 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
   final AsyncValue<AuthSession?> authentication = ref.watch(
     authenticationControllerProvider,
   );
+  final AppLockService appLock = ref.watch(appLockServiceProvider);
+  final bool onboardingCompleted = ref.watch(onboardingCompletedProvider);
+  final bool splashMinimumElapsed = ref.watch(splashMinimumElapsedProvider);
 
   return GoRouter(
     initialLocation: AppRoutes.dashboard,
+    refreshListenable: appLock.lockedListenable,
     redirect: (BuildContext context, GoRouterState state) {
       final bool isLoading = authentication is AsyncLoading<AuthSession?>;
       final bool hasSession = switch (authentication) {
@@ -60,16 +70,29 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         _ => false,
       };
       final bool isSplash = state.matchedLocation == AppRoutes.splash;
+      final bool isOnboarding = state.matchedLocation == AppRoutes.onboarding;
       final bool isAuthentication =
           state.matchedLocation == AppRoutes.authentication;
+      final bool isAppLock = state.matchedLocation == AppRoutes.appLock;
 
-      if (isLoading) {
-        return isSplash || isAuthentication ? null : AppRoutes.splash;
+      // Keep the splash visible for its minimum duration (so the fade/scale
+      // animation always finishes) even once the session-restore check
+      // itself has already resolved.
+      if (isLoading || !splashMinimumElapsed) {
+        return isSplash || isAuthentication || isOnboarding
+            ? null
+            : AppRoutes.splash;
       }
       if (!hasSession) {
+        if (!onboardingCompleted) {
+          return isOnboarding ? null : AppRoutes.onboarding;
+        }
         return isAuthentication ? null : AppRoutes.authentication;
       }
-      if (isSplash || isAuthentication) {
+      if (appLock.isLockedSync) {
+        return isAppLock ? null : AppRoutes.appLock;
+      }
+      if (isSplash || isAuthentication || isAppLock || isOnboarding) {
         return AppRoutes.dashboard;
       }
       return null;
@@ -82,10 +105,22 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             const AuthenticationSplashPage(),
       ),
       GoRoute(
+        path: AppRoutes.onboarding,
+        name: AppRouteNames.onboarding,
+        builder: (BuildContext context, GoRouterState state) =>
+            const OnboardingPage(),
+      ),
+      GoRoute(
         path: AppRoutes.authentication,
         name: AppRouteNames.authentication,
         builder: (BuildContext context, GoRouterState state) =>
             const LoginPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.appLock,
+        name: AppRouteNames.appLock,
+        builder: (BuildContext context, GoRouterState state) =>
+            const AppLockPage(),
       ),
       GoRoute(
         path: AppRoutes.notificationsCenter,

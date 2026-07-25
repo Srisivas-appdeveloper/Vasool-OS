@@ -35,4 +35,11 @@ final class AppConfig {
   final bool enableCertificatePinning;
 
   bool get isProduction => environment == AppEnvironment.production;
+
+  /// False when the app is still pointed at the built-in placeholder host
+  /// (`api.invalid`, the default when `API_BASE_URL` was never set at build
+  /// time). Repositories use this to skip network calls entirely instead of
+  /// paying a doomed request's retry/timeout cost before falling back to
+  /// local data.
+  bool get hasBackendConfigured => apiBaseUrl.host != 'api.invalid';
 }

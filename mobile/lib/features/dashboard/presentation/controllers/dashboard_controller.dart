@@ -15,7 +15,7 @@ class DashboardController extends AsyncNotifier<DashboardData> {
 
   @override
   Future<DashboardData> build() async {
-    final connectivity = ref.watch(connectivityServiceProvider);
+    final connectivity = ref.read(connectivityServiceProvider);
     _connectivitySub?.cancel();
     // Listen to connectivity changes: auto-refresh when coming online
     _connectivitySub = connectivity.changes.listen((status) {

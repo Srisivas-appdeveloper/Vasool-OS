@@ -1,4 +1,6 @@
+import 'package:vasool_os/core/services/api/report_api_service.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
+import 'package:vasool_os/core/services/connectivity_service.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection_query.dart';
 import 'package:vasool_os/features/collection/domain/repositories/collection_repository.dart';
@@ -15,6 +17,56 @@ import 'package:vasool_os/features/reports/domain/entities/report_query.dart';
 import 'package:vasool_os/features/reports/domain/entities/report_summary.dart';
 import 'package:vasool_os/features/reports/domain/entities/report_type.dart';
 import 'package:vasool_os/features/reports/domain/repositories/report_repository.dart';
+
+final class FakeConnectivityService implements ConnectivityService {
+  FakeConnectivityService(this.status);
+
+  NetworkStatus status;
+
+  @override
+  Stream<NetworkStatus> get changes => Stream<NetworkStatus>.value(status);
+
+  @override
+  Future<NetworkStatus> currentStatus() async => status;
+}
+
+final class FakeReportApiService implements ReportApiService {
+  FakeReportApiService({this.summaryResponse = const <String, Object?>{}});
+
+  Map<String, Object?> summaryResponse;
+  int getSummaryCalls = 0;
+
+  @override
+  Future<Map<String, Object?>> getSummary({
+    required String startDate,
+    required String endDate,
+  }) async {
+    getSummaryCalls += 1;
+    return summaryResponse;
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> getOutstandingReport({
+    String? search,
+    String? sortBy,
+  }) async => const <Map<String, Object?>>[];
+
+  @override
+  Future<Map<String, Object?>?> getCustomerLedger(String customerId) async =>
+      null;
+
+  @override
+  Future<List<Map<String, Object?>>> getCashSummary({
+    required String startDate,
+    required String endDate,
+  }) async => const <Map<String, Object?>>[];
+
+  @override
+  Future<List<Map<String, Object?>>> getCollectorPerformance({
+    required String startDate,
+    required String endDate,
+  }) async => const <Map<String, Object?>>[];
+}
 
 final class RecordingLogger implements AppLogger {
   @override

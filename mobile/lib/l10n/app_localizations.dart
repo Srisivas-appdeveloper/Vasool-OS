@@ -2191,6 +2191,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 Pending Collection} other{{count} Pending Collections}}'**
   String pendingCollectionsCount(int count);
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections, simplified.'**
+  String get splashTagline;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get onboardingGetStarted;
+
+  /// No description provided for @onboardingStepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String onboardingStepLabel(int current, int total);
+
+  /// No description provided for @onboardingSlide1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect Payments Faster'**
+  String get onboardingSlide1Title;
+
+  /// No description provided for @onboardingSlide1Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record every customer payment instantly. No notebooks. No duplicate entries. Everything stays organized automatically.'**
+  String get onboardingSlide1Subtitle;
+
+  /// No description provided for @onboardingSlide2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Your Business'**
+  String get onboardingSlide2Title;
+
+  /// No description provided for @onboardingSlide2Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View daily collections, pending payments, customer records, reports, and business performance in one place.'**
+  String get onboardingSlide2Subtitle;
+
+  /// No description provided for @onboardingSlide3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure. Offline. Reliable.'**
+  String get onboardingSlide3Title;
+
+  /// No description provided for @onboardingSlide3Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Work even without internet. Your data stays protected with secure backup and automatic synchronization.'**
+  String get onboardingSlide3Subtitle;
+
+  /// No description provided for @permissionCameraRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Vasool OS needs camera access to capture customer profile photos.'**
+  String get permissionCameraRationale;
+
+  /// No description provided for @permissionGalleryRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Vasool OS needs photo library access to select a customer photo.'**
+  String get permissionGalleryRationale;
+
+  /// No description provided for @permissionNotificationRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications to receive payment reminders and collection alerts.'**
+  String get permissionNotificationRationale;
+
+  /// No description provided for @permissionBiometricRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Use biometrics for fast, secure app unlock.'**
+  String get permissionBiometricRationale;
+
+  /// No description provided for @permissionPermanentlyDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This permission was denied. Open Settings to enable it.'**
+  String get permissionPermanentlyDeniedMessage;
+
+  /// No description provided for @permissionSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can manage app permissions in your device Settings.'**
+  String get permissionSettingsHint;
 }
 
 class _AppLocalizationsDelegate

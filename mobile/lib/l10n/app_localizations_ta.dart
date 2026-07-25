@@ -1122,4 +1122,67 @@ class AppLocalizationsTa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get splashTagline => 'வசூல் இப்போது எளிது.';
+
+  @override
+  String get onboardingSkip => 'தவிர்';
+
+  @override
+  String get onboardingNext => 'அடுத்து';
+
+  @override
+  String get onboardingGetStarted => 'தொடங்குவோம்';
+
+  @override
+  String onboardingStepLabel(int current, int total) {
+    return 'படி $current / $total';
+  }
+
+  @override
+  String get onboardingSlide1Title => 'பணம் சேகரிப்பை விரைவாக்குங்கள்';
+
+  @override
+  String get onboardingSlide1Subtitle =>
+      'ஒவ்வொரு வாடிக்கையாளர் பணம் செலுத்தலையும் உடனடியாக பதிவு செய்யுங்கள். நோட்டுப் புத்தகங்கள் தேவையில்லை. நகல் பதிவுகள் இல்லை. அனைத்தும் தானாக ஒழுங்கமைக்கப்படும்.';
+
+  @override
+  String get onboardingSlide2Title => 'உங்கள் வணிகத்தை கண்காணியுங்கள்';
+
+  @override
+  String get onboardingSlide2Subtitle =>
+      'தினசரி வசூல், நிலுவைத் தொகைகள், வாடிக்கையாளர் விவரங்கள், அறிக்கைகள் மற்றும் வணிக செயல்திறனை ஒரே இடத்தில் பாருங்கள்.';
+
+  @override
+  String get onboardingSlide3Title =>
+      'பாதுகாப்பானது. ஆஃப்லைனில் வேலை செய்யும். நம்பகமானது.';
+
+  @override
+  String get onboardingSlide3Subtitle =>
+      'இணையம் இல்லாமலும் பயன்படுத்தலாம். உங்கள் தரவு பாதுகாப்பான காப்புப்பிரதி மற்றும் தானியங்கு ஒத்திசைவுடன் பாதுகாக்கப்படுகிறது.';
+
+  @override
+  String get permissionCameraRationale =>
+      'வாசூல் OS-க்கு வாடிக்கையாளர் புகைப்படம் எடுக்க கேமரா அணுகல் தேவை.';
+
+  @override
+  String get permissionGalleryRationale =>
+      'வாசூல் OS-க்கு வாடிக்கையாளர் படம் தேர்வு செய்ய புகைப்பட நூலகம் தேவை.';
+
+  @override
+  String get permissionNotificationRationale =>
+      'கட்டண நினைவூட்டல்கள் மற்றும் வசூல் அறிவிப்புகள் பெற அறிவிப்புகளை இயக்குங்கள்.';
+
+  @override
+  String get permissionBiometricRationale =>
+      'விரைவான மற்றும் பாதுகாப்பான ஆப் திறப்பிற்கு பயோமெட்ரிக் பயன்படுத்துங்கள்.';
+
+  @override
+  String get permissionPermanentlyDeniedMessage =>
+      'இந்த அனுமதி மறுக்கப்பட்டது. அதை இயக்க அமைப்புகளை திறக்கவும்.';
+
+  @override
+  String get permissionSettingsHint =>
+      'உங்கள் சாதன அமைப்புகளில் ஆப் அனுமதிகளை நிர்வகிக்கலாம்.';
 }

@@ -84,5 +84,48 @@ void main() {
 
       expect(await lockService.isAppLocked(), isTrue);
     });
+
+    test(
+      'a real device delivers inactive on both the way out and the way '
+      'back in; the second one must not reset the pause clock',
+      () async {
+        // Regression: observed on-device via logcat as
+        // resumed -> inactive -> hidden -> paused (backgrounding), then
+        // paused -> hidden -> inactive -> resumed (foregrounding). The
+        // second `inactive` used to overwrite `_pausedAt` with a
+        // just-now timestamp moments before `resumed`, so the elapsed
+        // time always looked like ~0ms and the app never locked.
+        expect(await lockService.isAppLocked(), isFalse);
+
+        lockService.onAppLifecycleStateChanged(AppLifecycleState.inactive);
+        lockService.onAppLifecycleStateChanged(AppLifecycleState.hidden);
+        lockService.onAppLifecycleStateChanged(AppLifecycleState.paused);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        lockService.onAppLifecycleStateChanged(AppLifecycleState.hidden);
+        lockService.onAppLifecycleStateChanged(AppLifecycleState.inactive);
+        lockService.onAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(await lockService.isAppLocked(), isTrue);
+      },
+    );
+
+    test('lockedListenable and isLockedSync track state reactively', () async {
+      final List<bool> observed = <bool>[];
+      lockService.lockedListenable.addListener(
+        () => observed.add(lockService.isLockedSync),
+      );
+
+      expect(lockService.isLockedSync, isFalse);
+
+      await lockService.lockApp();
+      expect(lockService.isLockedSync, isTrue);
+
+      final bool unlocked = await lockService.verifyPin('1234');
+      expect(unlocked, isTrue);
+      expect(lockService.isLockedSync, isFalse);
+
+      expect(observed, <bool>[true, false]);
+    });
   });
 }

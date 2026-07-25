@@ -1,10 +1,19 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:vasool_os/core/security/biometric_service.dart';
 import 'package:vasool_os/core/security/mpin_service.dart';
 
 abstract interface class AppLockService {
   Future<bool> isAppLocked();
+
+  /// Synchronous read of the current lock flag, for use in places (like a
+  /// router redirect) that can't await. Mirrors [isAppLocked].
+  bool get isLockedSync;
+
+  /// Fires whenever the lock flag changes, so UI (e.g. GoRouter's
+  /// `refreshListenable`) can react without polling.
+  ValueListenable<bool> get lockedListenable;
 
   Future<bool> isPinSet();
 
@@ -36,11 +45,24 @@ final class DefaultAppLockService extends WidgetsBindingObserver implements AppL
   final MpinService mpinService;
   final Duration inactivityLockThreshold;
 
+  final ValueNotifier<bool> _lockedNotifier = ValueNotifier<bool>(false);
   bool _isLocked = false;
   DateTime? _pausedAt;
 
+  @override
+  ValueListenable<bool> get lockedListenable => _lockedNotifier;
+
+  @override
+  bool get isLockedSync => _isLocked;
+
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _lockedNotifier.dispose();
+  }
+
+  void _setLocked(bool locked) {
+    _isLocked = locked;
+    _lockedNotifier.value = locked;
   }
 
   @override
@@ -54,7 +76,13 @@ final class DefaultAppLockService extends WidgetsBindingObserver implements AppL
       case AppLifecycleState.paused:
       case AppLifecycleState.inactive:
       case AppLifecycleState.detached:
-        _pausedAt = DateTime.now().toUtc();
+        // The full backgrounding round trip fires `inactive` twice: once
+        // leaving `resumed` (resumed -> inactive -> hidden -> paused) and
+        // again on the way back (paused -> hidden -> inactive -> resumed).
+        // Only the first should start the clock, so this doesn't overwrite
+        // an in-progress pause with a fresh "just now" timestamp taken
+        // moments before resume.
+        _pausedAt ??= DateTime.now().toUtc();
       case AppLifecycleState.resumed:
         if (_pausedAt != null) {
           final Duration spent = DateTime.now().toUtc().difference(_pausedAt!);
@@ -83,7 +111,7 @@ final class DefaultAppLockService extends WidgetsBindingObserver implements AppL
   Future<bool> verifyPin(String pin) async {
     final bool valid = await mpinService.validateMpin(pin);
     if (valid) {
-      _isLocked = false;
+      _setLocked(false);
     }
     return valid;
   }
@@ -96,7 +124,7 @@ final class DefaultAppLockService extends WidgetsBindingObserver implements AppL
       reason: 'Unlock Vasool OS',
     );
     if (authenticated) {
-      _isLocked = false;
+      _setLocked(false);
     }
     return authenticated;
   }
@@ -104,7 +132,7 @@ final class DefaultAppLockService extends WidgetsBindingObserver implements AppL
   @override
   Future<void> lockApp() async {
     if (await isPinSet()) {
-      _isLocked = true;
+      _setLocked(true);
     }
   }
 

@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
 import 'package:vasool_os/core/storage/secure_storage_service.dart';
 
 abstract interface class MpinService {
@@ -25,6 +28,7 @@ final class DefaultMpinService implements MpinService {
 
   final SecureStorageService _secureStorage;
   static const String _mpinKey = 'vasool_os_user_mpin_hash';
+  static const String _saltKey = 'vasool_os_user_mpin_salt';
 
   int _failedAttempts = 0;
   DateTime? _lockoutUntil;
@@ -32,9 +36,25 @@ final class DefaultMpinService implements MpinService {
   static const int maxFailedAttempts = 5;
   static const Duration lockoutDuration = Duration(seconds: 30);
 
-  static String _hashPin(String pin) {
-    final bytes = utf8.encode('vasool_os_salted_secret_$pin');
-    return base64Url.encode(bytes);
+  /// One-way SHA-256 hash salted with a random, per-install value generated
+  /// on first use and kept in secure storage — the raw PIN is never
+  /// recoverable from what's persisted.
+  Future<String> _hashPin(String pin) async {
+    final String salt = await _getOrCreateSalt();
+    final List<int> bytes = utf8.encode('$salt:$pin');
+    return sha256.convert(bytes).toString();
+  }
+
+  Future<String> _getOrCreateSalt() async {
+    final String? existing = await _secureStorage.read(_saltKey);
+    if (existing != null && existing.isNotEmpty) {
+      return existing;
+    }
+    final Random random = Random.secure();
+    final List<int> bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    final String salt = base64UrlEncode(bytes);
+    await _secureStorage.write(_saltKey, salt);
+    return salt;
   }
 
   @override
@@ -51,7 +71,7 @@ final class DefaultMpinService implements MpinService {
     if (pin.length != 4 || int.tryParse(pin) == null) {
       return false;
     }
-    final String hashed = _hashPin(pin);
+    final String hashed = await _hashPin(pin);
     await _secureStorage.write(_mpinKey, hashed);
     _failedAttempts = 0;
     _lockoutUntil = null;
@@ -65,7 +85,7 @@ final class DefaultMpinService implements MpinService {
     final String? stored = await _secureStorage.read(_mpinKey);
     if (stored == null) return false;
 
-    final String hashedInput = _hashPin(pin);
+    final String hashedInput = await _hashPin(pin);
     if (stored == hashedInput) {
       _failedAttempts = 0;
       _lockoutUntil = null;
@@ -94,6 +114,7 @@ final class DefaultMpinService implements MpinService {
     final bool valid = await validateMpin(pin);
     if (!valid) return false;
     await _secureStorage.delete(_mpinKey);
+    await _secureStorage.delete(_saltKey);
     _failedAttempts = 0;
     _lockoutUntil = null;
     return true;

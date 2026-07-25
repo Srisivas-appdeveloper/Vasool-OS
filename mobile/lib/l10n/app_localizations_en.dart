@@ -1112,4 +1112,66 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get splashTagline => 'Collections, simplified.';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingGetStarted => 'Get Started';
+
+  @override
+  String onboardingStepLabel(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get onboardingSlide1Title => 'Collect Payments Faster';
+
+  @override
+  String get onboardingSlide1Subtitle =>
+      'Record every customer payment instantly. No notebooks. No duplicate entries. Everything stays organized automatically.';
+
+  @override
+  String get onboardingSlide2Title => 'Track Your Business';
+
+  @override
+  String get onboardingSlide2Subtitle =>
+      'View daily collections, pending payments, customer records, reports, and business performance in one place.';
+
+  @override
+  String get onboardingSlide3Title => 'Secure. Offline. Reliable.';
+
+  @override
+  String get onboardingSlide3Subtitle =>
+      'Work even without internet. Your data stays protected with secure backup and automatic synchronization.';
+
+  @override
+  String get permissionCameraRationale =>
+      'Vasool OS needs camera access to capture customer profile photos.';
+
+  @override
+  String get permissionGalleryRationale =>
+      'Vasool OS needs photo library access to select a customer photo.';
+
+  @override
+  String get permissionNotificationRationale =>
+      'Enable notifications to receive payment reminders and collection alerts.';
+
+  @override
+  String get permissionBiometricRationale =>
+      'Use biometrics for fast, secure app unlock.';
+
+  @override
+  String get permissionPermanentlyDeniedMessage =>
+      'This permission was denied. Open Settings to enable it.';
+
+  @override
+  String get permissionSettingsHint =>
+      'You can manage app permissions in your device Settings.';
 }

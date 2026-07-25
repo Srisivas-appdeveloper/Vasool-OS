@@ -1,6 +1,8 @@
 abstract final class AppRoutes {
   static const String splash = '/splash';
+  static const String onboarding = '/onboarding';
   static const String authentication = '/authentication';
+  static const String appLock = '/app-lock';
   static const String dashboard = '/dashboard';
   static const String notificationsCenter = '/notifications';
   static const String customers = '/customers';
@@ -56,7 +58,9 @@ abstract final class AppRoutes {
 
 abstract final class AppRouteNames {
   static const String splash = 'splash';
+  static const String onboarding = 'onboarding';
   static const String authentication = 'authentication';
+  static const String appLock = 'app-lock';
   static const String dashboard = 'dashboard';
   static const String notificationsCenter = 'notifications-center';
   static const String customers = 'customers';

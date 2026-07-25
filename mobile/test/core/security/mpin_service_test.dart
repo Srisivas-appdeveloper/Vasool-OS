@@ -76,5 +76,21 @@ void main() {
       expect(removed, isTrue);
       expect(await mpinService.isMpinSet(), isFalse);
     });
+
+    test('stores a salted SHA-256 hash, never the raw PIN', () async {
+      await mpinService.createMpin('4321');
+
+      final stored = await storage.read('vasool_os_user_mpin_hash');
+      expect(stored, isNotNull);
+      expect(stored, isNot('4321'));
+      expect(stored, hasLength(64)); // SHA-256 hex digest length
+
+      // Two independently-salted services hash the same PIN differently.
+      final otherStorage = InMemorySecureStorageService();
+      final otherService = DefaultMpinService(otherStorage);
+      await otherService.createMpin('4321');
+      final otherStored = await otherStorage.read('vasool_os_user_mpin_hash');
+      expect(otherStored, isNot(stored));
+    });
   });
 }

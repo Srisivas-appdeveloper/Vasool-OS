@@ -224,32 +224,36 @@ class _LoadingShimmerState extends State<_LoadingShimmer>
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, _) {
-        return Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            children: [
-              _shimmerBox(height: 44),
-              const SizedBox(height: AppSpacing.sm),
-              _shimmerBox(height: 44),
-              const SizedBox(height: AppSpacing.md),
-              GridView.count(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 2,
-                mainAxisSpacing: AppSpacing.xs,
-                crossAxisSpacing: AppSpacing.xs,
-                childAspectRatio: 1.6,
-                children: List.generate(8, (_) => _shimmerBox(height: 80)),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _shimmerBox(height: 120),
-              const SizedBox(height: AppSpacing.md),
-              _shimmerBox(height: 200),
-            ],
+        return SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              children: [
+                _shimmerBox(height: 44),
+                const SizedBox(height: AppSpacing.sm),
+                _shimmerBox(height: 44),
+                const SizedBox(height: AppSpacing.md),
+                GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: 2,
+                  mainAxisSpacing: AppSpacing.xs,
+                  crossAxisSpacing: AppSpacing.xs,
+                  childAspectRatio: 1.6,
+                  children: List.generate(8, (_) => _shimmerBox(height: 80)),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _shimmerBox(height: 120),
+                const SizedBox(height: AppSpacing.md),
+                _shimmerBox(height: 200),
+              ],
+            ),
           ),
         );
       },
     );
+
   }
 
   Widget _shimmerBox({required double height}) => Container(

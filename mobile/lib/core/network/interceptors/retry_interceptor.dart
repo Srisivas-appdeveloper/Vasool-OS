@@ -59,6 +59,15 @@ final class RetryInterceptor extends Interceptor {
   }
 
   bool _shouldRetry(DioException err) {
+    // A host that can't be resolved at all (unconfigured/placeholder base
+    // URL, typo'd domain, DNS outage) won't resolve any better a moment
+    // later — retrying just multiplies the wait for a failure that was
+    // already certain. Transient socket errors (connection refused/reset)
+    // are still worth retrying below.
+    if (_isHostLookupFailure(err.error)) {
+      return false;
+    }
+
     if (err.type == DioExceptionType.connectionTimeout ||
         err.type == DioExceptionType.sendTimeout ||
         err.type == DioExceptionType.receiveTimeout ||
@@ -76,5 +85,15 @@ final class RetryInterceptor extends Interceptor {
     }
 
     return false;
+  }
+
+  bool _isHostLookupFailure(Object? error) {
+    if (error is! SocketException) {
+      return false;
+    }
+    final String message = error.message.toLowerCase();
+    return message.contains('failed host lookup') ||
+        message.contains('nodename nor servname provided') ||
+        error.osError?.errorCode == 7; // EAI_NONAME on Android/Linux
   }
 }

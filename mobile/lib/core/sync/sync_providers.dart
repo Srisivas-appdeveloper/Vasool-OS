@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hive/hive.dart';
 import 'package:vasool_os/core/providers/app_providers.dart';
 import 'package:vasool_os/core/sync/conflict_resolver.dart';
 import 'package:vasool_os/core/sync/connectivity_service.dart';
@@ -10,25 +9,23 @@ import 'package:vasool_os/core/sync/sync_status.dart';
 import 'package:vasool_os/core/sync/sync_worker.dart';
 
 final Provider<SyncQueue> syncQueueProvider = Provider<SyncQueue>((Ref ref) {
-  final Box<Object?> pendingBox = Hive.box<Object?>('pending_changes');
-  return HiveSyncQueue(pendingBox);
+  return HiveSyncQueue(ref.watch(localDatabaseProvider).syncQueue);
 });
 
 final Provider<SyncRepository> syncRepositoryProvider =
     Provider<SyncRepository>((Ref ref) {
-  final Box<Object?> preferencesBox = Hive.box<Object?>('preferences');
-  return HiveSyncRepository(preferencesBox);
-});
+      return HiveSyncRepository(ref.watch(localDatabaseProvider).preferences);
+    });
 
 final Provider<SyncConnectivityService> syncConnectivityServiceProvider =
     Provider<SyncConnectivityService>((Ref ref) {
-  return EnhancedSyncConnectivityService();
-});
+      return EnhancedSyncConnectivityService();
+    });
 
 final Provider<ConflictResolver> conflictResolverProvider =
     Provider<ConflictResolver>((Ref ref) {
-  return const DefaultConflictResolver();
-});
+      return const DefaultConflictResolver();
+    });
 
 final Provider<SyncWorker> syncWorkerProvider = Provider<SyncWorker>((Ref ref) {
   return DefaultSyncWorker(
@@ -66,6 +63,7 @@ final StreamProvider<int> failedSyncCountProvider = StreamProvider<int>(
   (Ref ref) => ref.watch(syncEngineProvider).watchFailedCount(),
 );
 
-final FutureProvider<DateTime?> lastSyncTimeProvider = FutureProvider<DateTime?>(
-  (Ref ref) => ref.watch(syncRepositoryProvider).getLastSyncTime(),
-);
+final FutureProvider<DateTime?> lastSyncTimeProvider =
+    FutureProvider<DateTime?>(
+      (Ref ref) => ref.watch(syncRepositoryProvider).getLastSyncTime(),
+    );

@@ -424,5 +424,32 @@
         "type": "int"
       }
     }
-  }
+  },
+  "splashTagline": "Collections, simplified.",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingGetStarted": "Get Started",
+  "onboardingStepLabel": "Step {current} of {total}",
+  "@onboardingStepLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingSlide1Title": "Collect Payments Faster",
+  "onboardingSlide1Subtitle": "Record every customer payment instantly. No notebooks. No duplicate entries. Everything stays organized automatically.",
+  "onboardingSlide2Title": "Track Your Business",
+  "onboardingSlide2Subtitle": "View daily collections, pending payments, customer records, reports, and business performance in one place.",
+  "onboardingSlide3Title": "Secure. Offline. Reliable.",
+  "onboardingSlide3Subtitle": "Work even without internet. Your data stays protected with secure backup and automatic synchronization.",
+  "permissionCameraRationale": "Vasool OS needs camera access to capture customer profile photos.",
+  "permissionGalleryRationale": "Vasool OS needs photo library access to select a customer photo.",
+  "permissionNotificationRationale": "Enable notifications to receive payment reminders and collection alerts.",
+  "permissionBiometricRationale": "Use biometrics for fast, secure app unlock.",
+  "permissionPermanentlyDeniedMessage": "This permission was denied. Open Settings to enable it.",
+  "permissionSettingsHint": "You can manage app permissions in your device Settings."
 }

@@ -56,6 +56,7 @@ class _PhotoPickerBottomSheetState
       _showPermissionDialog(
         title: l10n.cameraPermissionRequired,
         message: l10n.permissionRationale,
+        isPermanent: status == AppPermissionStatus.permanentlyDenied,
       );
       return;
     }
@@ -107,10 +108,15 @@ class _PhotoPickerBottomSheetState
 
     if (!mounted) return;
 
-    if (status != AppPermissionStatus.granted) {
+    // Allow `limited` on iOS — user granted partial library access
+    final bool canProceed = status == AppPermissionStatus.granted ||
+        status == AppPermissionStatus.limited;
+
+    if (!canProceed) {
       _showPermissionDialog(
         title: l10n.photoPermissionRequired,
         message: l10n.permissionRationale,
+        isPermanent: status == AppPermissionStatus.permanentlyDenied,
       );
       return;
     }
@@ -152,6 +158,7 @@ class _PhotoPickerBottomSheetState
   void _showPermissionDialog({
     required String title,
     required String message,
+    bool isPermanent = false,
   }) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final PermissionService permissionService =
@@ -161,19 +168,24 @@ class _PhotoPickerBottomSheetState
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         title: Text(title),
-        content: Text(message),
+        content: Text(
+          isPermanent
+              ? '${l10n.permissionDenied} ${l10n.openSettings}'
+              : message,
+        ),
         actions: <Widget>[
           TextButton(
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
             onPressed: () => Navigator.of(ctx).pop(),
           ),
-          FilledButton(
-            child: Text(l10n.openSettings),
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              permissionService.openSettings();
-            },
-          ),
+          if (isPermanent)
+            FilledButton(
+              child: Text(l10n.openSettings),
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                permissionService.openSettings();
+              },
+            ),
         ],
       ),
     );

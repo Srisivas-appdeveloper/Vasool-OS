@@ -13,5 +13,7 @@ final Provider<DashboardRepository> dashboardRepositoryProvider =
     collectionRepository: ref.watch(collectionRepositoryProvider),
     reportRepository: ref.watch(reportRepositoryProvider),
     dashboardApiService: ref.watch(dashboardApiServiceProvider),
+    connectivityService: ref.watch(connectivityServiceProvider),
+    appConfig: ref.watch(appConfigProvider),
   );
 });

@@ -1,4 +1,6 @@
+import 'package:vasool_os/core/config/app_config.dart';
 import 'package:vasool_os/core/services/api/dashboard_api_service.dart';
+import 'package:vasool_os/core/services/connectivity_service.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection_query.dart';
 import 'package:vasool_os/features/collection/domain/repositories/collection_repository.dart';
@@ -18,12 +20,27 @@ final class DashboardRepositoryImpl implements DashboardRepository {
     required this.collectionRepository,
     required this.reportRepository,
     required this.dashboardApiService,
+    this.connectivityService,
+    this.appConfig,
   });
 
   final CustomerRepository customerRepository;
   final CollectionRepository collectionRepository;
   final ReportRepository reportRepository;
   final DashboardApiService dashboardApiService;
+  final ConnectivityService? connectivityService;
+  final AppConfig? appConfig;
+
+  Future<bool> _isOnline() async {
+    if (appConfig?.hasBackendConfigured == false) {
+      return false;
+    }
+    final ConnectivityService? conn = connectivityService;
+    if (conn == null) {
+      return false;
+    }
+    return (await conn.currentStatus()) == NetworkStatus.online;
+  }
 
   @override
   Future<DashboardData> getDashboardData({bool forceRefresh = false}) async {
@@ -101,25 +118,34 @@ final class DashboardRepositoryImpl implements DashboardRepository {
     // Fetch status breakdown
     final statusBreakdowns = await reportRepository.getPaymentStatusBreakdown(monthRange);
 
-    // Try API recent activity, fallback to local activity
+    // Try API recent activity when a backend is actually reachable; skip
+    // straight to local activity otherwise so a placeholder/unconfigured
+    // backend never costs a doomed request's retry and timeout delay.
     List<RecentActivityItem> recentActivities = <RecentActivityItem>[];
-    try {
-      final rawActivities = await dashboardApiService.getRecentActivity();
-      recentActivities = rawActivities.map((map) {
-        return RecentActivityItem(
-          id: map['id'] as String? ?? now.toIso8601String(),
-          title: map['title'] as String? ?? 'Activity Logged',
-          description: map['description'] as String? ?? '',
-          timestamp: map['timestamp'] != null
-              ? DateTime.tryParse(map['timestamp'] as String) ?? now
-              : now,
-          type: ActivityType.values.firstWhere(
-            (e) => e.name == (map['type'] as String?),
-            orElse: () => ActivityType.collectionRecorded,
-          ),
-        );
-      }).toList();
-    } catch (_) {
+    bool loadedFromApi = false;
+    if (await _isOnline()) {
+      try {
+        final rawActivities = await dashboardApiService.getRecentActivity();
+        recentActivities = rawActivities.map((map) {
+          return RecentActivityItem(
+            id: map['id'] as String? ?? now.toIso8601String(),
+            title: map['title'] as String? ?? 'Activity Logged',
+            description: map['description'] as String? ?? '',
+            timestamp: map['timestamp'] != null
+                ? DateTime.tryParse(map['timestamp'] as String) ?? now
+                : now,
+            type: ActivityType.values.firstWhere(
+              (e) => e.name == (map['type'] as String?),
+              orElse: () => ActivityType.collectionRecorded,
+            ),
+          );
+        }).toList();
+        loadedFromApi = true;
+      } catch (_) {
+        // Fall through to the local generation below.
+      }
+    }
+    if (!loadedFromApi) {
       // Local fallback activity generation from today's paid collections
       for (final Collection col in todayCollectionsPage.items.take(5)) {
         if (col.status == PaymentStatus.paid) {

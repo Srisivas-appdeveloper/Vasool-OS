@@ -6,6 +6,7 @@ final class AppPreferences {
 
   static const String _themeModeKey = 'theme_mode';
   static const String _localeKey = 'locale';
+  static const String _onboardingCompletedKey = 'onboarding_completed';
 
   final Box<Object?> _box;
 
@@ -32,4 +33,10 @@ final class AppPreferences {
 
   Future<void> writeThemeMode(ThemeMode mode) =>
       _box.put(_themeModeKey, mode.name);
+
+  bool readOnboardingCompleted() =>
+      _box.get(_onboardingCompletedKey) as bool? ?? false;
+
+  Future<void> writeOnboardingCompleted(bool completed) =>
+      _box.put(_onboardingCompletedKey, completed);
 }

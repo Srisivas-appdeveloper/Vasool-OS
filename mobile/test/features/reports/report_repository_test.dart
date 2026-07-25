@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vasool_os/core/config/app_config.dart';
+import 'package:vasool_os/core/services/connectivity_service.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection_query.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer.dart';
@@ -309,5 +311,94 @@ void main() {
     // falls inside this window, so they all count as new here.
     expect(totalNew, 3);
     expect(points.last.totalCustomerCount, 3);
+  });
+
+  group('getSummary online gating', () {
+    ReportRepositoryImpl buildWith({
+      required AppConfig appConfig,
+      required NetworkStatus network,
+      required FakeReportApiService api,
+    }) => ReportRepositoryImpl(
+      customers: customers,
+      collections: collections,
+      local: InMemoryReportLocalDataSource(),
+      logger: RecordingLogger(),
+      clock: () => now,
+      apiService: api,
+      connectivityService: FakeConnectivityService(network),
+      appConfig: appConfig,
+    );
+
+    final AppConfig configuredBackend = AppConfig(
+      environment: AppEnvironment.development,
+      apiBaseUrl: Uri.parse('https://api.vasool.example.com'),
+      enableCertificatePinning: false,
+    );
+    final AppConfig placeholderBackend = AppConfig(
+      environment: AppEnvironment.development,
+      apiBaseUrl: Uri.parse('https://api.invalid'),
+      enableCertificatePinning: false,
+    );
+
+    test(
+      'never calls the API when the backend is unconfigured, even if the device is online',
+      () async {
+        final FakeReportApiService api = FakeReportApiService();
+        final ReportRepositoryImpl repo = buildWith(
+          appConfig: placeholderBackend,
+          network: NetworkStatus.online,
+          api: api,
+        );
+
+        await repo.getSummary(today);
+
+        expect(api.getSummaryCalls, 0);
+      },
+    );
+
+    test(
+      'never calls the API when the device is offline, even if a backend is configured',
+      () async {
+        final FakeReportApiService api = FakeReportApiService();
+        final ReportRepositoryImpl repo = buildWith(
+          appConfig: configuredBackend,
+          network: NetworkStatus.offline,
+          api: api,
+        );
+
+        await repo.getSummary(today);
+
+        expect(api.getSummaryCalls, 0);
+      },
+    );
+
+    test(
+      'calls the API and uses its data when online and configured',
+      () async {
+        final FakeReportApiService api = FakeReportApiService(
+          summaryResponse: <String, Object?>{
+            'totalCollections': 99,
+            'totalAmountCollectedMinor': 12345,
+            'outstandingAmountMinor': 6789,
+            'missedCollectionsCount': 1,
+            'partialPaymentsCount': 2,
+            'collectionSuccessRatePercent': 88.5,
+            'activeCustomerCount': 10,
+            'inactiveCustomerCount': 3,
+          },
+        );
+        final ReportRepositoryImpl repo = buildWith(
+          appConfig: configuredBackend,
+          network: NetworkStatus.online,
+          api: api,
+        );
+
+        final ReportSummary summary = await repo.getSummary(today);
+
+        expect(api.getSummaryCalls, 1);
+        expect(summary.totalCollections, 99);
+        expect(summary.totalAmountCollectedMinor, 12345);
+      },
+    );
   });
 }

@@ -33,6 +33,7 @@ final Provider<ReportRepository> reportRepositoryProvider =
         logger: ref.watch(appLoggerProvider),
         apiService: ref.watch(reportApiServiceProvider),
         connectivityService: ref.watch(connectivityServiceProvider),
+        appConfig: ref.watch(appConfigProvider),
       ),
     );
 

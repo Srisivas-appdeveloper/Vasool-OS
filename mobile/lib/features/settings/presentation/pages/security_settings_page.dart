@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:vasool_os/core/security/biometric_service.dart';
 import 'package:vasool_os/core/security/security_providers.dart';
 import 'package:vasool_os/features/settings/domain/entities/security_settings.dart';
 import 'package:vasool_os/features/settings/presentation/controllers/security_settings_controller.dart';
@@ -88,14 +89,13 @@ class SecuritySettingsPage extends ConsumerWidget {
                 title: strings.biometricLogin,
                 subtitle: 'Use Fingerprint or Face ID to unlock',
                 value: security.biometricEnabled,
-                onChanged: (val) async {
-                  await biometricService.setBiometricsEnabled(val);
-                  await ref
-                      .read(securitySettingsControllerProvider.notifier)
-                      .updateSettings(
-                        security.copyWith(biometricEnabled: val),
-                      );
-                },
+                onChanged: (val) => _setBiometricsEnabled(
+                  context,
+                  ref,
+                  biometricService,
+                  security,
+                  val,
+                ),
               ),
               SettingsTile(
                 leading: const Icon(Icons.timer_outlined),
@@ -155,6 +155,48 @@ class SecuritySettingsPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _setBiometricsEnabled(
+    BuildContext context,
+    WidgetRef ref,
+    BiometricService biometricService,
+    SecuritySettings security,
+    bool enabled,
+  ) async {
+    if (enabled) {
+      final bool available = await biometricService.isBiometricsAvailable();
+      if (!available) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Biometrics are not available on this device.'),
+            ),
+          );
+        }
+        return;
+      }
+      // Turning this on must itself prove the user can pass a real
+      // biometric challenge, not just flip a preference flag.
+      await biometricService.setBiometricsEnabled(true);
+      final bool verified = await biometricService.authenticateWithBiometrics(
+        reason: 'Verify your identity to enable biometric unlock',
+      );
+      if (!verified) {
+        await biometricService.setBiometricsEnabled(false);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Biometric verification failed.')),
+          );
+        }
+        return;
+      }
+    } else {
+      await biometricService.setBiometricsEnabled(false);
+    }
+    await ref
+        .read(securitySettingsControllerProvider.notifier)
+        .updateSettings(security.copyWith(biometricEnabled: enabled));
   }
 
   Future<void> _showMpinDialog(BuildContext context, WidgetRef ref) async {

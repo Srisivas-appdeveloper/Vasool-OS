@@ -228,11 +228,18 @@ final class ApiClientFactory {
     TokenRefreshHandler? tokenRefreshHandler,
     SessionInvalidationHandler? sessionInvalidationHandler,
   }) async {
-    final SecurityContext securityContext =
-        await certificateContextFactory.create();
+    final SecurityContext securityContext = await certificateContextFactory
+        .create();
+    final String configuredBaseUrl = config.apiBaseUrl.toString().replaceAll(
+      RegExp(r'/+$'),
+      '',
+    );
+    final String versionedBaseUrl = configuredBaseUrl.endsWith('/api/v1')
+        ? configuredBaseUrl
+        : '$configuredBaseUrl/api/v1';
     final Dio dio = Dio(
       BaseOptions(
-        baseUrl: config.apiBaseUrl.toString(),
+        baseUrl: versionedBaseUrl,
         connectTimeout: AppConstants.connectTimeout,
         receiveTimeout: AppConstants.receiveTimeout,
         sendTimeout: AppConstants.sendTimeout,

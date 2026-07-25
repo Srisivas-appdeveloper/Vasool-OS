@@ -14,9 +14,9 @@ final class ApiAuthenticationRemoteDataSource
     implements AuthenticationRemoteDataSource {
   const ApiAuthenticationRemoteDataSource(this._client);
 
-  static const String _loginPath = '/v1/auth/login';
-  static const String _logoutPath = '/v1/auth/logout';
-  static const String _refreshPath = '/v1/auth/refresh';
+  static const String _loginPath = '/auth/login';
+  static const String _logoutPath = '/auth/logout';
+  static const String _refreshPath = '/auth/refresh';
 
   final ApiClient _client;
 
