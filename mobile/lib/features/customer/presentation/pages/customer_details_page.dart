@@ -8,10 +8,13 @@ import 'package:vasool_os/features/customer/domain/entities/customer.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer_failure.dart';
 import 'package:vasool_os/features/customer/presentation/controllers/customer_details_controller.dart';
 import 'package:vasool_os/features/customer/presentation/controllers/customer_list_controller.dart';
+import 'package:vasool_os/features/customer/presentation/providers/customer_providers.dart';
 import 'package:vasool_os/features/customer/presentation/widgets/customer_avatar.dart';
 import 'package:vasool_os/features/customer/presentation/widgets/customer_badge.dart';
+import 'package:vasool_os/features/customer/presentation/widgets/customer_photo_viewer_dialog.dart';
 import 'package:vasool_os/features/customer/presentation/widgets/loan_summary_card.dart';
 import 'package:vasool_os/features/customer/presentation/widgets/outstanding_card.dart';
+import 'package:vasool_os/features/customer/presentation/widgets/photo_picker_bottom_sheet.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
@@ -74,9 +77,7 @@ class CustomerDetailsPage extends ConsumerWidget {
     final bool confirmed = await showConfirmationDialog(
       context: context,
       title: l10n.deleteCustomerQuestion,
-      message:
-          '${customer.fullName} will be hidden on this device and the '
-          'deletion will sync when online.',
+      message: l10n.confirmDeleteCustomer,
       confirmLabel: l10n.delete,
       cancelLabel: l10n.cancel,
       destructive: true,
@@ -120,6 +121,29 @@ class _Details extends ConsumerWidget {
               name: customer.fullName,
               photoPath: customer.photoPath,
               radius: 32,
+              showEditBadge: true,
+              onTap: () {
+                final String? currentPhoto = customer.photoPath;
+                if (currentPhoto != null && currentPhoto.isNotEmpty) {
+                  CustomerPhotoViewerDialog.show(
+                    context,
+                    customerName: customer.fullName,
+                    photoPath: currentPhoto,
+                    onPhotoUpdated: (String? newPhotoPath) async {
+                      final updated = customer.copyWith(
+                        photoPath: newPhotoPath,
+                        updatedAt: DateTime.now(),
+                      );
+                      await ref.read(customerRepositoryProvider).saveCustomer(updated);
+                      ref.invalidate(customerDetailsProvider(customer.id));
+                      ref.read(customerListControllerProvider.notifier).refresh();
+                    },
+                  );
+                } else {
+                  // Show picker directly
+                  _showPhotoPicker(context, ref, customer);
+                }
+              },
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -130,7 +154,7 @@ class _Details extends ConsumerWidget {
                     customer.fullName,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  Text('${customer.customerCode} · ${customer.mobileNumber}'),
+                  Text(AppLocalizations.of(context).codeAndPhone(customer.customerCode, customer.mobileNumber)),
                   const SizedBox(height: AppSpacing.xs),
                   CustomerBadge(status: customer.status),
                 ],
@@ -208,4 +232,27 @@ class _Details extends ConsumerWidget {
       ],
     ),
   );
+
+  Future<void> _showPhotoPicker(
+    BuildContext context,
+    WidgetRef ref,
+    Customer customer,
+  ) async {
+    final String? newPath = await PhotoPickerBottomSheet.show(
+      context,
+      currentPhotoPath: customer.photoPath,
+    );
+
+    if (newPath == null) return;
+
+    final String? photoPathToSave = newPath.isEmpty ? null : newPath;
+    final Customer updated = customer.copyWith(
+      photoPath: photoPathToSave,
+      updatedAt: DateTime.now(),
+    );
+
+    await ref.read(customerRepositoryProvider).saveCustomer(updated);
+    ref.invalidate(customerDetailsProvider(customer.id));
+    ref.read(customerListControllerProvider.notifier).refresh();
+  }
 }

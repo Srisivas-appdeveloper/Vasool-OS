@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
-/// One row of the Outstanding Report: a customer with an open balance.
 class OutstandingReportCard extends StatelessWidget {
   const OutstandingReportCard({
     required this.customerName,
@@ -23,6 +23,7 @@ class OutstandingReportCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final strings = AppLocalizations.of(context);
     return AppCard(
       onTap: onTap,
       child: Row(
@@ -35,7 +36,7 @@ class OutstandingReportCard extends StatelessWidget {
                 Text(
                   lastPaymentLabel == null
                       ? customerCode
-                      : '$customerCode · Last paid $lastPaymentLabel',
+                      : '$customerCode · ${strings.last30Days} $lastPaymentLabel',
                   style: theme.textTheme.bodySmall,
                 ),
               ],
@@ -48,7 +49,7 @@ class OutstandingReportCard extends StatelessWidget {
               if (isOverdue) ...<Widget>[
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  'Overdue',
+                  strings.overdue,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.error,
                   ),

@@ -24,12 +24,9 @@ import 'package:vasool_os/features/reports/presentation/widgets/filter_bottom_sh
 import 'package:vasool_os/features/reports/presentation/widgets/report_skeleton.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/report_trend_chart.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/summary_tile.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
-/// Handles Daily, Weekly, Monthly Collection, Missed Collections, and
-/// Payment History — every report backed by a filtered, paginated list of
-/// collections. The [type] only decides the default period, pinned filter,
-/// and whether a trend chart is shown.
 class CollectionReportPage extends ConsumerStatefulWidget {
   const CollectionReportPage({required this.type, super.key});
 
@@ -51,14 +48,15 @@ class _CollectionReportPageState extends ConsumerState<CollectionReportPage> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     final provider = collectionReportControllerProvider(widget.type);
     final AsyncValue<CollectionReportState> value = ref.watch(provider);
     return Scaffold(
       appBar: VasoolAppBar(
-        title: widget.type.label,
+        title: widget.type.localizedLabel(strings),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Filter and sort',
+            tooltip: strings.filterCustomers,
             onPressed: () => _showFilters(provider),
             icon: Badge(
               isLabelVisible: value.value?.query.filter.isActive ?? false,
@@ -73,10 +71,10 @@ class _CollectionReportPageState extends ConsumerState<CollectionReportPage> {
         error: (Object error, StackTrace stack) => Center(
           child: TextButton(
             onPressed: () => ref.invalidate(provider),
-            child: Text('${_message(error)}\nTap to retry'),
+            child: Text('${_message(error)}\n${strings.retry}'),
           ),
         ),
-        data: (CollectionReportState state) => _body(provider, state),
+        data: (CollectionReportState state) => _body(provider, state, strings),
       ),
     );
   }
@@ -85,6 +83,7 @@ class _CollectionReportPageState extends ConsumerState<CollectionReportPage> {
     AsyncNotifierProvider<CollectionReportController, CollectionReportState>
     provider,
     CollectionReportState state,
+    AppLocalizations strings,
   ) {
     final currency = ref.watch(currencyFormatterProvider);
     final dates = ref.watch(dateFormatterProvider);
@@ -108,7 +107,7 @@ class _CollectionReportPageState extends ConsumerState<CollectionReportPage> {
                 .setCustomRange(startDate: picked.start, endDate: picked.end),
           ),
           const SizedBox(height: AppSpacing.md),
-          _summary(state.summary, money),
+          _summary(state.summary, money, strings),
           if (_showsTrend) ...<Widget>[
             const SizedBox(height: AppSpacing.md),
             _TrendCard(range: state.query.range, money: money),
@@ -116,7 +115,7 @@ class _CollectionReportPageState extends ConsumerState<CollectionReportPage> {
           const SizedBox(height: AppSpacing.md),
           AppSearchBar(
             controller: _search,
-            hintText: 'Search customer or collection ID',
+            hintText: strings.searchCustomerOrCollectionId,
             onChanged: ref.read(provider.notifier).search,
             onClear: _search.text.isEmpty
                 ? null
@@ -138,8 +137,12 @@ class _CollectionReportPageState extends ConsumerState<CollectionReportPage> {
                 : const EmptyReportState()
           else
             for (final Collection item in state.items) ...<Widget>[
-              _CollectionRow(collection: item, money: money, dateLabel: dates
-                  .date(item.scheduledDate, locale)),
+              _CollectionRow(
+                collection: item,
+                money: money,
+                dateLabel: dates.date(item.scheduledDate, locale),
+                strings: strings,
+              ),
               const SizedBox(height: AppSpacing.sm),
             ],
           if (state.hasMore)
@@ -148,7 +151,7 @@ class _CollectionReportPageState extends ConsumerState<CollectionReportPage> {
                 onPressed: state.isLoadingMore
                     ? null
                     : ref.read(provider.notifier).loadMore,
-                child: Text(state.isLoadingMore ? 'Loading…' : 'Load more'),
+                child: Text(state.isLoadingMore ? strings.loadingCustomers : strings.loadMore),
               ),
             ),
         ],
@@ -161,7 +164,7 @@ class _CollectionReportPageState extends ConsumerState<CollectionReportPage> {
       widget.type == ReportType.weeklyCollection ||
       widget.type == ReportType.monthlyCollection;
 
-  Widget _summary(ReportSummary summary, String Function(int) money) {
+  Widget _summary(ReportSummary summary, String Function(int) money, AppLocalizations strings) {
     final bool wide = MediaQuery.sizeOf(context).width >= 600;
     return GridView.count(
       crossAxisCount: wide ? 4 : 2,
@@ -172,22 +175,22 @@ class _CollectionReportPageState extends ConsumerState<CollectionReportPage> {
       childAspectRatio: wide ? 1.4 : 1.1,
       children: <Widget>[
         SummaryTile(
-          label: 'Total collections',
+          label: strings.collections,
           value: '${summary.totalCollections}',
           icon: Icons.receipt_long_outlined,
         ),
         SummaryTile(
-          label: 'Amount collected',
+          label: strings.totalCollected,
           value: money(summary.totalAmountCollectedMinor),
           icon: Icons.payments_outlined,
         ),
         SummaryTile(
-          label: 'Missed collections',
+          label: strings.missedCollections,
           value: '${summary.missedCollectionsCount}',
           icon: Icons.event_busy_outlined,
         ),
         SummaryTile(
-          label: 'Success rate',
+          label: strings.successRate,
           value: '${summary.collectionSuccessRatePercent.toStringAsFixed(0)}%',
           icon: Icons.trending_up,
         ),
@@ -234,6 +237,7 @@ class _TrendCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
     final TrendQuery query = TrendQuery(
       startDate: range.startDate,
       endDate: range.endDate,
@@ -247,14 +251,14 @@ class _TrendCard extends ConsumerWidget {
       collectionTrendProvider(query),
     );
     return ChartSection(
-      title: 'Collection trend',
-      subtitle: 'Filled bars show collected amounts against the due track.',
+      title: strings.todaySummary,
+      subtitle: strings.todayCollections,
       child: trend.when(
         loading: () => const AppLoadingIndicator(),
         error: (Object error, StackTrace stack) => Center(
           child: TextButton(
             onPressed: () => ref.invalidate(collectionTrendProvider(query)),
-            child: const Text('Could not load trend. Tap to retry.'),
+            child: Text(strings.retry),
           ),
         ),
         data: (List<TrendPoint> points) => ReportTrendChart(
@@ -272,24 +276,31 @@ class _CollectionRow extends ConsumerWidget {
     required this.collection,
     required this.money,
     required this.dateLabel,
+    required this.strings,
   });
 
   final Collection collection;
   final String dateLabel;
   final String Function(int minor) money;
+  final AppLocalizations strings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final customer = ref.watch(customerDetailsProvider(collection.customerId));
     return AppCollectionCard(
-      title: customer.value?.fullName ?? 'Customer',
+      title: customer.value?.fullName ?? strings.customers,
       amount: money(collection.dueAmountMinor),
-      status: _statusLabel(collection.status),
+      status: _statusLabel(collection.status, strings),
       subtitle: '$dateLabel · ${collection.collectionCode}',
       onTap: () => context.push(AppRoutes.collectionDetails(collection.id)),
     );
   }
 
-  String _statusLabel(PaymentStatus status) =>
-      '${status.name[0].toUpperCase()}${status.name.substring(1)}';
+  String _statusLabel(PaymentStatus status, AppLocalizations strings) => switch (status) {
+    PaymentStatus.paid => strings.paid,
+    PaymentStatus.partial => strings.partial,
+    PaymentStatus.missed => strings.missedCollections,
+    PaymentStatus.cancelled => strings.cancel,
+    PaymentStatus.pending => strings.pending,
+  };
 }

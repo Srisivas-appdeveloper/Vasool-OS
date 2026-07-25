@@ -6,6 +6,8 @@ import 'package:vasool_os/core/router/app_routes.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer.dart';
 import 'package:vasool_os/features/customer/domain/validation/customer_validation.dart';
 import 'package:vasool_os/features/customer/presentation/controllers/customer_form_controller.dart';
+import 'package:vasool_os/features/customer/presentation/widgets/customer_avatar.dart';
+import 'package:vasool_os/features/customer/presentation/widgets/photo_picker_bottom_sheet.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
@@ -60,7 +62,12 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                 children: <Widget>[
                   _PhotoPlaceholder(
                     name: state.fullName,
-                    photoPath: widget.customer?.photoPath,
+                    photoPath: state.photoPath.isNotEmpty ? state.photoPath : widget.customer?.photoPath,
+                    onPhotoSelected: (path) {
+                      controller.update(
+                        (form) => form.copyWith(photoPath: path),
+                      );
+                    },
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   AppSectionHeader(title: l10n.personalInformation),
@@ -139,7 +146,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                   AppTextField(
                     label: l10n.streetAddress,
                     maxLines: 2,
-                    validator: _required,
+                    validator: (v) => _required(v, l10n),
                     onChanged: (String value) => controller.update(
                       (CustomerFormState form) => form.copyWith(address: value),
                     ),
@@ -150,7 +157,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                     children: <Widget>[
                       AppTextField(
                         label: l10n.city,
-                        validator: _required,
+                        validator: (v) => _required(v, l10n),
                         onChanged: (String value) => controller.update(
                           (CustomerFormState form) =>
                               form.copyWith(city: value),
@@ -159,7 +166,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                       ),
                       AppTextField(
                         label: l10n.state,
-                        validator: _required,
+                        validator: (v) => _required(v, l10n),
                         onChanged: (String value) => controller.update(
                           (CustomerFormState form) =>
                               form.copyWith(region: value),
@@ -218,7 +225,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                         validator: (String? value) =>
                             CustomerValidation.positiveAmount(
                               value,
-                              label: 'Loan amount',
+                              label: l10n.loanAmount,
                             ),
                         onChanged: (String value) => controller.update(
                           (CustomerFormState form) =>
@@ -283,7 +290,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                         validator: (String? value) =>
                             CustomerValidation.positiveAmount(
                               value,
-                              label: 'Collection amount',
+                              label: l10n.collectionAmount,
                             ),
                         onChanged: (String value) => controller.update(
                           (CustomerFormState form) =>
@@ -414,8 +421,8 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
     }
   }
 
-  static String? _required(String? value) =>
-      value == null || value.trim().isEmpty ? 'This field is required' : null;
+  static String? _required(String? value, AppLocalizations l10n) =>
+      value == null || value.trim().isEmpty ? l10n.requiredField : null;
 
   static String _interestLabel(AppLocalizations l10n, InterestType value) =>
       switch (value) {
@@ -500,25 +507,67 @@ class _DateField extends StatelessWidget {
   );
 }
 
-class _PhotoPlaceholder extends StatelessWidget {
-  const _PhotoPlaceholder({required this.name, required this.photoPath});
+class _PhotoPlaceholder extends ConsumerWidget {
+  const _PhotoPlaceholder({
+    required this.name,
+    required this.photoPath,
+    required this.onPhotoSelected,
+  });
 
   final String name;
   final String? photoPath;
+  final ValueChanged<String?> onPhotoSelected;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Semantics(
-      button: true,
-      label: 'Choose customer photo',
-      child: ActionChip(
-        avatar: const Icon(Icons.add_a_photo_outlined),
-        label: Text(AppLocalizations.of(context).addPhotoComingSoon),
-        onPressed: () => showAppSnackBar(
-          context,
-          message: AppLocalizations.of(context).imagePickerFuture,
-        ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool hasPhoto = photoPath != null && photoPath!.isNotEmpty;
+
+    return Center(
+      child: Column(
+        children: <Widget>[
+          CustomerAvatar(
+            name: name.isEmpty ? 'Customer' : name,
+            photoPath: photoPath,
+            radius: 48,
+            showEditBadge: true,
+            onTap: () async {
+              final String? result = await PhotoPickerBottomSheet.show(
+                context,
+                currentPhotoPath: photoPath,
+              );
+              if (result != null) {
+                onPhotoSelected(result.isEmpty ? null : result);
+              }
+            },
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              TextButton.icon(
+                icon: const Icon(Icons.camera_alt, size: 18),
+                label: Text(hasPhoto ? l10n.retakePhoto : l10n.takePhoto),
+                onPressed: () async {
+                  final String? result = await PhotoPickerBottomSheet.show(
+                    context,
+                    currentPhotoPath: photoPath,
+                  );
+                  if (result != null) {
+                    onPhotoSelected(result.isEmpty ? null : result);
+                  }
+                },
+              ),
+              if (hasPhoto)
+                IconButton(
+                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  tooltip: l10n.removePhoto,
+                  onPressed: () => onPhotoSelected(null),
+                ),
+            ],
+          ),
+        ],
       ),
-    ),
-  );
+    );
+  }
 }

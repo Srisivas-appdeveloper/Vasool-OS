@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
-import 'package:vasool_os/core/storage/sync/pending_changes_queue.dart';
-import 'package:vasool_os/core/storage/sync/sync_mutation.dart';
+import 'package:vasool_os/core/sync/sync_queue.dart';
+import 'package:vasool_os/core/sync/sync_status.dart';
 import 'package:vasool_os/features/collection/data/datasources/collection_local_data_source.dart';
 import 'package:vasool_os/features/collection/data/models/collection_model.dart';
 import 'package:vasool_os/features/collection/data/repositories/collection_repository_impl.dart';
@@ -24,10 +24,9 @@ void main() {
     repository = CollectionRepositoryImpl(
       local: local,
       customers: customers,
-      pendingChanges: queue,
+      syncQueue: queue,
       logger: const _Logger(),
       uuidGenerator: _Uuid(),
-      businessId: 'business-1',
       collectorId: 'collector-1',
       clock: () => DateTime.utc(2026, 7, 24, 12),
     );
@@ -112,28 +111,37 @@ final class _CustomerRepository implements CustomerRepository {
   Future<Customer> saveCustomer(Customer customer) async => customer;
 }
 
-final class _Queue implements PendingChangesQueue {
-  final List<SyncMutation> items = <SyncMutation>[];
+final class _Queue implements SyncQueue {
+  final List<SyncJob> items = <SyncJob>[];
 
   @override
-  Future<void> enqueue(SyncMutation mutation) async => items.add(mutation);
+  Future<void> enqueue(SyncJob job) async => items.add(job);
 
   @override
-  Future<List<SyncMutation>> pending({int limit = 100}) async =>
+  Future<List<SyncJob>> pending({int limit = 50, SyncPriority? priority}) async =>
       items.take(limit).toList();
 
   @override
-  Future<void> remove(String mutationId) async =>
-      items.removeWhere((SyncMutation item) => item.id == mutationId);
+  Future<List<SyncJob>> failed({int limit = 50}) async => <SyncJob>[];
 
   @override
-  Future<void> replace(SyncMutation mutation) async {
-    await remove(mutation.id);
-    items.add(mutation);
+  Future<void> updateJob(SyncJob job) async {
+    await removeJob(job.jobId);
+    items.add(job);
   }
 
   @override
-  Stream<int> watchCount() => Stream<int>.value(items.length);
+  Future<void> removeJob(String jobId) async =>
+      items.removeWhere((SyncJob item) => item.jobId == jobId);
+
+  @override
+  Future<void> clearAll() async => items.clear();
+
+  @override
+  Stream<int> watchPendingCount() => Stream<int>.value(items.length);
+
+  @override
+  Stream<int> watchFailedCount() => Stream<int>.value(0);
 }
 
 final class _Uuid implements UuidGenerator {

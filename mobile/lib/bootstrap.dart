@@ -7,7 +7,6 @@ import 'package:vasool_os/core/services/app_logger.dart';
 import 'package:vasool_os/core/storage/app_preferences.dart';
 import 'package:vasool_os/core/storage/hive_local_database.dart';
 import 'package:vasool_os/core/storage/secure_storage_service.dart';
-import 'package:vasool_os/core/storage/sync/pending_changes_queue.dart';
 
 final class AppDependencies {
   const AppDependencies({
@@ -16,7 +15,6 @@ final class AppDependencies {
     required this.apiClient,
     required this.preferences,
     required this.localDatabase,
-    required this.pendingChangesQueue,
     required this.secureStorage,
     required this.sessionManager,
     required this.tokenRefreshHandler,
@@ -27,7 +25,6 @@ final class AppDependencies {
   final AppConfig config;
   final LocalDatabase localDatabase;
   final AppLogger logger;
-  final PendingChangesQueue pendingChangesQueue;
   final AppPreferences preferences;
   final SecureStorageService secureStorage;
   final SessionManager sessionManager;
@@ -57,9 +54,6 @@ abstract final class AppBootstrap {
     final AppPreferences preferences = AppPreferences(
       localDatabase.preferences,
     );
-    final PendingChangesQueue queue = HivePendingChangesQueue(
-      localDatabase.syncQueue,
-    );
     final SessionManager sessionManager = SessionManager(secureStorage);
     final DelegatingTokenRefreshHandler tokenRefreshHandler =
         DelegatingTokenRefreshHandler();
@@ -84,7 +78,6 @@ abstract final class AppBootstrap {
       apiClient: apiClient,
       preferences: preferences,
       localDatabase: localDatabase,
-      pendingChangesQueue: queue,
       secureStorage: secureStorage,
       sessionManager: sessionManager,
       tokenRefreshHandler: tokenRefreshHandler,

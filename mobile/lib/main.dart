@@ -24,9 +24,6 @@ Future<void> main() async {
         ),
         appPreferencesProvider.overrideWithValue(dependencies.preferences),
         localDatabaseProvider.overrideWithValue(dependencies.localDatabase),
-        pendingChangesQueueProvider.overrideWithValue(
-          dependencies.pendingChangesQueue,
-        ),
         secureStorageProvider.overrideWithValue(dependencies.secureStorage),
         sessionManagerProvider.overrideWithValue(dependencies.sessionManager),
       ],

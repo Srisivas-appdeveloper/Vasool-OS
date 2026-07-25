@@ -1,3 +1,5 @@
+import 'package:vasool_os/l10n/app_localizations.dart';
+
 /// The nine report types this sprint ships. Collector performance is a
 /// placeholder until a collector/team directory module exists.
 enum ReportType {
@@ -25,6 +27,18 @@ extension ReportTypeLabel on ReportType {
     ReportType.paymentHistory => 'Payment history',
   };
 
+  String localizedLabel(AppLocalizations strings) => switch (this) {
+    ReportType.dailyCollection => strings.dailyCollectionReport,
+    ReportType.weeklyCollection => strings.weeklyCollectionReport,
+    ReportType.monthlyCollection => strings.monthlyCollectionReport,
+    ReportType.customerLedger => strings.customerLedger,
+    ReportType.outstanding => strings.outstandingReport,
+    ReportType.missedCollections => strings.missedCollections,
+    ReportType.collectorPerformance => strings.collectorPerformance,
+    ReportType.cashSummary => strings.cashSummary,
+    ReportType.paymentHistory => strings.paymentHistory,
+  };
+
   String get description => switch (this) {
     ReportType.dailyCollection => "Today's collections against target",
     ReportType.weeklyCollection => 'Collections across the current week',
@@ -36,4 +50,6 @@ extension ReportTypeLabel on ReportType {
     ReportType.cashSummary => 'Amount collected by payment method',
     ReportType.paymentHistory => 'Every recorded payment, newest first',
   };
+
+  String localizedDescription(AppLocalizations strings) => description;
 }

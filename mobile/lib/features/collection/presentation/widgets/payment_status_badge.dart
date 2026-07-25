@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 
 class PaymentStatusBadge extends StatelessWidget {
   const PaymentStatusBadge({required this.status, super.key});
@@ -8,6 +9,7 @@ class PaymentStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     final ColorScheme colors = Theme.of(context).colorScheme;
     final (Color, IconData) appearance = switch (status) {
       PaymentStatus.paid => (colors.primary, Icons.check_circle_outline),
@@ -16,10 +18,15 @@ class PaymentStatusBadge extends StatelessWidget {
       PaymentStatus.cancelled => (colors.outline, Icons.cancel_outlined),
       PaymentStatus.pending => (colors.secondary, Icons.schedule),
     };
-    final String label =
-        '${status.name[0].toUpperCase()}${status.name.substring(1)}';
+    final String label = switch (status) {
+      PaymentStatus.paid => strings.paid,
+      PaymentStatus.partial => strings.partial,
+      PaymentStatus.missed => strings.missedCollections,
+      PaymentStatus.cancelled => strings.cancel,
+      PaymentStatus.pending => strings.pending,
+    };
     return Semantics(
-      label: 'Payment status: $label',
+      label: '${strings.status}: $label',
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: appearance.$1.withValues(alpha: 0.12),

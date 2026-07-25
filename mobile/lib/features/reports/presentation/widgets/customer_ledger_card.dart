@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vasool_os/features/collection/presentation/widgets/payment_status_badge.dart';
 import 'package:vasool_os/features/reports/domain/entities/customer_ledger.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 /// One row of a customer's collection history / payment timeline.
@@ -31,7 +32,7 @@ class CustomerLedgerCard extends StatelessWidget {
               children: <Widget>[
                 Text(dateLabel, style: theme.textTheme.titleSmall),
                 const SizedBox(height: AppSpacing.xxs),
-                Text('Due $dueLabel · Paid $paidLabel'),
+                Text(AppLocalizations.of(context).dueAndPaidSummary(dueLabel, paidLabel)),
                 if (entry.notes.isNotEmpty) ...<Widget>[
                   const SizedBox(height: AppSpacing.xxs),
                   Text(entry.notes, style: theme.textTheme.bodySmall),

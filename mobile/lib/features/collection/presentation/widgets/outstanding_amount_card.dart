@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 class OutstandingAmountCard extends StatelessWidget {
@@ -14,17 +15,20 @@ class OutstandingAmountCard extends StatelessWidget {
   final String remaining;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    child: Wrap(
-      spacing: AppSpacing.xl,
-      runSpacing: AppSpacing.md,
-      children: <Widget>[
-        _Metric(label: 'Due', value: due),
-        _Metric(label: 'Paid', value: paid),
-        _Metric(label: 'Remaining', value: remaining, highlight: true),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return AppCard(
+      child: Wrap(
+        spacing: AppSpacing.xl,
+        runSpacing: AppSpacing.md,
+        children: <Widget>[
+          _Metric(label: strings.due, value: due),
+          _Metric(label: strings.paid, value: paid),
+          _Metric(label: strings.remaining, value: remaining, highlight: true),
+        ],
+      ),
+    );
+  }
 }
 
 class _Metric extends StatelessWidget {

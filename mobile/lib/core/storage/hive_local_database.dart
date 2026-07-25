@@ -52,22 +52,20 @@ final class HiveLocalDatabase implements LocalDatabase {
   Future<void> initialize() async {
     await Hive.initFlutter();
     final HiveCipher cipher = HiveAesCipher(await _getOrCreateEncryptionKey());
-    _preferences = await Hive.openBox<Object?>(
-      AppConstants.preferencesBox,
-      encryptionCipher: cipher,
-    );
-    _syncQueue = await Hive.openBox<Object?>(
-      AppConstants.syncQueueBox,
-      encryptionCipher: cipher,
-    );
-    _customers = await Hive.openBox<Object?>(
-      AppConstants.customersBox,
-      encryptionCipher: cipher,
-    );
-    _collections = await Hive.openBox<Object?>(
-      AppConstants.collectionsBox,
-      encryptionCipher: cipher,
-    );
+
+    _preferences = await _openBoxSafely(AppConstants.preferencesBox, cipher);
+    _syncQueue = await _openBoxSafely(AppConstants.syncQueueBox, cipher);
+    _customers = await _openBoxSafely(AppConstants.customersBox, cipher);
+    _collections = await _openBoxSafely(AppConstants.collectionsBox, cipher);
+  }
+
+  Future<Box<Object?>> _openBoxSafely(String name, HiveCipher cipher) async {
+    try {
+      return await Hive.openBox<Object?>(name, encryptionCipher: cipher);
+    } catch (_) {
+      await Hive.deleteBoxFromDisk(name);
+      return await Hive.openBox<Object?>(name, encryptionCipher: cipher);
+    }
   }
 
   Future<List<int>> _getOrCreateEncryptionKey() async {

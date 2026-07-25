@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:vasool_os/core/services/app_logger.dart';
-import 'package:vasool_os/core/storage/sync/pending_changes_queue.dart';
-import 'package:vasool_os/core/storage/sync/sync_mutation.dart';
+import 'package:vasool_os/core/sync/sync_engine.dart';
+import 'package:vasool_os/core/sync/sync_queue.dart';
+import 'package:vasool_os/core/sync/sync_status.dart';
 import 'package:vasool_os/features/collection/data/datasources/collection_local_data_source.dart';
 import 'package:vasool_os/features/collection/data/models/collection_model.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection.dart';
@@ -16,41 +19,41 @@ final class CollectionRepositoryImpl implements CollectionRepository {
   factory CollectionRepositoryImpl({
     required CollectionLocalDataSource local,
     required CustomerRepository customers,
-    required PendingChangesQueue pendingChanges,
     required AppLogger logger,
     required UuidGenerator uuidGenerator,
-    required String businessId,
     required String collectorId,
+    SyncQueue? syncQueue,
+    SyncEngine? syncEngine,
     DateTime Function()? clock,
   }) => CollectionRepositoryImpl._(
     local,
     customers,
-    pendingChanges,
     logger,
     uuidGenerator,
-    businessId,
     collectorId,
+    syncQueue,
+    syncEngine,
     clock ?? DateTime.now,
   );
 
   CollectionRepositoryImpl._(
     this._local,
     this._customers,
-    this._pendingChanges,
     this._logger,
     this._uuidGenerator,
-    this._businessId,
     this._collectorId,
+    this._syncQueue,
+    this._syncEngine,
     this._clock,
   );
 
-  final String _businessId;
   final DateTime Function() _clock;
   final String _collectorId;
   final CustomerRepository _customers;
   final CollectionLocalDataSource _local;
   final AppLogger _logger;
-  final PendingChangesQueue _pendingChanges;
+  final SyncEngine? _syncEngine;
+  final SyncQueue? _syncQueue;
   final UuidGenerator _uuidGenerator;
 
   @override
@@ -79,78 +82,70 @@ final class CollectionRepositoryImpl implements CollectionRepository {
               '${scheduled.day.toString().padLeft(2, '0')}-'
               '${id.replaceAll('-', '').substring(0, 6).toUpperCase()}',
           customerId: customer.id,
+          collectorId: _collectorId,
           scheduledDate: scheduled,
           dueAmountMinor: customer.loan.collectionAmountMinor,
           paidAmountMinor: 0,
           remainingAmountMinor: customer.loan.collectionAmountMinor,
           status: PaymentStatus.pending,
           paymentMethod: PaymentMethod.cash,
-          collectorId: _collectorId,
           notes: '',
           syncStatus: CollectionSyncStatus.pending,
           createdAt: now,
           updatedAt: now,
         );
-        await _local.put(CollectionModel.fromDomain(collection));
-        await _enqueue(collection, SyncOperation.create);
+        await saveCollection(collection);
       }
     } on Object catch (error, stackTrace) {
-      throw _storageFailure(
-        'Collection schedule materialization failed',
-        error,
-        stackTrace,
-      );
+      throw _storageFailure('Schedule generation failed', error, stackTrace);
     }
   }
 
   @override
-  Future<Collection?> getCollection(String collectionId) async {
+  Future<Collection?> getCollection(String id) async {
     try {
-      return (await _local.getById(collectionId))?.toDomain();
+      final CollectionModel? model = await _local.getById(id);
+      return model?.toDomain();
     } on Object catch (error, stackTrace) {
-      throw _storageFailure('Collection lookup failed', error, stackTrace);
+      throw _storageFailure('Collection fetch failed', error, stackTrace);
     }
   }
 
   @override
   Future<CollectionPage> getCollections(CollectionQuery query) async {
     try {
-      final Set<String>? matchingCustomers = await _matchingCustomerIds(
-        query.searchTerm,
-      );
-      final List<Collection> matches =
-          (await _local.getAll())
-              .map((CollectionModel model) => model.toDomain())
-              .where(
-                (Collection item) =>
-                    matchingCustomers == null ||
-                    matchingCustomers.contains(item.customerId),
-              )
-              .where((Collection item) => _matchesDates(item, query))
-              .where(
-                (Collection item) =>
-                    query.filter.statuses.isEmpty ||
-                    query.filter.statuses.contains(item.status),
-              )
-              .where(
-                (Collection item) =>
-                    query.filter.syncStatuses.isEmpty ||
-                    query.filter.syncStatuses.contains(item.syncStatus),
-              )
-              .where(
-                (Collection item) =>
-                    query.filter.paymentMethods.isEmpty ||
-                    query.filter.paymentMethods.contains(item.paymentMethod),
-              )
-              .toList()
-            ..sort(_sorter(query.sort));
+      final Set<String>? matchedCustomerIds =
+          await _matchingCustomerIds(query.searchTerm);
+      final List<Collection> all = (await _local.getAll())
+          .map((CollectionModel model) => model.toDomain())
+          .where((Collection item) {
+        if (matchedCustomerIds != null &&
+            !matchedCustomerIds.contains(item.customerId)) {
+          return false;
+        }
+        if (query.filter.statuses.isNotEmpty && !query.filter.statuses.contains(item.status)) {
+          return false;
+        }
+        return _matchesDates(item, query);
+      }).toList(growable: false)
+        ..sort(_sorter(query.sort));
+
       final int start = (query.page - 1) * query.pageSize;
-      final List<Collection> items = start >= matches.length
+      if (start >= all.length && all.isNotEmpty) {
+        return CollectionPage(
+          items: const <Collection>[],
+          total: all.length,
+          page: query.page,
+          pageSize: query.pageSize,
+        );
+      }
+
+      final List<Collection> items = all.isEmpty
           ? const <Collection>[]
-          : matches.skip(start).take(query.pageSize).toList(growable: false);
+          : all.skip(start).take(query.pageSize).toList(growable: false);
       return CollectionPage(
         items: items,
-        total: matches.length,
+        total: all.length,
         page: query.page,
         pageSize: query.pageSize,
       );
@@ -200,12 +195,11 @@ final class CollectionRepositoryImpl implements CollectionRepository {
       throw const CollectionFailure(CollectionFailureType.notFound);
     }
     final Collection retrying = current.copyWith(
-      syncStatus: CollectionSyncStatus.pending,
-      lastSyncError: null,
       updatedAt: _clock().toUtc(),
     );
     await _local.put(CollectionModel.fromDomain(retrying));
     await _enqueue(retrying, SyncOperation.update);
+    _triggerSyncIfOnline();
     return retrying;
   }
 
@@ -225,8 +219,6 @@ final class CollectionRepositoryImpl implements CollectionRepository {
       final DateTime now = _clock().toUtc();
       final Collection normalized = collection.copyWith(
         notes: collection.notes.trim(),
-        syncStatus: CollectionSyncStatus.pending,
-        lastSyncError: null,
         createdAt: existing?.createdAt ?? collection.createdAt.toUtc(),
         updatedAt: now,
         paymentDate: collection.paymentDate?.toUtc(),
@@ -247,6 +239,7 @@ final class CollectionRepositoryImpl implements CollectionRepository {
         'entityType': 'collection',
         'status': normalized.status.name,
       });
+      _triggerSyncIfOnline();
       return normalized;
     } on CollectionFailure {
       rethrow;
@@ -358,18 +351,36 @@ final class CollectionRepositoryImpl implements CollectionRepository {
     }
   }
 
-  Future<void> _enqueue(Collection collection, SyncOperation operation) =>
-      _pendingChanges.enqueue(
-        SyncMutation(
-          id: _uuidGenerator.generate(),
-          businessId: _businessId,
+  Future<void> _enqueue(Collection collection, SyncOperation operation) async {
+    final SyncQueue? queue = _syncQueue;
+    if (queue != null) {
+      final String idempotencyKey = 'pay_${_uuidGenerator.generate()}';
+      final Map<String, Object?> payload = <String, Object?>{
+        ...collection.toJson(),
+        'idempotencyKey': idempotencyKey,
+      };
+      await queue.enqueue(
+        SyncJob(
+          jobId: _uuidGenerator.generate(),
           entityType: 'collection',
           entityId: collection.id,
           operation: operation,
-          payload: collection.toJson(),
-          occurredAt: _clock().toUtc(),
+          payload: payload,
+          priority: SyncPriority.high,
+          createdAt: _clock().toUtc(),
         ),
       );
+    }
+  }
+
+
+
+  void _triggerSyncIfOnline() {
+    final SyncEngine? engine = _syncEngine;
+    if (engine != null) {
+      unawaited(engine.syncNow());
+    }
+  }
 
   DateTime _dateOnly(DateTime date) =>
       DateTime.utc(date.year, date.month, date.day);

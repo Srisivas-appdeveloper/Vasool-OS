@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:vasool_os/features/reports/domain/entities/amount_breakdown.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 /// Horizontal proportion bars shared by the Outstanding Breakdown, Payment
@@ -19,7 +20,7 @@ class ReportDistributionChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (slices.isEmpty) {
-      return const Center(child: Text('Nothing to show yet'));
+      return Center(child: Text(AppLocalizations.of(context).nothingToShowYet));
     }
     final ThemeData theme = Theme.of(context);
     final int maxAmount = slices.fold(

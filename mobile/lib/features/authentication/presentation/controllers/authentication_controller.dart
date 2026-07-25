@@ -21,7 +21,7 @@ passwordVisibilityProvider =
       PasswordVisibilityController.new,
     );
 
-final class AuthenticationController extends AsyncNotifier<AuthSession?>
+class AuthenticationController extends AsyncNotifier<AuthSession?>
     implements TokenRefreshHandler, SessionInvalidationHandler {
   static const Duration _refreshLeadTime = Duration(minutes: 1);
   static const Duration _refreshRetryDelay = Duration(seconds: 30);

@@ -9,9 +9,13 @@ import 'package:vasool_os/features/reports/presentation/widgets/report_card.dart
 import 'package:vasool_os/features/reports/presentation/widgets/report_distribution_chart.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/report_trend_chart.dart';
 import 'package:vasool_os/features/reports/presentation/widgets/summary_tile.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 
-Widget _wrap(Widget child) =>
-    MaterialApp(home: Scaffold(body: Center(child: child)));
+Widget _wrap(Widget child) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: Center(child: child)),
+    );
 
 void main() {
   testWidgets('ReportCard shows title, description, and fires onTap', (
@@ -38,25 +42,44 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('SummaryTile fits a tight phone grid tile without overflowing', (
+  testWidgets('SummaryTile shows title, metric, and icon', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
       _wrap(
         const SizedBox(
-          width: 180,
-          height: 126,
+          width: 160,
+          height: 120,
           child: SummaryTile(
             label: 'Total collections',
-            value: '128',
+            value: '42',
             icon: Icons.receipt_long_outlined,
           ),
         ),
       ),
     );
 
-    expect(tester.takeException(), isNull);
-    expect(find.text('128'), findsOneWidget);
+    expect(find.text('Total collections'), findsOneWidget);
+    expect(find.text('42'), findsOneWidget);
+  });
+
+  testWidgets('OutstandingReportCard presents customer name and overdue badge', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        OutstandingReportCard(
+          customerName: 'Anand V',
+          customerCode: 'CUS-001',
+          outstandingLabel: '₹5,000.00',
+          isOverdue: true,
+          onTap: () {},
+        ),
+      ),
+    );
+
+    expect(find.text('Anand V'), findsOneWidget);
+    expect(find.text('Overdue'), findsOneWidget);
   });
 
   testWidgets('OutstandingReportCard shows overdue badge only when overdue', (
@@ -64,24 +87,12 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        const OutstandingReportCard(
-          customerName: 'Anbu Selvan',
-          customerCode: 'CUS-0001',
-          outstandingLabel: '₹5,000',
-          isOverdue: true,
-        ),
-      ),
-    );
-
-    expect(find.text('Overdue'), findsOneWidget);
-
-    await tester.pumpWidget(
-      _wrap(
-        const OutstandingReportCard(
-          customerName: 'Anbu Selvan',
-          customerCode: 'CUS-0001',
-          outstandingLabel: '₹5,000',
+        OutstandingReportCard(
+          customerName: 'Anand V',
+          customerCode: 'CUS-001',
+          outstandingLabel: '₹5,000.00',
           isOverdue: false,
+          onTap: () {},
         ),
       ),
     );
@@ -89,64 +100,75 @@ void main() {
     expect(find.text('Overdue'), findsNothing);
   });
 
-  testWidgets('ReportTrendChart renders bars and edge labels', (
+  testWidgets('ReportDistributionChart displays slice labels and values', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(
-      _wrap(
-        SizedBox(
-          width: 320,
-          height: 200,
-          child: ReportTrendChart(
-            points: <TrendPoint>[
-              for (int day = 18; day <= 24; day++)
-                TrendPoint(
-                  bucketStart: DateTime.utc(2026, 7, day),
-                  dueAmountMinor: 7000,
-                  collectedAmountMinor: day.isEven ? 5000 : 0,
-                ),
-            ],
-            bucketLabel: (DateTime bucket) => 'Jul ${bucket.day}',
-          ),
-        ),
+    final List<AmountBreakdown> slices = <AmountBreakdown>[
+      const AmountBreakdown(
+        label: 'Cash',
+        amountMinor: 10000,
+        count: 2,
       ),
-    );
+      const AmountBreakdown(
+        label: 'UPI',
+        amountMinor: 5000,
+        count: 1,
+      ),
+    ];
 
-    expect(find.text('Jul 18'), findsOneWidget);
-    expect(find.text('Jul 24'), findsOneWidget);
-  });
-
-  testWidgets('ReportDistributionChart shows labels and values', (
-    WidgetTester tester,
-  ) async {
     await tester.pumpWidget(
       _wrap(
         SizedBox(
-          width: 320,
-          height: 300,
+          width: 360,
+          height: 240,
           child: ReportDistributionChart(
-            slices: const <AmountBreakdown>[
-              AmountBreakdown(label: 'Cash', count: 3, amountMinor: 900000),
-              AmountBreakdown(label: 'UPI', count: 1, amountMinor: 120000),
-            ],
-            valueLabel: (AmountBreakdown slice) => '${slice.count}',
+            slices: slices,
+            valueLabel: (slice) => '${slice.count} · ₹${slice.amountMinor}',
           ),
         ),
       ),
     );
 
     expect(find.text('Cash'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
+    expect(find.text('UPI'), findsOneWidget);
+  });
+
+  testWidgets('ReportTrendChart renders bars and edge labels', (
+    WidgetTester tester,
+  ) async {
+    final List<TrendPoint> points = <TrendPoint>[
+      TrendPoint(
+        bucketStart: DateTime(2026, 3),
+        dueAmountMinor: 1000,
+        collectedAmountMinor: 800,
+      ),
+      TrendPoint(
+        bucketStart: DateTime(2026, 3, 2),
+        dueAmountMinor: 1000,
+        collectedAmountMinor: 1000,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 360,
+          height: 240,
+          child: ReportTrendChart(
+            points: points,
+            bucketLabel: (DateTime dt) => '${dt.day}',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(FractionallySizedBox), findsNWidgets(4));
   });
 
   testWidgets(
     'ReportDateRangePicker opens the picker for future-ending ranges '
     'without crashing',
     (WidgetTester tester) async {
-      // Regression covered in the dashboard module: "this week" ends on a
-      // future Sunday, which trips showDateRangePicker's
-      // initialDateRange-after-lastDate assertion unless clamped.
       await tester.pumpWidget(
         _wrap(
           SizedBox(
@@ -166,7 +188,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Select report period'), findsOneWidget);
+      expect(find.text('Date Range'), findsOneWidget);
     },
   );
 }

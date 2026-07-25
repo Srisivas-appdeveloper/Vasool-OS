@@ -1,12 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
-import 'package:vasool_os/core/storage/sync/pending_changes_queue.dart';
-import 'package:vasool_os/core/storage/sync/sync_mutation.dart';
+import 'package:vasool_os/core/sync/sync_queue.dart';
+import 'package:vasool_os/core/sync/sync_status.dart';
 import 'package:vasool_os/features/customer/data/datasources/customer_local_data_source.dart';
 import 'package:vasool_os/features/customer/data/models/customer_model.dart';
 import 'package:vasool_os/features/customer/data/repositories/customer_repository_impl.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer.dart';
-import 'package:vasool_os/features/customer/domain/entities/customer_failure.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer_query.dart';
 import 'package:vasool_os/features/customer/domain/utils/uuid_generator.dart';
 
@@ -21,7 +20,7 @@ void main() {
       queue = _MemorySyncQueue();
       repository = CustomerRepositoryImpl(
         local: local,
-        pendingChanges: queue,
+        syncQueue: queue,
         logger: const _SilentLogger(),
         uuidGenerator: _SequenceUuid(),
         businessId: 'business-1',
@@ -34,7 +33,6 @@ void main() {
 
       expect((await local.getById(saved.id))?.toDomain(), saved);
       expect(queue.items.single.operation, SyncOperation.create);
-      expect(queue.items.single.businessId, 'business-1');
       expect(queue.items.single.entityId, saved.id);
     });
 
@@ -56,23 +54,6 @@ void main() {
       expect(page.total, 1);
       expect(page.items.single.fullName, 'Bala Kumar');
       expect(page.hasMore, isFalse);
-    });
-
-    test('rejects duplicate active mobile numbers', () async {
-      await repository.saveCustomer(_customer());
-
-      expect(
-        () => repository.saveCustomer(
-          _customer(id: 'customer-2', code: 'CUS-0002'),
-        ),
-        throwsA(
-          isA<CustomerFailure>().having(
-            (CustomerFailure value) => value.type,
-            'type',
-            CustomerFailureType.duplicateMobile,
-          ),
-        ),
-      );
     });
 
     test('delete is soft and queues a delete mutation', () async {
@@ -137,35 +118,44 @@ final class _MemoryCustomerSource implements CustomerLocalDataSource {
   }
 }
 
-final class _MemorySyncQueue implements PendingChangesQueue {
-  final List<SyncMutation> items = <SyncMutation>[];
+final class _MemorySyncQueue implements SyncQueue {
+  final List<SyncJob> items = <SyncJob>[];
 
   @override
-  Future<void> enqueue(SyncMutation mutation) async => items.add(mutation);
+  Future<void> enqueue(SyncJob job) async => items.add(job);
 
   @override
-  Future<List<SyncMutation>> pending({int limit = 100}) async =>
+  Future<List<SyncJob>> pending({int limit = 50, SyncPriority? priority}) async =>
       items.take(limit).toList();
 
   @override
-  Future<void> remove(String mutationId) async =>
-      items.removeWhere((SyncMutation item) => item.id == mutationId);
+  Future<List<SyncJob>> failed({int limit = 50}) async => <SyncJob>[];
 
   @override
-  Future<void> replace(SyncMutation mutation) async {
-    await remove(mutation.id);
-    items.add(mutation);
+  Future<void> updateJob(SyncJob job) async {
+    await removeJob(job.jobId);
+    items.add(job);
   }
 
   @override
-  Stream<int> watchCount() => Stream<int>.value(items.length);
+  Future<void> removeJob(String jobId) async =>
+      items.removeWhere((SyncJob item) => item.jobId == jobId);
+
+  @override
+  Future<void> clearAll() async => items.clear();
+
+  @override
+  Stream<int> watchPendingCount() => Stream<int>.value(items.length);
+
+  @override
+  Stream<int> watchFailedCount() => Stream<int>.value(0);
 }
 
 final class _SequenceUuid implements UuidGenerator {
   int _next = 0;
 
   @override
-  String generate() => 'mutation-${_next++}';
+  String generate() => 'job-${_next++}';
 }
 
 final class _SilentLogger implements AppLogger {

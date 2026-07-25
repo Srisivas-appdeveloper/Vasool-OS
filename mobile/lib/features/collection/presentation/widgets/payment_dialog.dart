@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 Future<String?> showCollectionNoteDialog({
@@ -45,41 +46,44 @@ class _CollectionNoteDialogState extends State<_CollectionNoteDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.title),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(widget.message),
-        const SizedBox(height: AppSpacing.md),
-        AppTextField(
-          label: 'Required note',
-          controller: _notes,
-          errorText: _error,
-          maxLines: 3,
+  Widget build(BuildContext context) {
+    final AppLocalizations strings = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(widget.message),
+          const SizedBox(height: AppSpacing.md),
+          AppTextField(
+            label: strings.notes,
+            controller: _notes,
+            errorText: _error,
+            maxLines: 3,
+          ),
+        ],
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(strings.cancel),
+        ),
+        FilledButton(
+          style: widget.destructive
+              ? FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                )
+              : null,
+          onPressed: () {
+            if (_notes.text.trim().isEmpty) {
+              setState(() => _error = strings.requiredField);
+              return;
+            }
+            Navigator.of(context).pop(_notes.text.trim());
+          },
+          child: Text(widget.confirmLabel),
         ),
       ],
-    ),
-    actions: <Widget>[
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Cancel'),
-      ),
-      FilledButton(
-        style: widget.destructive
-            ? FilledButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.error,
-              )
-            : null,
-        onPressed: () {
-          if (_notes.text.trim().isEmpty) {
-            setState(() => _error = 'A note is required');
-            return;
-          }
-          Navigator.of(context).pop(_notes.text.trim());
-        },
-        child: Text(widget.confirmLabel),
-      ),
-    ],
-  );
+    );
+  }
 }

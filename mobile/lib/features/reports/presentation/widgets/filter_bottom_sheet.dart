@@ -7,6 +7,7 @@ import 'package:vasool_os/features/customer/domain/entities/customer.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer_query.dart';
 import 'package:vasool_os/features/reports/domain/entities/report_filter.dart';
 import 'package:vasool_os/features/reports/presentation/controllers/customer_ledger_providers.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 /// Narrows a report beyond its date range: a specific customer, "my
@@ -61,7 +62,9 @@ class _ReportFilterSheetState extends ConsumerState<ReportFilterSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => SafeArea(
+  Widget build(BuildContext context) {
+    final AppLocalizations strings = AppLocalizations.of(context);
+    return SafeArea(
     child: SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -70,12 +73,12 @@ class _ReportFilterSheetState extends ConsumerState<ReportFilterSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Filter report',
+              strings.filterCollections,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: AppSpacing.md),
             if (widget.customerFilterEnabled) ...<Widget>[
-              Text('Customer', style: Theme.of(context).textTheme.titleSmall),
+              Text(strings.customerFilterLabel, style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: AppSpacing.xs),
               if (_customerId != null && _customerLabel != null)
                 Chip(
@@ -89,7 +92,7 @@ class _ReportFilterSheetState extends ConsumerState<ReportFilterSheet> {
                 )
               else ...<Widget>[
                 AppTextField(
-                  label: 'Search customer',
+                  label: strings.searchCustomers,
                   controller: _customerSearch,
                   onChanged: _onSearchChanged,
                 ),
@@ -97,16 +100,16 @@ class _ReportFilterSheetState extends ConsumerState<ReportFilterSheet> {
               ],
               const SizedBox(height: AppSpacing.md),
             ],
-            Text('Collector', style: Theme.of(context).textTheme.titleSmall),
+            Text(strings.collectorFilterLabel, style: Theme.of(context).textTheme.titleSmall),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('My collections only'),
+              title: Text(strings.myCollectionsOnly),
               value: _myCollectionsOnly,
               onChanged: (bool value) =>
                   setState(() => _myCollectionsOnly = value),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text('Status', style: Theme.of(context).textTheme.titleSmall),
+            Text(strings.status, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.xs,
@@ -126,7 +129,7 @@ class _ReportFilterSheetState extends ConsumerState<ReportFilterSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Payment method',
+              strings.paymentMode,
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -176,7 +179,7 @@ class _ReportFilterSheetState extends ConsumerState<ReportFilterSheet> {
                   onPressed: () => Navigator.of(
                     context,
                   ).pop((const ReportFilter(), ReportSort.dateDescending)),
-                  child: const Text('Reset'),
+                  child: Text(strings.resetFilter),
                 ),
                 const Spacer(),
                 FilledButton(
@@ -191,7 +194,7 @@ class _ReportFilterSheetState extends ConsumerState<ReportFilterSheet> {
                     ),
                     _sort,
                   )),
-                  child: const Text('Apply'),
+                  child: Text(strings.applyFilter),
                 ),
               ],
             ),
@@ -200,8 +203,10 @@ class _ReportFilterSheetState extends ConsumerState<ReportFilterSheet> {
       ),
     ),
   );
+  }
 
   Widget _customerResults() {
+    final AppLocalizations strings = AppLocalizations.of(context);
     final AsyncValue<CustomerPage> results = ref.watch(
       ledgerCustomerSearchProvider(_term),
     );
@@ -225,9 +230,9 @@ class _ReportFilterSheetState extends ConsumerState<ReportFilterSheet> {
               }),
             ),
           if (page.items.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              child: Text('No matching customers'),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Text(strings.noMatchingCustomers),
             ),
         ],
       ),
