@@ -1163,6 +1163,20 @@ class AppLocalizationsTa extends AppLocalizations {
       'இணையம் இல்லாமலும் பயன்படுத்தலாம். உங்கள் தரவு பாதுகாப்பான காப்புப்பிரதி மற்றும் தானியங்கு ஒத்திசைவுடன் பாதுகாக்கப்படுகிறது.';
 
   @override
+  String get onboardingSlideCustomersTitle => 'வாடிக்கையாளர்களை நிர்வகிக்கவும்';
+
+  @override
+  String get onboardingSlideCustomersSubtitle =>
+      'ஒவ்வொரு வாடிக்கையாளர், அவர்களின் கடன்கள் மற்றும் நிலுவைத் தொகையை ஒரே ஒழுங்கமைக்கப்பட்ட இடத்தில் கண்காணியுங்கள்.';
+
+  @override
+  String get onboardingSlideReadyTitle => 'தொடங்க தயார்';
+
+  @override
+  String get onboardingSlideReadySubtitle =>
+      'உங்கள் கணக்கை அமைக்க உங்கள் வணிகத்தை பதிவு செய்து இன்றே வசூலை நிர்வகிக்கத் தொடங்குங்கள்.';
+
+  @override
   String get permissionCameraRationale =>
       'வாசூல் OS-க்கு வாடிக்கையாளர் புகைப்படம் எடுக்க கேமரா அணுகல் தேவை.';
 
@@ -1185,4 +1199,357 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get permissionSettingsHint =>
       'உங்கள் சாதன அமைப்புகளில் ஆப் அனுமதிகளை நிர்வகிக்கலாம்.';
+
+  @override
+  String get pendingTab => 'நிலுவை';
+
+  @override
+  String get collectedTab => 'வசூலிக்கப்பட்டது';
+
+  @override
+  String get skippedTab => 'தவிர்க்கப்பட்டது';
+
+  @override
+  String get todaysProgress => 'இன்றைய முன்னேற்றம்';
+
+  @override
+  String get allDoneForToday => 'இன்று அனைத்தும் முடிந்தது!';
+
+  @override
+  String get allDoneForTodayMessage =>
+      'இன்றைய பாதையில் உள்ள ஒவ்வொரு வாடிக்கையாளரும் வசூலிக்கப்பட்டனர் அல்லது தவிர்க்கப்பட்டனர்.';
+
+  @override
+  String get quickCollect => 'விரைவு வசூல்';
+
+  @override
+  String get nextCustomer => 'அடுத்த வாடிக்கையாளர்';
+
+  @override
+  String get sortManual => 'கைமுறை';
+
+  @override
+  String get sortNearest => 'அருகிலுள்ளவை';
+
+  @override
+  String get sortLearned => 'கற்றது';
+
+  @override
+  String get sortByLabel => 'வரிசைப்படுத்து';
+
+  @override
+  String distanceAway(String distance) {
+    return '$distance தொலைவில்';
+  }
+
+  @override
+  String get callCustomer => 'அழை';
+
+  @override
+  String get whatsappCustomer => 'வாட்ஸ்அப்';
+
+  @override
+  String get navigateToCustomer => 'வழிசெலுத்து';
+
+  @override
+  String get couldNotOpenDialer => 'ஃபோன் டயலரைத் திறக்க முடியவில்லை.';
+
+  @override
+  String get couldNotOpenWhatsApp => 'இந்த சாதனத்தில் வாட்ஸ்அப் கிடைக்கவில்லை.';
+
+  @override
+  String get couldNotOpenMaps => 'கூகுள் மேப்ஸைத் திறக்க முடியவில்லை.';
+
+  @override
+  String get collectionLocationShop => 'கடை';
+
+  @override
+  String get collectionLocationHome => 'வீடு';
+
+  @override
+  String get collectionLocationOffice => 'அலுவலகம்';
+
+  @override
+  String get collectionLocationMarket => 'சந்தை';
+
+  @override
+  String get collectionLocationOther => 'மற்றவை';
+
+  @override
+  String get defaultLocationLabel => 'இயல்புநிலை இடம்';
+
+  @override
+  String get locationPermissionRequired => 'இருப்பிட அனுமதி தேவை';
+
+  @override
+  String get locationPermissionDeniedMessage =>
+      'அருகிலுள்ள வாடிக்கையாளர் வரிசைப்படுத்த அமைப்புகளில் இருப்பிட அணுகலை இயக்குங்கள்.';
+
+  @override
+  String get enableLocationForNearestSort =>
+      'அருகிலுள்ள வாடிக்கையாளர் வரிசைப்படுத்த இருப்பிடத்தை இயக்குங்கள்.';
+
+  @override
+  String get overdueFilter => 'தாமதமானவை';
+
+  @override
+  String get nearbyFilter => 'அருகிலுள்ளவை';
+
+  @override
+  String get skipCollection => 'தவிர்';
+
+  @override
+  String get retryCollection => 'மீண்டும் முயற்சி';
+
+  @override
+  String get skipReasonLabel => 'தவிர்ப்பதற்கான காரணம்';
+
+  @override
+  String get skipReasonShopClosed => 'கடை மூடப்பட்டுள்ளது';
+
+  @override
+  String get skipReasonCustomerNotAvailable => 'வாடிக்கையாளர் இல்லை';
+
+  @override
+  String get skipReasonWillPayLater => 'பின்னர் செலுத்துவார்';
+
+  @override
+  String get skipReasonPhoneSwitchedOff => 'தொலைபேசி அணைக்கப்பட்டுள்ளது';
+
+  @override
+  String get skipReasonRequestedEveningVisit => 'மாலை வருகை கோரப்பட்டது';
+
+  @override
+  String get collectionSkipped => 'வசூல் தவிர்க்கப்பட்டது';
+
+  @override
+  String get registerYourBusiness => 'உங்கள் வணிகத்தைப் பதிவு செய்யவும்';
+
+  @override
+  String get registrationStepBusinessInfo => 'வணிக தகவல்';
+
+  @override
+  String get registrationStepPrimaryAdministrator => 'முதன்மை நிர்வாகி';
+
+  @override
+  String get registrationStepSecurity => 'பாதுகாப்பு';
+
+  @override
+  String get registrationStepReview => 'மதிப்பாய்வு & உறுதிப்படுத்தல்';
+
+  @override
+  String registrationStepLabel(int step, int total) {
+    return 'படி $step / $total';
+  }
+
+  @override
+  String get businessMobile => 'வணிக மொபைல்';
+
+  @override
+  String get businessEmailOptional => 'வணிக மின்னஞ்சல் (விருப்பத்தேர்வு)';
+
+  @override
+  String get businessAddress => 'வணிக முகவரி';
+
+  @override
+  String get country => 'நாடு';
+
+  @override
+  String get businessLogoOptional => 'வணிக லோகோ (விருப்பத்தேர்வு)';
+
+  @override
+  String get addLogo => 'லோகோ சேர்க்கவும்';
+
+  @override
+  String get changeLogo => 'லோகோவை மாற்று';
+
+  @override
+  String get businessTypeLabel => 'வணிக வகை';
+
+  @override
+  String get businessTypeFinanceCompany => 'நிதி நிறுவனம்';
+
+  @override
+  String get businessTypeMoneyLending => 'பணக் கடன்';
+
+  @override
+  String get businessTypeChitFund => 'சிட் ஃபண்ட்';
+
+  @override
+  String get businessTypeCollectionAgency => 'வசூல் முகமை';
+
+  @override
+  String get businessTypePartnershipFirm => 'கூட்டாண்மை நிறுவனம்';
+
+  @override
+  String get businessTypePrivateLimited => 'தனியார் வரையறுக்கப்பட்ட நிறுவனம்';
+
+  @override
+  String get businessTypeLlp => 'எல்எல்பி';
+
+  @override
+  String get businessTypeSoleProprietorship => 'தனி உரிமையாளர் நிறுவனம்';
+
+  @override
+  String get businessTypeOther => 'மற்றவை';
+
+  @override
+  String get collectionFrequencyLabel => 'வசூல் அதிர்வெண்';
+
+  @override
+  String get collectionFrequencyDaily => 'தினசரி';
+
+  @override
+  String get collectionFrequencyWeekly => 'வாராந்திர';
+
+  @override
+  String get collectionFrequencyMonthly => 'மாதாந்திர';
+
+  @override
+  String get workingDaysLabel => 'வேலை நாட்கள்';
+
+  @override
+  String get weekdayMon => 'திங்';
+
+  @override
+  String get weekdayTue => 'செவ்';
+
+  @override
+  String get weekdayWed => 'புத';
+
+  @override
+  String get weekdayThu => 'வியா';
+
+  @override
+  String get weekdayFri => 'வெள்';
+
+  @override
+  String get weekdaySat => 'சனி';
+
+  @override
+  String get weekdaySun => 'ஞாயி';
+
+  @override
+  String get username => 'பயனர்பெயர்';
+
+  @override
+  String get confirmPassword => 'கடவுச்சொல்லை உறுதிப்படுத்தவும்';
+
+  @override
+  String get createMpin => 'MPIN உருவாக்கவும்';
+
+  @override
+  String get confirmMpin => 'MPIN உறுதிப்படுத்தவும்';
+
+  @override
+  String get mpinHint => '4-இலக்க PIN';
+
+  @override
+  String get enableBiometricUnlock => 'பயோமெட்ரிக் திறப்பை இயக்கு';
+
+  @override
+  String get securityStepExplanation =>
+      'உங்கள் வணிகத் தரவைப் பாதுகாக்கவும். உங்கள் MPIN ஆப்ஸை விரைவாகத் திறக்கிறது, பயோமெட்ரிக் உங்கள் கைரேகை அல்லது முகத்தைப் பயன்படுத்தி கூடுதல் பாதுகாப்பை வழங்குகிறது.';
+
+  @override
+  String get reviewBusinessInformation => 'வணிக தகவல்';
+
+  @override
+  String get reviewPrimaryAdministrator => 'முதன்மை நிர்வாகி';
+
+  @override
+  String get confirmRegistration => 'பதிவை உறுதிப்படுத்தவும்';
+
+  @override
+  String get roleLabel => 'பங்கு';
+
+  @override
+  String get roleSuperAdmin => 'சூப்பர் நிர்வாகி';
+
+  @override
+  String get rolePartner => 'கூட்டாளர்';
+
+  @override
+  String get roleManager => 'மேலாளர்';
+
+  @override
+  String get roleCollector => 'வசூலிப்பவர்';
+
+  @override
+  String get userManagement => 'பயனர் மேலாண்மை';
+
+  @override
+  String get userManagementSubtitle =>
+      'கூட்டாளர்கள், மேலாளர்கள் & வசூலிப்பவர்களைச் சேர்க்கவும்';
+
+  @override
+  String get addUser => 'பயனரைச் சேர்';
+
+  @override
+  String get editUser => 'பயனரைத் திருத்து';
+
+  @override
+  String get searchUsers => 'பயனர்களைத் தேடு';
+
+  @override
+  String get noResultsFound => 'முடிவுகள் இல்லை';
+
+  @override
+  String get noUsersYet => 'இன்னும் பயனர்கள் சேர்க்கப்படவில்லை';
+
+  @override
+  String get resetPassword => 'கடவுச்சொல்லை மீட்டமை';
+
+  @override
+  String get resetMpin => 'MPIN ஐ மீட்டமை';
+
+  @override
+  String get newPassword => 'புதிய கடவுச்சொல்';
+
+  @override
+  String get confirmNewPassword => 'புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்';
+
+  @override
+  String get newMpin => 'புதிய MPIN';
+
+  @override
+  String get confirmNewMpin => 'புதிய MPIN ஐ உறுதிப்படுத்தவும்';
+
+  @override
+  String get deactivateUser => 'பயனரை முடக்கு';
+
+  @override
+  String get reactivateUser => 'பயனரை மீண்டும் இயக்கு';
+
+  @override
+  String get deactivateUserConfirmation =>
+      'இந்தப் பயனரால் இனி உள்நுழைய முடியாது. பின்னர் மீண்டும் இயக்கலாம்.';
+
+  @override
+  String get userSaved => 'பயனர் வெற்றிகரமாக சேமிக்கப்பட்டார்.';
+
+  @override
+  String get usernameTaken => 'இந்தப் பயனர்பெயர் ஏற்கனவே எடுக்கப்பட்டது.';
+
+  @override
+  String get saveUser => 'பயனரைச் சேமி';
+
+  @override
+  String get back => 'பின்செல்';
+
+  @override
+  String get continueLabel => 'தொடரவும்';
+
+  @override
+  String get createAccount => 'கணக்கை உருவாக்கு';
+
+  @override
+  String get registrationSuccessTitle => 'வாசூல் OS-க்கு வரவேற்கிறோம்';
+
+  @override
+  String get registrationSuccessMessage =>
+      'உங்கள் வணிகம் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது.';
+
+  @override
+  String get goToDashboard => 'டாஷ்போர்டுக்குச் செல்லவும்';
 }

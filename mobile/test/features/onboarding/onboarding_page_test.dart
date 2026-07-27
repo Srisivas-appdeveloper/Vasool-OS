@@ -45,7 +45,7 @@ void main() {
       await tester.pumpWidget(_wrap(AppPreferences(_InMemoryBox())));
       await tester.pumpAndSettle();
 
-      expect(find.text('Collect Payments Faster'), findsOneWidget);
+      expect(find.text('Manage Customers'), findsOneWidget);
       expect(find.text('Skip'), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
       expect(find.text('Get Started'), findsNothing);
@@ -59,12 +59,22 @@ void main() {
 
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
-        expect(find.text('Track Your Business'), findsOneWidget);
+        expect(find.text('Collect Payments Faster'), findsOneWidget);
         expect(find.text('Skip'), findsOneWidget);
 
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
         expect(find.text('Secure. Offline. Reliable.'), findsOneWidget);
+        expect(find.text('Skip'), findsOneWidget);
+
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+        expect(find.text('Track Your Business'), findsOneWidget);
+        expect(find.text('Skip'), findsOneWidget);
+
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+        expect(find.text('Ready to Start'), findsOneWidget);
         expect(find.text('Skip'), findsNothing);
         expect(find.text('Get Started'), findsOneWidget);
       },
@@ -90,10 +100,10 @@ void main() {
       await tester.pumpWidget(_wrap(preferences));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
+      for (int i = 0; i < 4; i++) {
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+      }
 
       expect(preferences.readOnboardingCompleted(), isFalse);
 

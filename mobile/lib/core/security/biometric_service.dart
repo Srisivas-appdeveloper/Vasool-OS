@@ -12,17 +12,22 @@ abstract interface class BiometricService {
 
   Future<List<BiometricType>> getAvailableBiometrics();
 
-  Future<bool> isBiometricsEnabled();
+  Future<bool> isBiometricsEnabled(String userId);
 
-  Future<void> setBiometricsEnabled(bool enabled);
+  Future<void> setBiometricsEnabled(String userId, bool enabled);
 
-  Future<bool> authenticateWithBiometrics({required String reason});
+  Future<bool> authenticateWithBiometrics({
+    required String userId,
+    required String reason,
+  });
 }
 
 /// Backed by the platform biometric APIs (fingerprint/Face ID) through
-/// `local_auth`. `isBiometricsEnabled`/`setBiometricsEnabled` only track the
-/// user's in-app preference; `authenticateWithBiometrics` always shows the
-/// real OS prompt when hardware is available and the preference is on.
+/// `local_auth`. The enabled/disabled *preference* is tracked per user (so
+/// one person opting in doesn't silently unlock the app for whoever logs in
+/// next on a shared device) — `authenticateWithBiometrics` always shows the
+/// real OS prompt when hardware is available and that user's preference is
+/// on.
 final class DefaultBiometricService implements BiometricService {
   DefaultBiometricService({
     required this.secureStorage,
@@ -32,7 +37,8 @@ final class DefaultBiometricService implements BiometricService {
   final SecureStorageService secureStorage;
   final local_auth.LocalAuthentication _localAuth;
 
-  static const String _biometricPrefKey = 'vasool_os_biometric_enabled';
+  String _biometricPrefKey(String userId) =>
+      'vasool_os_user_${userId}_biometric_enabled';
 
   @override
   Future<bool> isBiometricsAvailable() async {
@@ -60,22 +66,28 @@ final class DefaultBiometricService implements BiometricService {
   }
 
   @override
-  Future<bool> isBiometricsEnabled() async {
-    final String? val = await secureStorage.read(_biometricPrefKey);
+  Future<bool> isBiometricsEnabled(String userId) async {
+    final String? val = await secureStorage.read(_biometricPrefKey(userId));
     return val == 'true';
   }
 
   @override
-  Future<void> setBiometricsEnabled(bool enabled) async {
-    await secureStorage.write(_biometricPrefKey, enabled ? 'true' : 'false');
+  Future<void> setBiometricsEnabled(String userId, bool enabled) async {
+    await secureStorage.write(
+      _biometricPrefKey(userId),
+      enabled ? 'true' : 'false',
+    );
   }
 
   @override
-  Future<bool> authenticateWithBiometrics({required String reason}) async {
+  Future<bool> authenticateWithBiometrics({
+    required String userId,
+    required String reason,
+  }) async {
     final bool available = await isBiometricsAvailable();
     if (!available) return false;
 
-    final bool enabled = await isBiometricsEnabled();
+    final bool enabled = await isBiometricsEnabled(userId);
     if (!enabled) return false;
 
     try {
@@ -117,8 +129,10 @@ final class MockBiometricService implements BiometricService {
   final List<BiometricType> _availableBiometrics;
   final SecureStorageService? secureStorage;
 
-  static const String _biometricPrefKey = 'vasool_os_biometric_enabled';
-  bool _mockEnabled = true;
+  final Map<String, bool> _mockEnabled = <String, bool>{};
+
+  String _biometricPrefKey(String userId) =>
+      'vasool_os_user_${userId}_biometric_enabled';
 
   @override
   Future<bool> isBiometricsAvailable() async => isAvailable;
@@ -128,26 +142,32 @@ final class MockBiometricService implements BiometricService {
       isAvailable ? _availableBiometrics : const <BiometricType>[];
 
   @override
-  Future<bool> isBiometricsEnabled() async {
+  Future<bool> isBiometricsEnabled(String userId) async {
     if (secureStorage != null) {
-      final String? val = await secureStorage!.read(_biometricPrefKey);
+      final String? val = await secureStorage!.read(_biometricPrefKey(userId));
       return val == 'true';
     }
-    return _mockEnabled;
+    return _mockEnabled[userId] ?? true;
   }
 
   @override
-  Future<void> setBiometricsEnabled(bool enabled) async {
+  Future<void> setBiometricsEnabled(String userId, bool enabled) async {
     if (secureStorage != null) {
-      await secureStorage!.write(_biometricPrefKey, enabled ? 'true' : 'false');
+      await secureStorage!.write(
+        _biometricPrefKey(userId),
+        enabled ? 'true' : 'false',
+      );
     }
-    _mockEnabled = enabled;
+    _mockEnabled[userId] = enabled;
   }
 
   @override
-  Future<bool> authenticateWithBiometrics({required String reason}) async {
+  Future<bool> authenticateWithBiometrics({
+    required String userId,
+    required String reason,
+  }) async {
     if (!isAvailable) return false;
-    final bool enabled = await isBiometricsEnabled();
+    final bool enabled = await isBiometricsEnabled(userId);
     if (!enabled) return false;
     return shouldAuthenticateSuccessfully;
   }

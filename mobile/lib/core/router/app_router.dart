@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:vasool_os/core/onboarding/business_registration_controller.dart';
 import 'package:vasool_os/core/onboarding/onboarding_controller.dart';
 import 'package:vasool_os/core/router/app_routes.dart';
 import 'package:vasool_os/core/router/splash_gate_controller.dart';
@@ -26,7 +27,9 @@ import 'package:vasool_os/features/customer/presentation/pages/customer_search_p
 import 'package:vasool_os/features/customer/presentation/pages/edit_customer_page.dart';
 import 'package:vasool_os/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:vasool_os/features/notifications/presentation/pages/notification_center_page.dart';
+import 'package:vasool_os/features/onboarding/presentation/pages/business_registration_page.dart';
 import 'package:vasool_os/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:vasool_os/features/onboarding/presentation/pages/registration_success_page.dart';
 import 'package:vasool_os/features/reports/domain/entities/report_type.dart';
 import 'package:vasool_os/features/reports/presentation/pages/cash_summary_page.dart';
 import 'package:vasool_os/features/reports/presentation/pages/collection_report_page.dart';
@@ -50,19 +53,70 @@ import 'package:vasool_os/features/settings/presentation/pages/security_settings
 import 'package:vasool_os/features/settings/presentation/pages/settings_home_page.dart';
 import 'package:vasool_os/features/settings/presentation/pages/terms_conditions_page.dart';
 import 'package:vasool_os/features/settings/presentation/pages/theme_settings_page.dart';
+import 'package:vasool_os/features/users/presentation/pages/add_edit_user_page.dart';
+import 'package:vasool_os/features/users/presentation/pages/user_management_page.dart';
+
+final GlobalKey<NavigatorState> _rootNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'rootNavigatorKey');
+final GlobalKey<NavigatorState> _dashboardBranchKey =
+    GlobalKey<NavigatorState>(debugLabel: 'dashboardBranchKey');
+final GlobalKey<NavigatorState> _customerBranchKey =
+    GlobalKey<NavigatorState>(debugLabel: 'customerBranchKey');
+final GlobalKey<NavigatorState> _collectionBranchKey =
+    GlobalKey<NavigatorState>(debugLabel: 'collectionBranchKey');
+final GlobalKey<NavigatorState> _reportsBranchKey =
+    GlobalKey<NavigatorState>(debugLabel: 'reportsBranchKey');
+final GlobalKey<NavigatorState> _settingsBranchKey =
+    GlobalKey<NavigatorState>(debugLabel: 'settingsBranchKey');
+final GlobalKey<StatefulNavigationShellState> _shellKey =
+    GlobalKey<StatefulNavigationShellState>(debugLabel: 'shellKey');
+
+class RouterNotifier extends ChangeNotifier {
+  RouterNotifier(this._ref) {
+    _ref.listen<AsyncValue<AuthSession?>>(
+      authenticationControllerProvider,
+      (_, __) => notifyListeners(),
+    );
+    _ref.listen<bool>(
+      onboardingCompletedProvider,
+      (_, __) => notifyListeners(),
+    );
+    _ref.listen<bool>(
+      businessRegistrationCompletedProvider,
+      (_, _) => notifyListeners(),
+    );
+    _ref.listen<bool>(
+      splashMinimumElapsedProvider,
+      (_, __) => notifyListeners(),
+    );
+    final AppLockService appLock = _ref.read(appLockServiceProvider);
+    appLock.lockedListenable.addListener(notifyListeners);
+  }
+
+  final Ref _ref;
+}
+
+final Provider<RouterNotifier> _routerNotifierProvider =
+    Provider<RouterNotifier>((Ref ref) => RouterNotifier(ref));
 
 final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
-  final AsyncValue<AuthSession?> authentication = ref.watch(
-    authenticationControllerProvider,
-  );
-  final AppLockService appLock = ref.watch(appLockServiceProvider);
-  final bool onboardingCompleted = ref.watch(onboardingCompletedProvider);
-  final bool splashMinimumElapsed = ref.watch(splashMinimumElapsedProvider);
+  final RouterNotifier notifier = ref.watch(_routerNotifierProvider);
 
   return GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.dashboard,
-    refreshListenable: appLock.lockedListenable,
+    refreshListenable: notifier,
     redirect: (BuildContext context, GoRouterState state) {
+      final AsyncValue<AuthSession?> authentication = ref.read(
+        authenticationControllerProvider,
+      );
+      final AppLockService appLock = ref.read(appLockServiceProvider);
+      final bool onboardingCompleted = ref.read(onboardingCompletedProvider);
+      final bool businessRegistrationCompleted = ref.read(
+        businessRegistrationCompletedProvider,
+      );
+      final bool splashMinimumElapsed = ref.read(splashMinimumElapsedProvider);
+
       final bool isLoading = authentication is AsyncLoading<AuthSession?>;
       final bool hasSession = switch (authentication) {
         AsyncData<AuthSession?>(value: final AuthSession? value) =>
@@ -71,6 +125,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       };
       final bool isSplash = state.matchedLocation == AppRoutes.splash;
       final bool isOnboarding = state.matchedLocation == AppRoutes.onboarding;
+      final bool isBusinessRegistration =
+          state.matchedLocation == AppRoutes.businessRegistration;
       final bool isAuthentication =
           state.matchedLocation == AppRoutes.authentication;
       final bool isAppLock = state.matchedLocation == AppRoutes.appLock;
@@ -83,16 +139,26 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             ? null
             : AppRoutes.splash;
       }
-      if (!hasSession) {
+      // New installs go through onboarding + business registration before
+      // they can reach the login screen at all — there's nothing to log
+      // into until a business/owner account has been created on-device.
+      if (!businessRegistrationCompleted) {
         if (!onboardingCompleted) {
           return isOnboarding ? null : AppRoutes.onboarding;
         }
+        return isBusinessRegistration ? null : AppRoutes.businessRegistration;
+      }
+      if (!hasSession) {
         return isAuthentication ? null : AppRoutes.authentication;
       }
       if (appLock.isLockedSync) {
         return isAppLock ? null : AppRoutes.appLock;
       }
-      if (isSplash || isAuthentication || isAppLock || isOnboarding) {
+      if (isSplash ||
+          isAuthentication ||
+          isAppLock ||
+          isOnboarding ||
+          isBusinessRegistration) {
         return AppRoutes.dashboard;
       }
       return null;
@@ -109,6 +175,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         name: AppRouteNames.onboarding,
         builder: (BuildContext context, GoRouterState state) =>
             const OnboardingPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.businessRegistration,
+        name: AppRouteNames.businessRegistration,
+        builder: (BuildContext context, GoRouterState state) =>
+            const BusinessRegistrationPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.businessRegistrationSuccess,
+        name: AppRouteNames.businessRegistrationSuccess,
+        builder: (BuildContext context, GoRouterState state) =>
+            const RegistrationSuccessPage(),
       ),
       GoRoute(
         path: AppRoutes.authentication,
@@ -129,6 +207,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             const NotificationCenterPage(),
       ),
       StatefulShellRoute.indexedStack(
+        key: _shellKey,
         builder:
             (
               BuildContext context,
@@ -137,6 +216,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             ) => ResponsiveNavigationShell(navigationShell: navigationShell),
         branches: <StatefulShellBranch>[
           StatefulShellBranch(
+            navigatorKey: _dashboardBranchKey,
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutes.dashboard,
@@ -157,6 +237,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
 });
 
 StatefulShellBranch _customerBranch() => StatefulShellBranch(
+  navigatorKey: _customerBranchKey,
   routes: <RouteBase>[
     GoRoute(
       path: AppRoutes.customers,
@@ -200,6 +281,7 @@ StatefulShellBranch _customerBranch() => StatefulShellBranch(
 );
 
 StatefulShellBranch _collectionBranch() => StatefulShellBranch(
+  navigatorKey: _collectionBranchKey,
   routes: <RouteBase>[
     GoRoute(
       path: AppRoutes.collections,
@@ -255,6 +337,7 @@ StatefulShellBranch _collectionBranch() => StatefulShellBranch(
 );
 
 StatefulShellBranch _reportsBranch() => StatefulShellBranch(
+  navigatorKey: _reportsBranchKey,
   routes: <RouteBase>[
     GoRoute(
       path: AppRoutes.reports,
@@ -332,6 +415,7 @@ StatefulShellBranch _reportsBranch() => StatefulShellBranch(
 );
 
 StatefulShellBranch _settingsBranch() => StatefulShellBranch(
+  navigatorKey: _settingsBranchKey,
   routes: <RouteBase>[
     GoRoute(
       path: AppRoutes.settings,
@@ -396,6 +480,26 @@ StatefulShellBranch _settingsBranch() => StatefulShellBranch(
           name: AppRouteNames.settingsSecurity,
           builder: (BuildContext context, GoRouterState state) =>
               const SecuritySettingsPage(),
+        ),
+        GoRoute(
+          path: 'users',
+          name: AppRouteNames.settingsUsers,
+          builder: (BuildContext context, GoRouterState state) =>
+              const UserManagementPage(),
+          routes: <RouteBase>[
+            GoRoute(
+              path: 'new',
+              name: AppRouteNames.settingsUserAdd,
+              builder: (BuildContext context, GoRouterState state) =>
+                  const AddEditUserPage(),
+            ),
+            GoRoute(
+              path: ':userId/edit',
+              name: AppRouteNames.settingsUserEdit,
+              builder: (BuildContext context, GoRouterState state) =>
+                  AddEditUserPage(userId: state.pathParameters['userId']!),
+            ),
+          ],
         ),
         GoRoute(
           path: 'backup',

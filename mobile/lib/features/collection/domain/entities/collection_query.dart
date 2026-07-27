@@ -8,8 +8,10 @@ final class CollectionFilter extends Equatable {
     this.statuses = const <PaymentStatus>{},
     this.syncStatuses = const <CollectionSyncStatus>{},
     this.paymentMethods = const <PaymentMethod>{},
+    this.overdueOnly = false,
   });
 
+  final bool overdueOnly;
   final Set<PaymentMethod> paymentMethods;
   final Set<PaymentStatus> statuses;
   final Set<CollectionSyncStatus> syncStatuses;
@@ -17,10 +19,16 @@ final class CollectionFilter extends Equatable {
   bool get isActive =>
       statuses.isNotEmpty ||
       syncStatuses.isNotEmpty ||
-      paymentMethods.isNotEmpty;
+      paymentMethods.isNotEmpty ||
+      overdueOnly;
 
   @override
-  List<Object?> get props => <Object?>[statuses, syncStatuses, paymentMethods];
+  List<Object?> get props => <Object?>[
+    statuses,
+    syncStatuses,
+    paymentMethods,
+    overdueOnly,
+  ];
 }
 
 final class CollectionQuery extends Equatable {

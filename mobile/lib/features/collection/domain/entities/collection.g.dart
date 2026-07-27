@@ -28,6 +28,10 @@ _Collection _$CollectionFromJson(Map<String, dynamic> json) => _Collection(
   longitude: (json['longitude'] as num?)?.toDouble(),
   lastSyncError: json['lastSyncError'] as String?,
   syncAttemptCount: (json['syncAttemptCount'] as num?)?.toInt() ?? 0,
+  skipReason: $enumDecodeNullable(
+    _$CollectionSkipReasonEnumMap,
+    json['skipReason'],
+  ),
 );
 
 Map<String, dynamic> _$CollectionToJson(_Collection instance) =>
@@ -51,6 +55,7 @@ Map<String, dynamic> _$CollectionToJson(_Collection instance) =>
       'longitude': instance.longitude,
       'lastSyncError': instance.lastSyncError,
       'syncAttemptCount': instance.syncAttemptCount,
+      'skipReason': _$CollectionSkipReasonEnumMap[instance.skipReason],
     };
 
 const _$PaymentStatusEnumMap = {
@@ -73,4 +78,12 @@ const _$CollectionSyncStatusEnumMap = {
   CollectionSyncStatus.pending: 'pending',
   CollectionSyncStatus.synced: 'synced',
   CollectionSyncStatus.failed: 'failed',
+};
+
+const _$CollectionSkipReasonEnumMap = {
+  CollectionSkipReason.shopClosed: 'shopClosed',
+  CollectionSkipReason.customerNotAvailable: 'customerNotAvailable',
+  CollectionSkipReason.willPayLater: 'willPayLater',
+  CollectionSkipReason.phoneSwitchedOff: 'phoneSwitchedOff',
+  CollectionSkipReason.requestedEveningVisit: 'requestedEveningVisit',
 };

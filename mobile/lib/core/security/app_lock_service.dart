@@ -32,10 +32,16 @@ abstract interface class AppLockService {
   void onAppLifecycleStateChanged(AppLifecycleState state);
 }
 
+/// PIN/biometrics are per-user (see [MpinService]/[BiometricService]), so
+/// this service resolves whichever user is currently logged in via
+/// [currentUserId] on every call rather than being constructed for one
+/// fixed user — the same [DefaultAppLockService] instance stays correct
+/// across logout/login on a shared device.
 final class DefaultAppLockService extends WidgetsBindingObserver implements AppLockService {
   DefaultAppLockService({
     required this.biometricService,
     required this.mpinService,
+    required this.currentUserId,
     this.inactivityLockThreshold = const Duration(seconds: 30),
   }) {
     WidgetsBinding.instance.addObserver(this);
@@ -43,6 +49,7 @@ final class DefaultAppLockService extends WidgetsBindingObserver implements AppL
 
   final BiometricService biometricService;
   final MpinService mpinService;
+  final String? Function() currentUserId;
   final Duration inactivityLockThreshold;
 
   final ValueNotifier<bool> _lockedNotifier = ValueNotifier<bool>(false);
@@ -100,16 +107,24 @@ final class DefaultAppLockService extends WidgetsBindingObserver implements AppL
   Future<bool> isAppLocked() async => _isLocked;
 
   @override
-  Future<bool> isPinSet() => mpinService.isMpinSet();
+  Future<bool> isPinSet() async {
+    final String? userId = currentUserId();
+    if (userId == null) return false;
+    return mpinService.isMpinSet(userId);
+  }
 
   @override
   Future<void> setPin(String pin) async {
-    await mpinService.createMpin(pin);
+    final String? userId = currentUserId();
+    if (userId == null) return;
+    await mpinService.createMpin(userId, pin);
   }
 
   @override
   Future<bool> verifyPin(String pin) async {
-    final bool valid = await mpinService.validateMpin(pin);
+    final String? userId = currentUserId();
+    if (userId == null) return false;
+    final bool valid = await mpinService.validateMpin(userId, pin);
     if (valid) {
       _setLocked(false);
     }
@@ -118,9 +133,12 @@ final class DefaultAppLockService extends WidgetsBindingObserver implements AppL
 
   @override
   Future<bool> unlockWithBiometrics() async {
+    final String? userId = currentUserId();
+    if (userId == null) return false;
     if (await isLockedOut()) return false;
 
     final authenticated = await biometricService.authenticateWithBiometrics(
+      userId: userId,
       reason: 'Unlock Vasool OS',
     );
     if (authenticated) {
@@ -137,8 +155,16 @@ final class DefaultAppLockService extends WidgetsBindingObserver implements AppL
   }
 
   @override
-  Future<bool> isLockedOut() => mpinService.isLockedOut();
+  Future<bool> isLockedOut() async {
+    final String? userId = currentUserId();
+    if (userId == null) return false;
+    return mpinService.isLockedOut(userId);
+  }
 
   @override
-  int get remainingLockoutSeconds => mpinService.remainingLockoutSeconds;
+  int get remainingLockoutSeconds {
+    final String? userId = currentUserId();
+    if (userId == null) return 0;
+    return mpinService.remainingLockoutSeconds(userId);
+  }
 }

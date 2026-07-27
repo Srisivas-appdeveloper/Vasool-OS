@@ -14,6 +14,12 @@ abstract interface class LocalDatabase {
 
   Box<Object?> get collections;
 
+  Box<Object?> get routeOrder;
+
+  Box<Object?> get users;
+
+  Box<Object?> get auditLogs;
+
   Future<void> close();
 
   Future<void> initialize();
@@ -27,6 +33,9 @@ final class HiveLocalDatabase implements LocalDatabase {
   Box<Object?>? _syncQueue;
   Box<Object?>? _customers;
   Box<Object?>? _collections;
+  Box<Object?>? _routeOrder;
+  Box<Object?>? _users;
+  Box<Object?>? _auditLogs;
 
   @override
   Box<Object?> get collections => _requireBox(_collections);
@@ -41,11 +50,23 @@ final class HiveLocalDatabase implements LocalDatabase {
   Box<Object?> get syncQueue => _requireBox(_syncQueue);
 
   @override
+  Box<Object?> get routeOrder => _requireBox(_routeOrder);
+
+  @override
+  Box<Object?> get users => _requireBox(_users);
+
+  @override
+  Box<Object?> get auditLogs => _requireBox(_auditLogs);
+
+  @override
   Future<void> close() async {
     await _preferences?.close();
     await _syncQueue?.close();
     await _customers?.close();
     await _collections?.close();
+    await _routeOrder?.close();
+    await _users?.close();
+    await _auditLogs?.close();
   }
 
   @override
@@ -57,6 +78,9 @@ final class HiveLocalDatabase implements LocalDatabase {
     _syncQueue = await _openBoxSafely(AppConstants.syncQueueBox, cipher);
     _customers = await _openBoxSafely(AppConstants.customersBox, cipher);
     _collections = await _openBoxSafely(AppConstants.collectionsBox, cipher);
+    _routeOrder = await _openBoxSafely(AppConstants.routeOrderBox, cipher);
+    _users = await _openBoxSafely(AppConstants.usersBox, cipher);
+    _auditLogs = await _openBoxSafely(AppConstants.auditLogsBox, cipher);
   }
 
   Future<Box<Object?>> _openBoxSafely(String name, HiveCipher cipher) async {

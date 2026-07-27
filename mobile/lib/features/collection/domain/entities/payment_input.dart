@@ -27,8 +27,10 @@ final class CollectionPolicy {
   const CollectionPolicy({
     this.requireMissedNotes = true,
     this.requireCancelledNotes = true,
+    this.requireSkipNotes = false,
   });
 
   final bool requireCancelledNotes;
   final bool requireMissedNotes;
+  final bool requireSkipNotes;
 }

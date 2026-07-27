@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:permission_handler/permission_handler.dart';
 
-enum AppPermission { camera, notifications, photos, storage }
+enum AppPermission { camera, notifications, photos, storage, location }
 
 enum AppPermissionStatus { denied, granted, permanentlyDenied, restricted, limited }
 
@@ -41,6 +41,7 @@ final class PlatformPermissionService implements PermissionService {
     AppPermission.notifications => Permission.notification,
     AppPermission.photos => _galleryPermission(),
     AppPermission.storage => Permission.storage,
+    AppPermission.location => Permission.locationWhenInUse,
   };
 
   /// Returns the correct gallery permission per platform and API level.

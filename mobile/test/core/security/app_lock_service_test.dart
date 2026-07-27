@@ -25,6 +25,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('DefaultAppLockService Lifecycle & PIN Lockout', () {
+    const String userId = 'user-1';
     late InMemorySecureStorageService storage;
     late DefaultMpinService mpinService;
     late MockBiometricService bioService;
@@ -33,11 +34,12 @@ void main() {
     setUp(() async {
       storage = InMemorySecureStorageService();
       mpinService = DefaultMpinService(storage);
-      await mpinService.createMpin('1234');
+      await mpinService.createMpin(userId, '1234');
       bioService = MockBiometricService(secureStorage: storage);
       lockService = DefaultAppLockService(
         biometricService: bioService,
         mpinService: mpinService,
+        currentUserId: () => userId,
         inactivityLockThreshold: const Duration(milliseconds: 10),
       );
     });
@@ -65,7 +67,7 @@ void main() {
     });
 
     test('unlocks via biometrics', () async {
-      await bioService.setBiometricsEnabled(true);
+      await bioService.setBiometricsEnabled(userId, true);
       await lockService.lockApp();
       expect(await lockService.isAppLocked(), isTrue);
 

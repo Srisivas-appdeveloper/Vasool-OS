@@ -20,6 +20,8 @@ class AuditEvent extends Equatable {
     required this.timestamp,
     this.details = const <String, Object?>{},
     this.status = 'SUCCESS',
+    this.businessId,
+    this.deviceId,
   });
 
   factory AuditEvent.fromJson(Map<String, Object?> json) => AuditEvent(
@@ -37,6 +39,8 @@ class AuditEvent extends Equatable {
             ) ??
             const <String, Object?>{},
         status: json['status'] as String? ?? 'SUCCESS',
+        businessId: json['businessId'] as String?,
+        deviceId: json['deviceId'] as String?,
       );
 
   final String id;
@@ -45,6 +49,8 @@ class AuditEvent extends Equatable {
   final DateTime timestamp;
   final Map<String, Object?> details;
   final String status;
+  final String? businessId;
+  final String? deviceId;
 
   Map<String, Object?> toJson() => <String, Object?>{
         'id': id,
@@ -53,6 +59,8 @@ class AuditEvent extends Equatable {
         'timestamp': timestamp.toIso8601String(),
         'details': details,
         'status': status,
+        'businessId': businessId,
+        'deviceId': deviceId,
       };
 
   @override
@@ -63,5 +71,7 @@ class AuditEvent extends Equatable {
         timestamp,
         details,
         status,
+        businessId,
+        deviceId,
       ];
 }

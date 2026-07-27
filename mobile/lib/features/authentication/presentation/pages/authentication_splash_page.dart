@@ -56,104 +56,119 @@ class _AuthenticationSplashPageState
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            const Spacer(flex: 3),
-            FadeTransition(
-              opacity: _fade,
-              child: ScaleTransition(
-                scale: _scale,
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) =>
+              SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    SizedBox(
-                      height: 140,
-                      width: 140,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: <Widget>[
-                          AnimatedBuilder(
-                            animation: _glowScale,
-                            builder: (BuildContext context, Widget? child) =>
-                                Transform.scale(
-                                  scale: _glowScale.value,
-                                  child: child,
-                                ),
-                            child: Container(
-                              height: 140,
-                              width: 140,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: colors.primary.withValues(alpha: 0.12),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            height: 96,
-                            width: 96,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: <Color>[
-                                  colors.primary,
-                                  colors.primaryContainer,
+                    const Spacer(flex: 3),
+                    FadeTransition(
+                      opacity: _fade,
+                      child: ScaleTransition(
+                        scale: _scale,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            SizedBox(
+                              height: 120,
+                              width: 120,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: <Widget>[
+                                  AnimatedBuilder(
+                                    animation: _glowScale,
+                                    builder: (
+                                      BuildContext context,
+                                      Widget? child,
+                                    ) => Transform.scale(
+                                      scale: _glowScale.value,
+                                      child: child,
+                                    ),
+                                    child: Container(
+                                      height: 120,
+                                      width: 120,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: colors.primary.withValues(
+                                          alpha: 0.12,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    height: 84,
+                                    width: 84,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: <Color>[
+                                          colors.primary,
+                                          colors.primaryContainer,
+                                        ],
+                                      ),
+                                      boxShadow: <BoxShadow>[
+                                        BoxShadow(
+                                          color: colors.primary.withValues(
+                                            alpha: 0.35,
+                                          ),
+                                          blurRadius: 24,
+                                          offset: const Offset(0, 10),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Icon(
+                                      Icons.account_balance_wallet_rounded,
+                                      size: 40,
+                                      color: colors.onPrimary,
+                                    ),
+                                  ),
                                 ],
                               ),
-                              boxShadow: <BoxShadow>[
-                                BoxShadow(
-                                  color: colors.primary.withValues(alpha: 0.35),
-                                  blurRadius: 24,
-                                  offset: const Offset(0, 10),
-                                ),
-                              ],
                             ),
-                            child: Icon(
-                              Icons.account_balance_wallet_rounded,
-                              size: 44,
-                              color: colors.onPrimary,
+                            const SizedBox(height: AppSpacing.md),
+                            Text(
+                              strings.appName,
+                              style: Theme.of(context).textTheme.headlineMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              strings.splashTagline,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: colors.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
+                    const Spacer(flex: 2),
+                    switch (authentication) {
+                      AsyncError<AuthSession?>() => Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                        ),
+                        child: AppErrorState(
+                          title: strings.unexpectedError,
+                          message: strings.sessionRestoreError,
+                          retryLabel: strings.retry,
+                          onRetry: () => ref
+                              .read(authenticationControllerProvider.notifier)
+                              .retryRestore(),
+                        ),
+                      ),
+                      _ => AppLoadingIndicator(label: strings.checkingSession),
+                    },
                     const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      strings.appName,
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      strings.splashTagline,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
                   ],
                 ),
               ),
             ),
-            const Spacer(flex: 2),
-            switch (authentication) {
-              AsyncError<AuthSession?>() => Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                ),
-                child: AppErrorState(
-                  title: strings.unexpectedError,
-                  message: strings.sessionRestoreError,
-                  retryLabel: strings.retry,
-                  onRetry: ref
-                      .read(authenticationControllerProvider.notifier)
-                      .retryRestore,
-                ),
-              ),
-              _ => AppLoadingIndicator(label: strings.checkingSession),
-            },
-            const SizedBox(height: AppSpacing.xxl),
-          ],
+          ),
         ),
       ),
     );

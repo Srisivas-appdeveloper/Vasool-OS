@@ -6,6 +6,9 @@ abstract final class AppConstants {
   static const String syncQueueBox = 'sync_queue';
   static const String customersBox = 'customers';
   static const String collectionsBox = 'collections';
+  static const String routeOrderBox = 'route_order';
+  static const String usersBox = 'users';
+  static const String auditLogsBox = 'audit_logs';
   static const String encryptionKeyName = 'hive_encryption_key';
   static const String sessionKeyName = 'secure_session';
   static const String authenticatedUserKeyName = 'authenticated_user';

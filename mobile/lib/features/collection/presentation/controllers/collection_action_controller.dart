@@ -48,6 +48,17 @@ final class CollectionActionController extends AsyncNotifier<void> {
     () => ref.read(retryCollectionSyncProvider).call(collectionId),
   );
 
+  Future<Collection?> skip(
+    String collectionId, {
+    required CollectionSkipReason reason,
+    String notes = '',
+  }) => _execute(
+    collectionId,
+    () => ref
+        .read(skipCollectionProvider)
+        .call(collectionId, reason: reason, notes: notes),
+  );
+
   Future<Collection?> _execute(
     String collectionId,
     Future<Collection> Function() operation,

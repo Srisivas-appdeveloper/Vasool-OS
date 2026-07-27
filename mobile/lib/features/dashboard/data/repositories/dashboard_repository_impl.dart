@@ -32,7 +32,7 @@ final class DashboardRepositoryImpl implements DashboardRepository {
   final AppConfig? appConfig;
 
   Future<bool> _isOnline() async {
-    if (appConfig?.hasBackendConfigured == false) {
+    if (appConfig?.shouldSyncWithBackend != true) {
       return false;
     }
     final ConnectivityService? conn = connectivityService;

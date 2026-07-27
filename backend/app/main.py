@@ -48,9 +48,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
         expose_headers=["X-Request-ID", "X-RateLimit-Remaining"],
     )
+    allowed_hosts = configured.trusted_hosts
+    if not configured.is_production and "*" not in allowed_hosts:
+        allowed_hosts = list(allowed_hosts) + ["*"]
+
     application.add_middleware(
         TrustedHostMiddleware,
-        allowed_hosts=configured.trusted_hosts,
+        allowed_hosts=allowed_hosts,
     )
     application.add_middleware(
         RateLimitMiddleware,

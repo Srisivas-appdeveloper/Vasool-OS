@@ -54,6 +54,20 @@ void main() {
     expect(found.total, 1);
     expect(missing.total, 0);
   });
+
+  test('overdueOnly isolates actionable collections scheduled before today', () async {
+    await repository.ensureScheduledForDate(DateTime.utc(2026, 7, 23));
+    await repository.ensureScheduledForDate(DateTime.utc(2026, 7, 24));
+
+    final CollectionPage overdue = await repository.getCollections(
+      const CollectionQuery(
+        filter: CollectionFilter(overdueOnly: true),
+      ),
+    );
+
+    expect(overdue.total, 1);
+    expect(overdue.items.single.scheduledDate, DateTime.utc(2026, 7, 23));
+  });
 }
 
 final class _CollectionSource implements CollectionLocalDataSource {

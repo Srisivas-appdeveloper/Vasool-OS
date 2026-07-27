@@ -6,6 +6,7 @@ import 'package:vasool_os/features/collection/domain/entities/payment_input.dart
 import 'package:vasool_os/features/collection/domain/repositories/collection_repository.dart';
 import 'package:vasool_os/features/collection/domain/usecases/mark_collection_missed.dart';
 import 'package:vasool_os/features/collection/domain/usecases/record_payment.dart';
+import 'package:vasool_os/features/collection/domain/usecases/skip_collection.dart';
 
 void main() {
   late _MemoryCollectionRepository repository;
@@ -68,6 +69,63 @@ void main() {
 
     expect(result.status, PaymentStatus.missed);
     expect(result.remainingAmountMinor, 5000);
+  });
+
+  test('skipping a collection records the reason and marks it missed', () async {
+    final Collection result = await SkipCollection(repository).call(
+      'collection-1',
+      reason: CollectionSkipReason.shopClosed,
+      notes: 'Back in an hour',
+    );
+
+    expect(result.status, PaymentStatus.missed);
+    expect(result.skipReason, CollectionSkipReason.shopClosed);
+    expect(result.isSkipped, isTrue);
+    expect(result.notes, 'Back in an hour');
+  });
+
+  test('skip notes are optional by default', () async {
+    final Collection result = await SkipCollection(
+      repository,
+    ).call('collection-1', reason: CollectionSkipReason.willPayLater);
+
+    expect(result.isSkipped, isTrue);
+    expect(result.notes, '');
+  });
+
+  test('skip requires notes when the policy demands them', () {
+    expect(
+      () => SkipCollection(
+        repository,
+        policy: const CollectionPolicy(requireSkipNotes: true),
+      ).call('collection-1', reason: CollectionSkipReason.willPayLater),
+      throwsA(
+        isA<CollectionFailure>().having(
+          (CollectionFailure error) => error.type,
+          'type',
+          CollectionFailureType.notesRequired,
+        ),
+      ),
+    );
+  });
+
+  test('a cancelled collection cannot be skipped', () {
+    repository.value = repository.value.copyWith(
+      status: PaymentStatus.cancelled,
+    );
+
+    expect(
+      () => SkipCollection(
+        repository,
+      ).call('collection-1', reason: CollectionSkipReason.shopClosed),
+      throwsA(
+        isA<CollectionFailure>().having(
+          (CollectionFailure error) => error.type,
+          'type',
+          CollectionFailureType.invalidTransition,
+        ),
+      ),
+    );
   });
 }
 

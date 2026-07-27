@@ -1,6 +1,9 @@
 abstract final class AppRoutes {
   static const String splash = '/splash';
   static const String onboarding = '/onboarding';
+  static const String businessRegistration = '/business-registration';
+  static const String businessRegistrationSuccess =
+      '/business-registration/success';
   static const String authentication = '/authentication';
   static const String appLock = '/app-lock';
   static const String dashboard = '/dashboard';
@@ -34,6 +37,8 @@ abstract final class AppRoutes {
   static const String settingsLanguage = '/settings/language';
   static const String settingsNotifications = '/settings/notifications';
   static const String settingsSecurity = '/settings/security';
+  static const String settingsUsers = '/settings/users';
+  static const String settingsUserAdd = '/settings/users/new';
   static const String settingsBackup = '/settings/backup';
   static const String settingsAbout = '/settings/about';
   static const String settingsPrivacy = '/settings/privacy';
@@ -54,11 +59,16 @@ abstract final class AppRoutes {
 
   static String reportsCustomerLedgerFor(String customerId) =>
       '/reports/customer-ledger/$customerId';
+
+  static String settingsUserEdit(String userId) => '/settings/users/$userId/edit';
 }
 
 abstract final class AppRouteNames {
   static const String splash = 'splash';
   static const String onboarding = 'onboarding';
+  static const String businessRegistration = 'business-registration';
+  static const String businessRegistrationSuccess =
+      'business-registration-success';
   static const String authentication = 'authentication';
   static const String appLock = 'app-lock';
   static const String dashboard = 'dashboard';
@@ -98,6 +108,9 @@ abstract final class AppRouteNames {
   static const String settingsLanguage = 'settings-language';
   static const String settingsNotifications = 'settings-notifications';
   static const String settingsSecurity = 'settings-security';
+  static const String settingsUsers = 'settings-users';
+  static const String settingsUserAdd = 'settings-user-add';
+  static const String settingsUserEdit = 'settings-user-edit';
   static const String settingsBackup = 'settings-backup';
   static const String settingsAbout = 'settings-about';
   static const String settingsPrivacy = 'settings-privacy';

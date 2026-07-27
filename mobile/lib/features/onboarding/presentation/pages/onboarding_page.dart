@@ -34,11 +34,25 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   List<_Slide> _slides(AppLocalizations strings) => <_Slide>[
     (
+      primaryIcon: Icons.people_alt_rounded,
+      accentIcon: Icons.badge_rounded,
+      gradient: const <Color>[Color(0xFF34D399), Color(0xFF059669)],
+      title: strings.onboardingSlideCustomersTitle,
+      subtitle: strings.onboardingSlideCustomersSubtitle,
+    ),
+    (
       primaryIcon: Icons.smartphone_rounded,
       accentIcon: Icons.currency_rupee_rounded,
       gradient: const <Color>[Color(0xFF60A5FA), Color(0xFF2563EB)],
       title: strings.onboardingSlide1Title,
       subtitle: strings.onboardingSlide1Subtitle,
+    ),
+    (
+      primaryIcon: Icons.cloud_done_rounded,
+      accentIcon: Icons.lock_rounded,
+      gradient: const <Color>[Color(0xFFA78BFA), Color(0xFF7C3AED)],
+      title: strings.onboardingSlide3Title,
+      subtitle: strings.onboardingSlide3Subtitle,
     ),
     (
       primaryIcon: Icons.insights_rounded,
@@ -48,11 +62,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       subtitle: strings.onboardingSlide2Subtitle,
     ),
     (
-      primaryIcon: Icons.cloud_done_rounded,
-      accentIcon: Icons.lock_rounded,
-      gradient: const <Color>[Color(0xFFA78BFA), Color(0xFF7C3AED)],
-      title: strings.onboardingSlide3Title,
-      subtitle: strings.onboardingSlide3Subtitle,
+      primaryIcon: Icons.rocket_launch_rounded,
+      accentIcon: Icons.check_circle_rounded,
+      gradient: const <Color>[Color(0xFFFBBF24), Color(0xFFEA580C)],
+      title: strings.onboardingSlideReadyTitle,
+      subtitle: strings.onboardingSlideReadySubtitle,
     ),
   ];
 

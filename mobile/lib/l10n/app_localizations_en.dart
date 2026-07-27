@@ -1152,6 +1152,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Work even without internet. Your data stays protected with secure backup and automatic synchronization.';
 
   @override
+  String get onboardingSlideCustomersTitle => 'Manage Customers';
+
+  @override
+  String get onboardingSlideCustomersSubtitle =>
+      'Track every customer, their loans, and their outstanding balance in one organized place.';
+
+  @override
+  String get onboardingSlideReadyTitle => 'Ready to Start';
+
+  @override
+  String get onboardingSlideReadySubtitle =>
+      'Register your business to set up your account and start managing collections today.';
+
+  @override
   String get permissionCameraRationale =>
       'Vasool OS needs camera access to capture customer profile photos.';
 
@@ -1174,4 +1188,357 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get permissionSettingsHint =>
       'You can manage app permissions in your device Settings.';
+
+  @override
+  String get pendingTab => 'Pending';
+
+  @override
+  String get collectedTab => 'Collected';
+
+  @override
+  String get skippedTab => 'Skipped';
+
+  @override
+  String get todaysProgress => 'Today\'s Progress';
+
+  @override
+  String get allDoneForToday => 'All done for today!';
+
+  @override
+  String get allDoneForTodayMessage =>
+      'Every customer on today\'s route has been collected or skipped.';
+
+  @override
+  String get quickCollect => 'Quick Collect';
+
+  @override
+  String get nextCustomer => 'Next customer';
+
+  @override
+  String get sortManual => 'Manual';
+
+  @override
+  String get sortNearest => 'Nearest';
+
+  @override
+  String get sortLearned => 'Learned';
+
+  @override
+  String get sortByLabel => 'Sort by';
+
+  @override
+  String distanceAway(String distance) {
+    return '$distance away';
+  }
+
+  @override
+  String get callCustomer => 'Call';
+
+  @override
+  String get whatsappCustomer => 'WhatsApp';
+
+  @override
+  String get navigateToCustomer => 'Navigate';
+
+  @override
+  String get couldNotOpenDialer => 'Could not open the phone dialer.';
+
+  @override
+  String get couldNotOpenWhatsApp =>
+      'WhatsApp is not available on this device.';
+
+  @override
+  String get couldNotOpenMaps => 'Could not open Google Maps.';
+
+  @override
+  String get collectionLocationShop => 'Shop';
+
+  @override
+  String get collectionLocationHome => 'Home';
+
+  @override
+  String get collectionLocationOffice => 'Office';
+
+  @override
+  String get collectionLocationMarket => 'Market';
+
+  @override
+  String get collectionLocationOther => 'Other';
+
+  @override
+  String get defaultLocationLabel => 'Default location';
+
+  @override
+  String get locationPermissionRequired => 'Location permission required';
+
+  @override
+  String get locationPermissionDeniedMessage =>
+      'Enable location access in Settings to sort by nearest customer.';
+
+  @override
+  String get enableLocationForNearestSort =>
+      'Enable location to sort by nearest customer.';
+
+  @override
+  String get overdueFilter => 'Overdue';
+
+  @override
+  String get nearbyFilter => 'Nearby';
+
+  @override
+  String get skipCollection => 'Skip';
+
+  @override
+  String get retryCollection => 'Retry';
+
+  @override
+  String get skipReasonLabel => 'Reason for skipping';
+
+  @override
+  String get skipReasonShopClosed => 'Shop Closed';
+
+  @override
+  String get skipReasonCustomerNotAvailable => 'Customer Not Available';
+
+  @override
+  String get skipReasonWillPayLater => 'Will Pay Later';
+
+  @override
+  String get skipReasonPhoneSwitchedOff => 'Phone Switched Off';
+
+  @override
+  String get skipReasonRequestedEveningVisit => 'Requested Evening Visit';
+
+  @override
+  String get collectionSkipped => 'Collection skipped';
+
+  @override
+  String get registerYourBusiness => 'Register Your Business';
+
+  @override
+  String get registrationStepBusinessInfo => 'Business Information';
+
+  @override
+  String get registrationStepPrimaryAdministrator => 'Primary Administrator';
+
+  @override
+  String get registrationStepSecurity => 'Security';
+
+  @override
+  String get registrationStepReview => 'Review & Confirm';
+
+  @override
+  String registrationStepLabel(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get businessMobile => 'Business Mobile';
+
+  @override
+  String get businessEmailOptional => 'Business Email (Optional)';
+
+  @override
+  String get businessAddress => 'Business Address';
+
+  @override
+  String get country => 'Country';
+
+  @override
+  String get businessLogoOptional => 'Business Logo (Optional)';
+
+  @override
+  String get addLogo => 'Add Logo';
+
+  @override
+  String get changeLogo => 'Change Logo';
+
+  @override
+  String get businessTypeLabel => 'Business Type';
+
+  @override
+  String get businessTypeFinanceCompany => 'Finance Company';
+
+  @override
+  String get businessTypeMoneyLending => 'Money Lending';
+
+  @override
+  String get businessTypeChitFund => 'Chit Fund';
+
+  @override
+  String get businessTypeCollectionAgency => 'Collection Agency';
+
+  @override
+  String get businessTypePartnershipFirm => 'Partnership Firm';
+
+  @override
+  String get businessTypePrivateLimited => 'Private Limited Company';
+
+  @override
+  String get businessTypeLlp => 'LLP';
+
+  @override
+  String get businessTypeSoleProprietorship => 'Sole Proprietorship';
+
+  @override
+  String get businessTypeOther => 'Other';
+
+  @override
+  String get collectionFrequencyLabel => 'Collection Frequency';
+
+  @override
+  String get collectionFrequencyDaily => 'Daily';
+
+  @override
+  String get collectionFrequencyWeekly => 'Weekly';
+
+  @override
+  String get collectionFrequencyMonthly => 'Monthly';
+
+  @override
+  String get workingDaysLabel => 'Working Days';
+
+  @override
+  String get weekdayMon => 'Mon';
+
+  @override
+  String get weekdayTue => 'Tue';
+
+  @override
+  String get weekdayWed => 'Wed';
+
+  @override
+  String get weekdayThu => 'Thu';
+
+  @override
+  String get weekdayFri => 'Fri';
+
+  @override
+  String get weekdaySat => 'Sat';
+
+  @override
+  String get weekdaySun => 'Sun';
+
+  @override
+  String get username => 'Username';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get createMpin => 'Create MPIN';
+
+  @override
+  String get confirmMpin => 'Confirm MPIN';
+
+  @override
+  String get mpinHint => '4-digit PIN';
+
+  @override
+  String get enableBiometricUnlock => 'Enable Biometric Unlock';
+
+  @override
+  String get securityStepExplanation =>
+      'Protect your business data. Your MPIN unlocks the app quickly, and biometrics add an extra layer of security using your fingerprint or face.';
+
+  @override
+  String get reviewBusinessInformation => 'Business Information';
+
+  @override
+  String get reviewPrimaryAdministrator => 'Primary Administrator';
+
+  @override
+  String get confirmRegistration => 'Confirm Registration';
+
+  @override
+  String get roleLabel => 'Role';
+
+  @override
+  String get roleSuperAdmin => 'Super Admin';
+
+  @override
+  String get rolePartner => 'Partner';
+
+  @override
+  String get roleManager => 'Manager';
+
+  @override
+  String get roleCollector => 'Collector';
+
+  @override
+  String get userManagement => 'User Management';
+
+  @override
+  String get userManagementSubtitle => 'Add partners, managers & collectors';
+
+  @override
+  String get addUser => 'Add User';
+
+  @override
+  String get editUser => 'Edit User';
+
+  @override
+  String get searchUsers => 'Search users';
+
+  @override
+  String get noResultsFound => 'No results found';
+
+  @override
+  String get noUsersYet => 'No users added yet';
+
+  @override
+  String get resetPassword => 'Reset Password';
+
+  @override
+  String get resetMpin => 'Reset MPIN';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get confirmNewPassword => 'Confirm New Password';
+
+  @override
+  String get newMpin => 'New MPIN';
+
+  @override
+  String get confirmNewMpin => 'Confirm New MPIN';
+
+  @override
+  String get deactivateUser => 'Deactivate User';
+
+  @override
+  String get reactivateUser => 'Reactivate User';
+
+  @override
+  String get deactivateUserConfirmation =>
+      'This user will no longer be able to log in. You can reactivate them later.';
+
+  @override
+  String get userSaved => 'User saved successfully.';
+
+  @override
+  String get usernameTaken => 'This username is already taken.';
+
+  @override
+  String get saveUser => 'Save User';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get createAccount => 'Create Account';
+
+  @override
+  String get registrationSuccessTitle => 'Welcome to Vasool OS';
+
+  @override
+  String get registrationSuccessMessage =>
+      'Your business has been successfully registered.';
+
+  @override
+  String get goToDashboard => 'Go to Dashboard';
 }

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vasool_os/core/network/api_client.dart';
 import 'package:vasool_os/core/providers/app_providers.dart';
+import 'package:vasool_os/core/security/current_user_id_provider.dart';
+import 'package:vasool_os/core/security/security_providers.dart';
 import 'package:vasool_os/core/security/session_controller.dart';
 import 'package:vasool_os/core/security/session_tokens.dart';
 import 'package:vasool_os/features/authentication/domain/entities/auth_session.dart';
@@ -22,7 +24,10 @@ passwordVisibilityProvider =
     );
 
 class AuthenticationController extends AsyncNotifier<AuthSession?>
-    implements TokenRefreshHandler, SessionInvalidationHandler {
+    implements
+        TokenRefreshHandler,
+        SessionInvalidationHandler,
+        CurrentUserIdProvider {
   static const Duration _refreshLeadTime = Duration(minutes: 1);
   static const Duration _refreshRetryDelay = Duration(seconds: 30);
 
@@ -31,10 +36,14 @@ class AuthenticationController extends AsyncNotifier<AuthSession?>
   Timer? _sessionTimer;
 
   @override
+  String? get currentUserId => state.value?.user.id;
+
+  @override
   Future<AuthSession?> build() async {
     ref.onDispose(() => _sessionTimer?.cancel());
     ref.watch(tokenRefreshHandlerProvider).delegate = this;
     ref.watch(sessionInvalidationHandlerProvider).delegate = this;
+    ref.watch(currentUserIdProvider).delegate = this;
 
     final AuthSession? restored = await ref
         .watch(restoreAuthenticationProvider)

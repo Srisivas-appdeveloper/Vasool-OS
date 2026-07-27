@@ -1,5 +1,4 @@
 import 'package:vasool_os/core/config/app_config.dart';
-import 'package:vasool_os/core/network/network_exceptions.dart';
 import 'package:vasool_os/core/services/api/report_api_service.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
 import 'package:vasool_os/core/services/connectivity_service.dart';
@@ -89,11 +88,15 @@ final class ReportRepositoryImpl implements ReportRepository {
         );
         if (data.isNotEmpty) {
           final ReportSummary remote = ReportSummaryModel.fromJson(data).toDomain();
-          await _local.writeSummary(key, ReportSummaryModel.fromDomain(remote));
-          return remote;
+          if (remote.totalCollections > 0 ||
+              remote.outstandingAmountMinor > 0 ||
+              remote.totalAmountCollectedMinor > 0) {
+            await _local.writeSummary(key, ReportSummaryModel.fromDomain(remote));
+            return remote;
+          }
         }
-      } on NetworkException catch (e) {
-        _logger.warning('Report summary API failed, fallback to local', <String, Object?>{'error': e.message});
+      } catch (error) {
+        _logger.warning('Report summary API failed, fallback to local', <String, Object?>{'error': error.toString()});
       }
     }
 
@@ -464,7 +467,7 @@ final class ReportRepositoryImpl implements ReportRepository {
   }
 
   Future<bool> _isOnline() async {
-    if (_appConfig?.hasBackendConfigured == false) {
+    if (_appConfig?.shouldSyncWithBackend != true) {
       return false;
     }
     final ConnectivityService? conn = _connectivityService;

@@ -56,7 +56,7 @@ class Settings(BaseSettings):
     development_login_display_name: str = "Vasool Owner"
 
     cors_origins: list[AnyHttpUrl] = Field(default_factory=list)
-    trusted_hosts: list[str] = Field(default_factory=lambda: ["localhost", "127.0.0.1"])
+    trusted_hosts: list[str] = Field(default_factory=lambda: ["localhost", "127.0.0.1", "10.0.2.2", "api"])
     secure_headers_enabled: bool = True
     rate_limit_enabled: bool = True
     rate_limit_requests: int = Field(default=120, ge=1)

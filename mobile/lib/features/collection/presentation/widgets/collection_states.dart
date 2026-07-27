@@ -50,12 +50,24 @@ class CollectionLoadingSkeleton extends StatelessWidget {
           height: 110,
           child: Row(
             children: <Widget>[
-              const CircleAvatar(child: Icon(Icons.person_outline)),
+              const AppSkeletonLoader(
+                height: 40,
+                width: 40,
+                borderRadius: AppRadii.pill,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Container(
-                  height: 16,
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    const AppSkeletonLoader(height: 16, width: 160),
+                    const SizedBox(height: AppSpacing.xs),
+                    AppSkeletonLoader(
+                      height: 12,
+                      width: 100 + (index % 3) * 24,
+                    ),
+                  ],
                 ),
               ),
             ],

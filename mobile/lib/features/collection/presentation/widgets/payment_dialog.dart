@@ -8,7 +8,7 @@ Future<String?> showCollectionNoteDialog({
   required String message,
   required String confirmLabel,
   bool destructive = false,
-}) => showDialog<String>(
+}) => showBlurredDialog<String>(
   context: context,
   builder: (BuildContext context) => _CollectionNoteDialog(
     title: title,
@@ -49,6 +49,7 @@ class _CollectionNoteDialogState extends State<_CollectionNoteDialog> {
   Widget build(BuildContext context) {
     final AppLocalizations strings = AppLocalizations.of(context);
     return AlertDialog(
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.xlarge),
       title: Text(widget.title),
       content: Column(
         mainAxisSize: MainAxisSize.min,

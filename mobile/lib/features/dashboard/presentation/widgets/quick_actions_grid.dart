@@ -10,41 +10,42 @@ class QuickActionsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
 
     final actions = [
       _QuickActionData(
-        label: l10n.addCustomer,
-        icon: Icons.person_add_alt_1_outlined,
-        color: Colors.blue,
-        onTap: () => context.push(AppRoutes.customerAdd),
-      ),
-      _QuickActionData(
         label: l10n.recordCollection,
-        icon: Icons.point_of_sale_outlined,
-        color: Colors.green,
+        icon: Icons.play_arrow_rounded,
+        color: AppColors.collected,
         onTap: () => context.go(AppRoutes.collections),
       ),
       _QuickActionData(
-        label: l10n.viewCustomers,
-        icon: Icons.people_outline,
-        color: Colors.purple,
-        onTap: () => context.go(AppRoutes.customers),
-      ),
-      _QuickActionData(
-        label: l10n.viewReports,
-        icon: Icons.assessment_outlined,
-        color: Colors.orange,
-        onTap: () => context.go(AppRoutes.reports),
+        label: l10n.addCustomer,
+        icon: Icons.person_add_alt_1_rounded,
+        color: AppColors.info,
+        onTap: () => context.push(AppRoutes.customerAdd),
       ),
       _QuickActionData(
         label: l10n.pendingCollections,
-        icon: Icons.pending_actions_outlined,
-        color: Colors.red,
+        icon: Icons.pending_actions_rounded,
+        color: AppColors.pending,
         onTap: () => context.push(AppRoutes.pendingCollections),
       ),
       _QuickActionData(
+        label: l10n.viewReports,
+        icon: Icons.assessment_rounded,
+        color: AppColors.primary,
+        onTap: () => context.go(AppRoutes.reports),
+      ),
+      _QuickActionData(
+        label: l10n.viewCustomers,
+        icon: Icons.people_rounded,
+        color: Colors.indigo,
+        onTap: () => context.go(AppRoutes.customers),
+      ),
+      _QuickActionData(
         label: l10n.searchCustomers,
-        icon: Icons.search_outlined,
+        icon: Icons.search_rounded,
         color: Colors.teal,
         onTap: () => context.push(AppRoutes.customerSearch),
       ),
@@ -52,50 +53,47 @@ class QuickActionsGrid extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.quickActions,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-        ),
+      children: <Widget>[
+        AppSectionHeader(title: l10n.quickActions),
         const SizedBox(height: AppSpacing.xs),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
-            mainAxisSpacing: AppSpacing.xs,
-            crossAxisSpacing: AppSpacing.xs,
-            childAspectRatio: 1.2,
+            mainAxisSpacing: AppSpacing.sm,
+            crossAxisSpacing: AppSpacing.sm,
+            childAspectRatio: 0.95,
           ),
           itemCount: actions.length,
           itemBuilder: (context, index) {
             final action = actions[index];
-            return Material(
-              color: Theme.of(context).colorScheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(AppSpacing.xs),
-              child: InkWell(
-                onTap: action.onTap,
-                borderRadius: BorderRadius.circular(AppSpacing.xs),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: action.color.withValues(alpha: 0.15),
-                      child: Icon(action.icon, size: 20, color: action.color),
+            return AppCard(
+              onTap: action.onTap,
+              padding: const EdgeInsets.all(AppSpacing.xs),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: action.color.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      action.label,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelSmall,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    child: Icon(action.icon, size: 20, color: action.color),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    action.label,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 11,
                     ),
-                  ],
-                ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
             );
           },

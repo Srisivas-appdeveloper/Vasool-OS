@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vasool_os/shared/design_system/tokens/app_tokens.dart';
 
 class AppPrimaryButton extends StatelessWidget {
   const AppPrimaryButton({
@@ -7,6 +8,7 @@ class AppPrimaryButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = true,
+    this.useGradient = false,
     super.key,
   });
 
@@ -15,23 +17,82 @@ class AppPrimaryButton extends StatelessWidget {
   final bool isLoading;
   final String label;
   final VoidCallback? onPressed;
+  final bool useGradient;
 
   @override
   Widget build(BuildContext context) {
-    final Widget child = isLoading
-        ? const SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
-        : Text(label);
+    final theme = Theme.of(context);
+    final Widget labelWidget = Text(
+      label,
+      style: theme.textTheme.labelLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+        fontSize: 16,
+        color: Colors.white,
+      ),
+    );
+
+    final Widget loadingWidget = const SizedBox.square(
+      dimension: 22,
+      child: CircularProgressIndicator(
+        strokeWidth: 2.5,
+        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+      ),
+    );
+
+    if (useGradient && !isLoading && onPressed != null) {
+      return Container(
+        height: 52,
+        width: expand ? double.infinity : null,
+        decoration: const BoxDecoration(
+          gradient: AppGradients.primaryHeader,
+          borderRadius: AppRadii.medium,
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Color(0x33059669),
+              blurRadius: 10,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: AppRadii.medium,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    if (icon != null) ...<Widget>[
+                      Icon(icon, color: Colors.white, size: 20),
+                      const SizedBox(width: AppSpacing.xs),
+                    ],
+                    labelWidget,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final Widget child = isLoading ? loadingWidget : labelWidget;
     final Widget button = icon == null || isLoading
-        ? FilledButton(onPressed: isLoading ? null : onPressed, child: child)
+        ? FilledButton(
+            onPressed: isLoading ? null : onPressed,
+            child: child,
+          )
         : FilledButton.icon(
             onPressed: onPressed,
-            icon: Icon(icon),
+            icon: Icon(icon, size: 20),
             label: child,
           );
-    return expand ? SizedBox(width: double.infinity, child: button) : button;
+
+    return expand ? SizedBox(width: double.infinity, height: 52, child: button) : SizedBox(height: 52, child: button);
   }
 }
 
@@ -53,19 +114,34 @@ class AppSecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final Widget child = isLoading
-        ? const SizedBox.square(
+        ? SizedBox.square(
             dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+            ),
           )
-        : Text(label);
+        : Text(
+            label,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: 15,
+            ),
+          );
+
     final Widget button = icon == null || isLoading
-        ? OutlinedButton(onPressed: isLoading ? null : onPressed, child: child)
+        ? OutlinedButton(
+            onPressed: isLoading ? null : onPressed,
+            child: child,
+          )
         : OutlinedButton.icon(
             onPressed: onPressed,
-            icon: Icon(icon),
+            icon: Icon(icon, size: 20),
             label: child,
           );
-    return expand ? SizedBox(width: double.infinity, child: button) : button;
+
+    return expand ? SizedBox(width: double.infinity, height: 52, child: button) : SizedBox(height: 52, child: button);
   }
 }

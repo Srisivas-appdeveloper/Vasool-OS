@@ -305,7 +305,7 @@ as int,
 /// @nodoc
 mixin _$Customer {
 
- String get id; String get customerCode; String get fullName; String get mobileNumber; String get address; String get city; String get state; String get pinCode; CustomerStatus get status; String get notes; LoanInformation get loan; DateTime get createdAt; DateTime get updatedAt; String? get alternateNumber; String? get email; String? get aadhaarNumber; String? get panNumber; String? get photoPath; DateTime? get deletedAt;
+ String get id; String get customerCode; String get fullName; String get mobileNumber; String get address; String get city; String get state; String get pinCode; CustomerStatus get status; String get notes; LoanInformation get loan; DateTime get createdAt; DateTime get updatedAt; String? get alternateNumber; String? get email; String? get aadhaarNumber; String? get panNumber; String? get photoPath; DateTime? get deletedAt; List<CollectionLocation> get collectionLocations;
 /// Create a copy of Customer
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -318,16 +318,16 @@ $CustomerCopyWith<Customer> get copyWith => _$CustomerCopyWithImpl<Customer>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Customer&&(identical(other.id, id) || other.id == id)&&(identical(other.customerCode, customerCode) || other.customerCode == customerCode)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.mobileNumber, mobileNumber) || other.mobileNumber == mobileNumber)&&(identical(other.address, address) || other.address == address)&&(identical(other.city, city) || other.city == city)&&(identical(other.state, state) || other.state == state)&&(identical(other.pinCode, pinCode) || other.pinCode == pinCode)&&(identical(other.status, status) || other.status == status)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.loan, loan) || other.loan == loan)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.alternateNumber, alternateNumber) || other.alternateNumber == alternateNumber)&&(identical(other.email, email) || other.email == email)&&(identical(other.aadhaarNumber, aadhaarNumber) || other.aadhaarNumber == aadhaarNumber)&&(identical(other.panNumber, panNumber) || other.panNumber == panNumber)&&(identical(other.photoPath, photoPath) || other.photoPath == photoPath)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Customer&&(identical(other.id, id) || other.id == id)&&(identical(other.customerCode, customerCode) || other.customerCode == customerCode)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.mobileNumber, mobileNumber) || other.mobileNumber == mobileNumber)&&(identical(other.address, address) || other.address == address)&&(identical(other.city, city) || other.city == city)&&(identical(other.state, state) || other.state == state)&&(identical(other.pinCode, pinCode) || other.pinCode == pinCode)&&(identical(other.status, status) || other.status == status)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.loan, loan) || other.loan == loan)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.alternateNumber, alternateNumber) || other.alternateNumber == alternateNumber)&&(identical(other.email, email) || other.email == email)&&(identical(other.aadhaarNumber, aadhaarNumber) || other.aadhaarNumber == aadhaarNumber)&&(identical(other.panNumber, panNumber) || other.panNumber == panNumber)&&(identical(other.photoPath, photoPath) || other.photoPath == photoPath)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&const DeepCollectionEquality().equals(other.collectionLocations, collectionLocations));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,customerCode,fullName,mobileNumber,address,city,state,pinCode,status,notes,loan,createdAt,updatedAt,alternateNumber,email,aadhaarNumber,panNumber,photoPath,deletedAt]);
+int get hashCode => Object.hashAll([runtimeType,id,customerCode,fullName,mobileNumber,address,city,state,pinCode,status,notes,loan,createdAt,updatedAt,alternateNumber,email,aadhaarNumber,panNumber,photoPath,deletedAt,const DeepCollectionEquality().hash(collectionLocations)]);
 
 @override
 String toString() {
-  return 'Customer(id: $id, customerCode: $customerCode, fullName: $fullName, mobileNumber: $mobileNumber, address: $address, city: $city, state: $state, pinCode: $pinCode, status: $status, notes: $notes, loan: $loan, createdAt: $createdAt, updatedAt: $updatedAt, alternateNumber: $alternateNumber, email: $email, aadhaarNumber: $aadhaarNumber, panNumber: $panNumber, photoPath: $photoPath, deletedAt: $deletedAt)';
+  return 'Customer(id: $id, customerCode: $customerCode, fullName: $fullName, mobileNumber: $mobileNumber, address: $address, city: $city, state: $state, pinCode: $pinCode, status: $status, notes: $notes, loan: $loan, createdAt: $createdAt, updatedAt: $updatedAt, alternateNumber: $alternateNumber, email: $email, aadhaarNumber: $aadhaarNumber, panNumber: $panNumber, photoPath: $photoPath, deletedAt: $deletedAt, collectionLocations: $collectionLocations)';
 }
 
 
@@ -338,7 +338,7 @@ abstract mixin class $CustomerCopyWith<$Res>  {
   factory $CustomerCopyWith(Customer value, $Res Function(Customer) _then) = _$CustomerCopyWithImpl;
 @useResult
 $Res call({
- String id, String customerCode, String fullName, String mobileNumber, String address, String city, String state, String pinCode, CustomerStatus status, String notes, LoanInformation loan, DateTime createdAt, DateTime updatedAt, String? alternateNumber, String? email, String? aadhaarNumber, String? panNumber, String? photoPath, DateTime? deletedAt
+ String id, String customerCode, String fullName, String mobileNumber, String address, String city, String state, String pinCode, CustomerStatus status, String notes, LoanInformation loan, DateTime createdAt, DateTime updatedAt, String? alternateNumber, String? email, String? aadhaarNumber, String? panNumber, String? photoPath, DateTime? deletedAt, List<CollectionLocation> collectionLocations
 });
 
 
@@ -355,7 +355,7 @@ class _$CustomerCopyWithImpl<$Res>
 
 /// Create a copy of Customer
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? customerCode = null,Object? fullName = null,Object? mobileNumber = null,Object? address = null,Object? city = null,Object? state = null,Object? pinCode = null,Object? status = null,Object? notes = null,Object? loan = null,Object? createdAt = null,Object? updatedAt = null,Object? alternateNumber = freezed,Object? email = freezed,Object? aadhaarNumber = freezed,Object? panNumber = freezed,Object? photoPath = freezed,Object? deletedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? customerCode = null,Object? fullName = null,Object? mobileNumber = null,Object? address = null,Object? city = null,Object? state = null,Object? pinCode = null,Object? status = null,Object? notes = null,Object? loan = null,Object? createdAt = null,Object? updatedAt = null,Object? alternateNumber = freezed,Object? email = freezed,Object? aadhaarNumber = freezed,Object? panNumber = freezed,Object? photoPath = freezed,Object? deletedAt = freezed,Object? collectionLocations = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,customerCode: null == customerCode ? _self.customerCode : customerCode // ignore: cast_nullable_to_non_nullable
@@ -376,7 +376,8 @@ as String?,aadhaarNumber: freezed == aadhaarNumber ? _self.aadhaarNumber : aadha
 as String?,panNumber: freezed == panNumber ? _self.panNumber : panNumber // ignore: cast_nullable_to_non_nullable
 as String?,photoPath: freezed == photoPath ? _self.photoPath : photoPath // ignore: cast_nullable_to_non_nullable
 as String?,deletedAt: freezed == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,collectionLocations: null == collectionLocations ? _self.collectionLocations : collectionLocations // ignore: cast_nullable_to_non_nullable
+as List<CollectionLocation>,
   ));
 }
 /// Create a copy of Customer
@@ -384,7 +385,7 @@ as DateTime?,
 @override
 @pragma('vm:prefer-inline')
 $LoanInformationCopyWith<$Res> get loan {
-
+  
   return $LoanInformationCopyWith<$Res>(_self.loan, (value) {
     return _then(_self.copyWith(loan: value));
   });
@@ -470,10 +471,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String customerCode,  String fullName,  String mobileNumber,  String address,  String city,  String state,  String pinCode,  CustomerStatus status,  String notes,  LoanInformation loan,  DateTime createdAt,  DateTime updatedAt,  String? alternateNumber,  String? email,  String? aadhaarNumber,  String? panNumber,  String? photoPath,  DateTime? deletedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String customerCode,  String fullName,  String mobileNumber,  String address,  String city,  String state,  String pinCode,  CustomerStatus status,  String notes,  LoanInformation loan,  DateTime createdAt,  DateTime updatedAt,  String? alternateNumber,  String? email,  String? aadhaarNumber,  String? panNumber,  String? photoPath,  DateTime? deletedAt,  List<CollectionLocation> collectionLocations)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Customer() when $default != null:
-return $default(_that.id,_that.customerCode,_that.fullName,_that.mobileNumber,_that.address,_that.city,_that.state,_that.pinCode,_that.status,_that.notes,_that.loan,_that.createdAt,_that.updatedAt,_that.alternateNumber,_that.email,_that.aadhaarNumber,_that.panNumber,_that.photoPath,_that.deletedAt);case _:
+return $default(_that.id,_that.customerCode,_that.fullName,_that.mobileNumber,_that.address,_that.city,_that.state,_that.pinCode,_that.status,_that.notes,_that.loan,_that.createdAt,_that.updatedAt,_that.alternateNumber,_that.email,_that.aadhaarNumber,_that.panNumber,_that.photoPath,_that.deletedAt,_that.collectionLocations);case _:
   return orElse();
 
 }
@@ -491,10 +492,10 @@ return $default(_that.id,_that.customerCode,_that.fullName,_that.mobileNumber,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String customerCode,  String fullName,  String mobileNumber,  String address,  String city,  String state,  String pinCode,  CustomerStatus status,  String notes,  LoanInformation loan,  DateTime createdAt,  DateTime updatedAt,  String? alternateNumber,  String? email,  String? aadhaarNumber,  String? panNumber,  String? photoPath,  DateTime? deletedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String customerCode,  String fullName,  String mobileNumber,  String address,  String city,  String state,  String pinCode,  CustomerStatus status,  String notes,  LoanInformation loan,  DateTime createdAt,  DateTime updatedAt,  String? alternateNumber,  String? email,  String? aadhaarNumber,  String? panNumber,  String? photoPath,  DateTime? deletedAt,  List<CollectionLocation> collectionLocations)  $default,) {final _that = this;
 switch (_that) {
 case _Customer():
-return $default(_that.id,_that.customerCode,_that.fullName,_that.mobileNumber,_that.address,_that.city,_that.state,_that.pinCode,_that.status,_that.notes,_that.loan,_that.createdAt,_that.updatedAt,_that.alternateNumber,_that.email,_that.aadhaarNumber,_that.panNumber,_that.photoPath,_that.deletedAt);case _:
+return $default(_that.id,_that.customerCode,_that.fullName,_that.mobileNumber,_that.address,_that.city,_that.state,_that.pinCode,_that.status,_that.notes,_that.loan,_that.createdAt,_that.updatedAt,_that.alternateNumber,_that.email,_that.aadhaarNumber,_that.panNumber,_that.photoPath,_that.deletedAt,_that.collectionLocations);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -511,10 +512,10 @@ return $default(_that.id,_that.customerCode,_that.fullName,_that.mobileNumber,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String customerCode,  String fullName,  String mobileNumber,  String address,  String city,  String state,  String pinCode,  CustomerStatus status,  String notes,  LoanInformation loan,  DateTime createdAt,  DateTime updatedAt,  String? alternateNumber,  String? email,  String? aadhaarNumber,  String? panNumber,  String? photoPath,  DateTime? deletedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String customerCode,  String fullName,  String mobileNumber,  String address,  String city,  String state,  String pinCode,  CustomerStatus status,  String notes,  LoanInformation loan,  DateTime createdAt,  DateTime updatedAt,  String? alternateNumber,  String? email,  String? aadhaarNumber,  String? panNumber,  String? photoPath,  DateTime? deletedAt,  List<CollectionLocation> collectionLocations)?  $default,) {final _that = this;
 switch (_that) {
 case _Customer() when $default != null:
-return $default(_that.id,_that.customerCode,_that.fullName,_that.mobileNumber,_that.address,_that.city,_that.state,_that.pinCode,_that.status,_that.notes,_that.loan,_that.createdAt,_that.updatedAt,_that.alternateNumber,_that.email,_that.aadhaarNumber,_that.panNumber,_that.photoPath,_that.deletedAt);case _:
+return $default(_that.id,_that.customerCode,_that.fullName,_that.mobileNumber,_that.address,_that.city,_that.state,_that.pinCode,_that.status,_that.notes,_that.loan,_that.createdAt,_that.updatedAt,_that.alternateNumber,_that.email,_that.aadhaarNumber,_that.panNumber,_that.photoPath,_that.deletedAt,_that.collectionLocations);case _:
   return null;
 
 }
@@ -526,7 +527,7 @@ return $default(_that.id,_that.customerCode,_that.fullName,_that.mobileNumber,_t
 @JsonSerializable()
 
 class _Customer extends Customer {
-  const _Customer({required this.id, required this.customerCode, required this.fullName, required this.mobileNumber, required this.address, required this.city, required this.state, required this.pinCode, required this.status, required this.notes, required this.loan, required this.createdAt, required this.updatedAt, this.alternateNumber, this.email, this.aadhaarNumber, this.panNumber, this.photoPath, this.deletedAt}): super._();
+  const _Customer({required this.id, required this.customerCode, required this.fullName, required this.mobileNumber, required this.address, required this.city, required this.state, required this.pinCode, required this.status, required this.notes, required this.loan, required this.createdAt, required this.updatedAt, this.alternateNumber, this.email, this.aadhaarNumber, this.panNumber, this.photoPath, this.deletedAt, final  List<CollectionLocation> collectionLocations = const <CollectionLocation>[]}): _collectionLocations = collectionLocations,super._();
   factory _Customer.fromJson(Map<String, dynamic> json) => _$CustomerFromJson(json);
 
 @override final  String id;
@@ -548,6 +549,13 @@ class _Customer extends Customer {
 @override final  String? panNumber;
 @override final  String? photoPath;
 @override final  DateTime? deletedAt;
+ final  List<CollectionLocation> _collectionLocations;
+@override@JsonKey() List<CollectionLocation> get collectionLocations {
+  if (_collectionLocations is EqualUnmodifiableListView) return _collectionLocations;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_collectionLocations);
+}
+
 
 /// Create a copy of Customer
 /// with the given fields replaced by the non-null parameter values.
@@ -562,16 +570,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Customer&&(identical(other.id, id) || other.id == id)&&(identical(other.customerCode, customerCode) || other.customerCode == customerCode)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.mobileNumber, mobileNumber) || other.mobileNumber == mobileNumber)&&(identical(other.address, address) || other.address == address)&&(identical(other.city, city) || other.city == city)&&(identical(other.state, state) || other.state == state)&&(identical(other.pinCode, pinCode) || other.pinCode == pinCode)&&(identical(other.status, status) || other.status == status)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.loan, loan) || other.loan == loan)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.alternateNumber, alternateNumber) || other.alternateNumber == alternateNumber)&&(identical(other.email, email) || other.email == email)&&(identical(other.aadhaarNumber, aadhaarNumber) || other.aadhaarNumber == aadhaarNumber)&&(identical(other.panNumber, panNumber) || other.panNumber == panNumber)&&(identical(other.photoPath, photoPath) || other.photoPath == photoPath)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Customer&&(identical(other.id, id) || other.id == id)&&(identical(other.customerCode, customerCode) || other.customerCode == customerCode)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.mobileNumber, mobileNumber) || other.mobileNumber == mobileNumber)&&(identical(other.address, address) || other.address == address)&&(identical(other.city, city) || other.city == city)&&(identical(other.state, state) || other.state == state)&&(identical(other.pinCode, pinCode) || other.pinCode == pinCode)&&(identical(other.status, status) || other.status == status)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.loan, loan) || other.loan == loan)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.alternateNumber, alternateNumber) || other.alternateNumber == alternateNumber)&&(identical(other.email, email) || other.email == email)&&(identical(other.aadhaarNumber, aadhaarNumber) || other.aadhaarNumber == aadhaarNumber)&&(identical(other.panNumber, panNumber) || other.panNumber == panNumber)&&(identical(other.photoPath, photoPath) || other.photoPath == photoPath)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&const DeepCollectionEquality().equals(other._collectionLocations, _collectionLocations));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,customerCode,fullName,mobileNumber,address,city,state,pinCode,status,notes,loan,createdAt,updatedAt,alternateNumber,email,aadhaarNumber,panNumber,photoPath,deletedAt]);
+int get hashCode => Object.hashAll([runtimeType,id,customerCode,fullName,mobileNumber,address,city,state,pinCode,status,notes,loan,createdAt,updatedAt,alternateNumber,email,aadhaarNumber,panNumber,photoPath,deletedAt,const DeepCollectionEquality().hash(_collectionLocations)]);
 
 @override
 String toString() {
-  return 'Customer(id: $id, customerCode: $customerCode, fullName: $fullName, mobileNumber: $mobileNumber, address: $address, city: $city, state: $state, pinCode: $pinCode, status: $status, notes: $notes, loan: $loan, createdAt: $createdAt, updatedAt: $updatedAt, alternateNumber: $alternateNumber, email: $email, aadhaarNumber: $aadhaarNumber, panNumber: $panNumber, photoPath: $photoPath, deletedAt: $deletedAt)';
+  return 'Customer(id: $id, customerCode: $customerCode, fullName: $fullName, mobileNumber: $mobileNumber, address: $address, city: $city, state: $state, pinCode: $pinCode, status: $status, notes: $notes, loan: $loan, createdAt: $createdAt, updatedAt: $updatedAt, alternateNumber: $alternateNumber, email: $email, aadhaarNumber: $aadhaarNumber, panNumber: $panNumber, photoPath: $photoPath, deletedAt: $deletedAt, collectionLocations: $collectionLocations)';
 }
 
 
@@ -582,7 +590,7 @@ abstract mixin class _$CustomerCopyWith<$Res> implements $CustomerCopyWith<$Res>
   factory _$CustomerCopyWith(_Customer value, $Res Function(_Customer) _then) = __$CustomerCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String customerCode, String fullName, String mobileNumber, String address, String city, String state, String pinCode, CustomerStatus status, String notes, LoanInformation loan, DateTime createdAt, DateTime updatedAt, String? alternateNumber, String? email, String? aadhaarNumber, String? panNumber, String? photoPath, DateTime? deletedAt
+ String id, String customerCode, String fullName, String mobileNumber, String address, String city, String state, String pinCode, CustomerStatus status, String notes, LoanInformation loan, DateTime createdAt, DateTime updatedAt, String? alternateNumber, String? email, String? aadhaarNumber, String? panNumber, String? photoPath, DateTime? deletedAt, List<CollectionLocation> collectionLocations
 });
 
 
@@ -599,7 +607,7 @@ class __$CustomerCopyWithImpl<$Res>
 
 /// Create a copy of Customer
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? customerCode = null,Object? fullName = null,Object? mobileNumber = null,Object? address = null,Object? city = null,Object? state = null,Object? pinCode = null,Object? status = null,Object? notes = null,Object? loan = null,Object? createdAt = null,Object? updatedAt = null,Object? alternateNumber = freezed,Object? email = freezed,Object? aadhaarNumber = freezed,Object? panNumber = freezed,Object? photoPath = freezed,Object? deletedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? customerCode = null,Object? fullName = null,Object? mobileNumber = null,Object? address = null,Object? city = null,Object? state = null,Object? pinCode = null,Object? status = null,Object? notes = null,Object? loan = null,Object? createdAt = null,Object? updatedAt = null,Object? alternateNumber = freezed,Object? email = freezed,Object? aadhaarNumber = freezed,Object? panNumber = freezed,Object? photoPath = freezed,Object? deletedAt = freezed,Object? collectionLocations = null,}) {
   return _then(_Customer(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,customerCode: null == customerCode ? _self.customerCode : customerCode // ignore: cast_nullable_to_non_nullable
@@ -620,7 +628,8 @@ as String?,aadhaarNumber: freezed == aadhaarNumber ? _self.aadhaarNumber : aadha
 as String?,panNumber: freezed == panNumber ? _self.panNumber : panNumber // ignore: cast_nullable_to_non_nullable
 as String?,photoPath: freezed == photoPath ? _self.photoPath : photoPath // ignore: cast_nullable_to_non_nullable
 as String?,deletedAt: freezed == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,collectionLocations: null == collectionLocations ? _self._collectionLocations : collectionLocations // ignore: cast_nullable_to_non_nullable
+as List<CollectionLocation>,
   ));
 }
 
@@ -629,7 +638,7 @@ as DateTime?,
 @override
 @pragma('vm:prefer-inline')
 $LoanInformationCopyWith<$Res> get loan {
-
+  
   return $LoanInformationCopyWith<$Res>(_self.loan, (value) {
     return _then(_self.copyWith(loan: value));
   });

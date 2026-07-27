@@ -30,6 +30,8 @@
 		<string>Vasool OS accesses your photo library to let you choose a customer profile photo.</string>
 		<key>NSFaceIDUsageDescription</key>
 		<string>Vasool OS uses Face ID to quickly and securely unlock the app.</string>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>Vasool OS uses your location to sort today's collection route by nearest customer.</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>UIApplicationSceneManifest</key>

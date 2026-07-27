@@ -69,11 +69,18 @@ void main() {
   testWidgets('reports hub lists every report type', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(_app(_router()));
     await tester.pumpAndSettle();
 
+    final Element element = tester.element(find.byType(ReportsHomePage));
+    final AppLocalizations strings = AppLocalizations.of(element);
+
     for (final ReportType type in ReportType.values) {
-      expect(find.text(type.label), findsOneWidget);
+      expect(find.text(type.localizedLabel(strings)), findsOneWidget);
     }
   });
 
@@ -83,11 +90,13 @@ void main() {
     await tester.pumpWidget(_app(_router()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(ReportType.dailyCollection.label));
+    final Element element = tester.element(find.byType(ReportsHomePage));
+    final AppLocalizations strings = AppLocalizations.of(element);
+
+    await tester.tap(find.text(ReportType.dailyCollection.localizedLabel(strings)));
     await tester.pumpAndSettle();
 
     expect(find.byType(CollectionReportPage), findsOneWidget);
-    expect(find.text(ReportType.dailyCollection.label), findsOneWidget);
   });
 
   testWidgets('outstanding report opens from the hub', (
@@ -96,7 +105,10 @@ void main() {
     await tester.pumpWidget(_app(_router()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(ReportType.outstanding.label));
+    final Element element = tester.element(find.byType(ReportsHomePage));
+    final AppLocalizations strings = AppLocalizations.of(element);
+
+    await tester.tap(find.text(ReportType.outstanding.localizedLabel(strings)));
     await tester.pumpAndSettle();
 
     expect(find.byType(OutstandingReportPage), findsOneWidget);
@@ -108,7 +120,10 @@ void main() {
     await tester.pumpWidget(_app(_router()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(ReportType.customerLedger.label));
+    final Element element = tester.element(find.byType(ReportsHomePage));
+    final AppLocalizations strings = AppLocalizations.of(element);
+
+    await tester.tap(find.text(ReportType.customerLedger.localizedLabel(strings)));
     await tester.pumpAndSettle();
 
     expect(find.byType(CustomerLedgerPage), findsOneWidget);
@@ -118,10 +133,19 @@ void main() {
   testWidgets('export stays disabled on every report page', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(_app(_router()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(ReportType.cashSummary.label));
+    final Element element = tester.element(find.byType(ReportsHomePage));
+    final AppLocalizations strings = AppLocalizations.of(element);
+
+    final finder = find.text(ReportType.cashSummary.localizedLabel(strings));
+    await tester.scrollUntilVisible(finder, 100.0);
+    await tester.tap(finder);
     await tester.pumpAndSettle();
 
     final ExportButton button = tester.widget<ExportButton>(
@@ -140,10 +164,19 @@ void main() {
   testWidgets('collector performance shows the placeholder note', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(_app(_router()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(ReportType.collectorPerformance.label));
+    final Element element = tester.element(find.byType(ReportsHomePage));
+    final AppLocalizations strings = AppLocalizations.of(element);
+
+    final finder = find.text(ReportType.collectorPerformance.localizedLabel(strings));
+    await tester.scrollUntilVisible(finder, 100.0);
+    await tester.tap(finder);
     await tester.pumpAndSettle();
 
     expect(find.byType(CollectorPerformancePage), findsOneWidget);

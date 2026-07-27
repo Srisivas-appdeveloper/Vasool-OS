@@ -23,7 +23,7 @@ void main() {
     });
 
     test('BusinessProfile copyWith updates fields correctly', () {
-      const profile = BusinessProfile.defaultProfile;
+      final profile = BusinessProfile.defaultProfile;
       final updated = profile.copyWith(
         businessName: 'Vasool Fintech Solutions',
         currency: 'USD (\$)',

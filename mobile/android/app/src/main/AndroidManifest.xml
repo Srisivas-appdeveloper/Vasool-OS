@@ -37,6 +37,11 @@
     <!-- Legacy fingerprint permission (pre-API 28 fallback) -->
     <uses-permission android:name="android.permission.USE_FINGERPRINT"/>
 
+    <!-- ── Location ─────────────────────────────────────────────────────── -->
+    <!-- Required for nearest-first sorting of today's collection route -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
     <application
         android:label="vasool_os"
         android:name="${applicationName}"
@@ -63,6 +68,12 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Image Cropper Activity -->
+        <activity
+            android:name="com.yalantis.ucrop.UCropActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

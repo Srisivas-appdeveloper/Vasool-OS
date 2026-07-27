@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:vasool_os/core/security/biometric_service.dart';
 import 'package:vasool_os/core/security/security_providers.dart';
+import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
 import 'package:vasool_os/features/settings/domain/entities/security_settings.dart';
 import 'package:vasool_os/features/settings/presentation/controllers/security_settings_controller.dart';
 import 'package:vasool_os/features/settings/presentation/widgets/selection_dialog.dart';
@@ -89,13 +90,24 @@ class SecuritySettingsPage extends ConsumerWidget {
                 title: strings.biometricLogin,
                 subtitle: 'Use Fingerprint or Face ID to unlock',
                 value: security.biometricEnabled,
-                onChanged: (val) => _setBiometricsEnabled(
-                  context,
-                  ref,
-                  biometricService,
-                  security,
-                  val,
-                ),
+                onChanged: (val) {
+                  final String? userId = ref
+                      .read(authenticationControllerProvider)
+                      .value
+                      ?.user
+                      .id;
+                  if (userId == null) return;
+                  unawaited(
+                    _setBiometricsEnabled(
+                      context,
+                      ref,
+                      biometricService,
+                      security,
+                      userId,
+                      val,
+                    ),
+                  );
+                },
               ),
               SettingsTile(
                 leading: const Icon(Icons.timer_outlined),
@@ -162,6 +174,7 @@ class SecuritySettingsPage extends ConsumerWidget {
     WidgetRef ref,
     BiometricService biometricService,
     SecuritySettings security,
+    String userId,
     bool enabled,
   ) async {
     if (enabled) {
@@ -178,12 +191,13 @@ class SecuritySettingsPage extends ConsumerWidget {
       }
       // Turning this on must itself prove the user can pass a real
       // biometric challenge, not just flip a preference flag.
-      await biometricService.setBiometricsEnabled(true);
+      await biometricService.setBiometricsEnabled(userId, true);
       final bool verified = await biometricService.authenticateWithBiometrics(
+        userId: userId,
         reason: 'Verify your identity to enable biometric unlock',
       );
       if (!verified) {
-        await biometricService.setBiometricsEnabled(false);
+        await biometricService.setBiometricsEnabled(userId, false);
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Biometric verification failed.')),
@@ -192,7 +206,7 @@ class SecuritySettingsPage extends ConsumerWidget {
         return;
       }
     } else {
-      await biometricService.setBiometricsEnabled(false);
+      await biometricService.setBiometricsEnabled(userId, false);
     }
     await ref
         .read(securitySettingsControllerProvider.notifier)
@@ -223,9 +237,14 @@ class SecuritySettingsPage extends ConsumerWidget {
             ElevatedButton(
               onPressed: () async {
                 final pin = controller.text.trim();
-                if (pin.length == 4 && int.tryParse(pin) != null) {
+                final String? userId = ref
+                    .read(authenticationControllerProvider)
+                    .value
+                    ?.user
+                    .id;
+                if (pin.length == 4 && int.tryParse(pin) != null && userId != null) {
                   final mpinService = ref.read(mpinServiceProvider);
-                  await mpinService.createMpin(pin);
+                  await mpinService.createMpin(userId, pin);
                   final currentSecurity = await ref.read(securitySettingsControllerProvider.future);
                   await ref
                       .read(securitySettingsControllerProvider.notifier)

@@ -28,7 +28,13 @@ final class CustomerModel {
 
   Customer toDomain() => customer;
 
-  Map<String, Object?> toJson() => customer.toJson();
+  Map<String, Object?> toJson() {
+    final Map<String, Object?> json = Map<String, Object?>.from(customer.toJson());
+    json['loan'] = customer.loan.toJson();
+    json['collectionLocations'] =
+        customer.collectionLocations.map((e) => e.toJson()).toList();
+    return json;
+  }
 
   String toStorage() => jsonEncode(toJson());
 }

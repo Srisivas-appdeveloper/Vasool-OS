@@ -43,6 +43,10 @@ final class DioReportApiService implements ReportApiService {
         'end_date': endDate,
       },
     );
+    final Object? payload = response.data?['data'] ?? response.data;
+    if (payload is Map<String, Object?>) {
+      return payload;
+    }
     return response.data ?? <String, Object?>{};
   }
 
@@ -58,10 +62,12 @@ final class DioReportApiService implements ReportApiService {
         if (sortBy != null && sortBy.isNotEmpty) 'sort_by': sortBy,
       },
     );
-    if (response.data is List<Object?>) {
-      return (response.data as List<Object?>)
-          .whereType<Map<String, Object?>>()
-          .toList();
+    Object? payload = response.data;
+    if (payload is Map<String, Object?> && payload.containsKey('data')) {
+      payload = payload['data'];
+    }
+    if (payload is List<Object?>) {
+      return payload.whereType<Map<String, Object?>>().toList();
     }
     return <Map<String, Object?>>[];
   }
@@ -70,6 +76,10 @@ final class DioReportApiService implements ReportApiService {
   Future<Map<String, Object?>?> getCustomerLedger(String customerId) async {
     final Response<Map<String, Object?>> response =
         await _client.get<Map<String, Object?>>('/reports/ledger/$customerId');
+    final Object? payload = response.data?['data'] ?? response.data;
+    if (payload is Map<String, Object?>) {
+      return payload;
+    }
     return response.data;
   }
 
@@ -85,10 +95,12 @@ final class DioReportApiService implements ReportApiService {
         'end_date': endDate,
       },
     );
-    if (response.data is List<Object?>) {
-      return (response.data as List<Object?>)
-          .whereType<Map<String, Object?>>()
-          .toList();
+    Object? payload = response.data;
+    if (payload is Map<String, Object?> && payload.containsKey('data')) {
+      payload = payload['data'];
+    }
+    if (payload is List<Object?>) {
+      return payload.whereType<Map<String, Object?>>().toList();
     }
     return <Map<String, Object?>>[];
   }
@@ -105,11 +117,14 @@ final class DioReportApiService implements ReportApiService {
         'end_date': endDate,
       },
     );
-    if (response.data is List<Object?>) {
-      return (response.data as List<Object?>)
-          .whereType<Map<String, Object?>>()
-          .toList();
+    Object? payload = response.data;
+    if (payload is Map<String, Object?> && payload.containsKey('data')) {
+      payload = payload['data'];
+    }
+    if (payload is List<Object?>) {
+      return payload.whereType<Map<String, Object?>>().toList();
     }
     return <Map<String, Object?>>[];
   }
 }
+

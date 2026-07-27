@@ -20,6 +20,7 @@ class InMemorySecureStorageService implements SecureStorageService {
 
 void main() {
   group('DefaultBiometricService & MockBiometricService', () {
+    const String userId = 'user-1';
     late InMemorySecureStorageService storage;
 
     setUp(() {
@@ -28,13 +29,22 @@ void main() {
 
     test('DefaultBiometricService persists preference in SecureStorage', () async {
       final service = DefaultBiometricService(secureStorage: storage);
-      expect(await service.isBiometricsEnabled(), isFalse);
+      expect(await service.isBiometricsEnabled(userId), isFalse);
 
-      await service.setBiometricsEnabled(true);
-      expect(await service.isBiometricsEnabled(), isTrue);
+      await service.setBiometricsEnabled(userId, true);
+      expect(await service.isBiometricsEnabled(userId), isTrue);
 
-      final val = await storage.read('vasool_os_biometric_enabled');
+      final val = await storage.read('vasool_os_user_${userId}_biometric_enabled');
       expect(val, 'true');
+    });
+
+    test('keeps the enabled preference independent per user', () async {
+      const String otherUserId = 'user-2';
+      final service = DefaultBiometricService(secureStorage: storage);
+
+      await service.setBiometricsEnabled(userId, true);
+      expect(await service.isBiometricsEnabled(userId), isTrue);
+      expect(await service.isBiometricsEnabled(otherUserId), isFalse);
     });
 
     test('returns available biometrics list when enabled', () async {
@@ -51,14 +61,20 @@ void main() {
       expect(await service.isBiometricsAvailable(), isFalse);
       expect(await service.getAvailableBiometrics(), isEmpty);
 
-      final result = await service.authenticateWithBiometrics(reason: 'Test');
+      final result = await service.authenticateWithBiometrics(
+        userId: userId,
+        reason: 'Test',
+      );
       expect(result, isFalse);
     });
 
     test('authenticates successfully when enabled', () async {
       final service = MockBiometricService(secureStorage: storage);
-      await service.setBiometricsEnabled(true);
-      final result = await service.authenticateWithBiometrics(reason: 'Unlock');
+      await service.setBiometricsEnabled(userId, true);
+      final result = await service.authenticateWithBiometrics(
+        userId: userId,
+        reason: 'Unlock',
+      );
       expect(result, isTrue);
     });
   });

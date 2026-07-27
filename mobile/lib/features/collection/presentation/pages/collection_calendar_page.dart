@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vasool_os/features/collection/presentation/controllers/collection_calendar_controller.dart';
 import 'package:vasool_os/features/collection/presentation/controllers/collection_list_controller.dart';
 import 'package:vasool_os/features/collection/presentation/pages/collection_list_page.dart';
+import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
 class CollectionCalendarPage extends ConsumerWidget {
@@ -42,10 +43,10 @@ class CollectionCalendarPage extends ConsumerWidget {
             ),
           ),
         ),
-        const Expanded(
+        Expanded(
           child: CollectionListPage(
             kind: CollectionListKind.calendar,
-            title: 'Collection calendar',
+            title: AppLocalizations.of(context).collectionCalendar,
           ),
         ),
       ],

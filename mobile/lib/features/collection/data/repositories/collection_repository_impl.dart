@@ -126,6 +126,11 @@ final class CollectionRepositoryImpl implements CollectionRepository {
         if (query.filter.statuses.isNotEmpty && !query.filter.statuses.contains(item.status)) {
           return false;
         }
+        if (query.filter.overdueOnly &&
+            !(item.isActionable &&
+                _dateOnly(item.scheduledDate).isBefore(_dateOnly(_clock())))) {
+          return false;
+        }
         return _matchesDates(item, query);
       }).toList(growable: false)
         ..sort(_sorter(query.sort));

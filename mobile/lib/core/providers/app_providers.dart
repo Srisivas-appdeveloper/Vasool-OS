@@ -13,7 +13,9 @@ import 'package:vasool_os/core/services/app_logger.dart';
 import 'package:vasool_os/core/services/app_metadata_service.dart';
 import 'package:vasool_os/core/services/authentication_service.dart';
 import 'package:vasool_os/core/services/connectivity_service.dart';
+import 'package:vasool_os/core/services/external_app_launcher.dart';
 import 'package:vasool_os/core/services/file_service.dart';
+import 'package:vasool_os/core/services/location_service.dart';
 import 'package:vasool_os/core/services/permission_service.dart';
 import 'package:vasool_os/core/storage/app_preferences.dart';
 import 'package:vasool_os/core/storage/hive_local_database.dart';
@@ -114,6 +116,12 @@ final Provider<FileService> fileServiceProvider = Provider<FileService>(
 
 final Provider<PermissionService> permissionServiceProvider =
     Provider<PermissionService>((Ref ref) => PlatformPermissionService());
+
+final Provider<LocationService> locationServiceProvider =
+    Provider<LocationService>((Ref ref) => const GeolocatorLocationService());
+
+final Provider<ExternalAppLauncher> externalAppLauncherProvider =
+    Provider<ExternalAppLauncher>((Ref ref) => const ExternalAppLauncher());
 
 final Provider<AppMetadataService> appMetadataServiceProvider =
     Provider<AppMetadataService>((Ref ref) => PackageAppMetadataService());

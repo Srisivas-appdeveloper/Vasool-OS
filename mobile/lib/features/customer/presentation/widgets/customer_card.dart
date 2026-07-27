@@ -19,7 +19,9 @@ class CustomerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final AppLocalizations l10n = AppLocalizations.of(context);
+
     return Semantics(
       button: true,
       label:
@@ -27,43 +29,82 @@ class CustomerCard extends StatelessWidget {
           '${l10n.outstanding} $formattedOutstanding',
       child: AppCard(
         onTap: onTap,
-        child: Row(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
           children: <Widget>[
-            CustomerAvatar(
-              name: customer.fullName,
-              photoPath: customer.photoPath,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
+            Row(
+              children: <Widget>[
+                CustomerAvatar(
+                  name: customer.fullName,
+                  photoPath: customer.photoPath,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          customer.fullName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium,
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              customer.fullName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          CustomerBadge(status: customer.status),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.codeAndPhone(customer.customerCode, customer.mobileNumber),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      CustomerBadge(status: customer.status),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(l10n.codeAndPhone(customer.customerCode, customer.mobileNumber)),
-                  const SizedBox(height: AppSpacing.xs),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xs,
+              ),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                borderRadius: AppRadii.medium,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
                   Text(
-                    '${l10n.outstanding} $formattedOutstanding',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
+                    l10n.outstanding,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    formattedOutstanding,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right),
           ],
         ),
       ),

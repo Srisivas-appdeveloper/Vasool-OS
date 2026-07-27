@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:vasool_os/features/customer/domain/entities/collection_location.dart';
 
 part 'customer.freezed.dart';
 part 'customer.g.dart';
@@ -54,6 +55,7 @@ abstract class Customer with _$Customer {
     String? panNumber,
     String? photoPath,
     DateTime? deletedAt,
+    @Default(<CollectionLocation>[]) List<CollectionLocation> collectionLocations,
   }) = _Customer;
 
   const Customer._();
@@ -62,6 +64,29 @@ abstract class Customer with _$Customer {
       _$CustomerFromJson(json);
 
   bool get isDeleted => deletedAt != null;
+
+  /// The collection point to use for navigate/distance features.
+  ///
+  /// Falls back to a location synthesized from the flat address fields so
+  /// every existing customer works with zero backfill.
+  CollectionLocation get defaultLocation {
+    if (collectionLocations.isEmpty) {
+      return CollectionLocation(
+        id: 'legacy-default',
+        type: CollectionLocationType.other,
+        label: 'Primary',
+        address: address,
+        city: city,
+        state: state,
+        pinCode: pinCode,
+        isDefault: true,
+      );
+    }
+    return collectionLocations.firstWhere(
+      (CollectionLocation location) => location.isDefault,
+      orElse: () => collectionLocations.first,
+    );
+  }
 
   String? get maskedAadhaar {
     final String? value = aadhaarNumber;

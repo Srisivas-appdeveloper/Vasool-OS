@@ -35,10 +35,16 @@ void main() {
     environment: AppEnvironment.development,
     apiBaseUrl: Uri.parse('https://api.vasool.example.com'),
     enableCertificatePinning: false,
+    enableBackendSync: true,
   );
   final AppConfig placeholderBackend = AppConfig(
     environment: AppEnvironment.development,
     apiBaseUrl: Uri.parse('https://api.invalid'),
+    enableCertificatePinning: false,
+  );
+  final AppConfig syncDisabled = AppConfig(
+    environment: AppEnvironment.development,
+    apiBaseUrl: Uri.parse('https://api.vasool.example.com'),
     enableCertificatePinning: false,
   );
 
@@ -85,6 +91,23 @@ void main() {
         expect(api.getRecentActivityCalls, 0);
         // Falls back to local generation from today's paid collections.
         expect(data.recentActivities, isNotEmpty);
+      },
+    );
+
+    test(
+      'never calls the API when enableBackendSync is off, even if a real URL '
+      'is configured and the device is online',
+      () async {
+        final _FakeDashboardApiService api = _FakeDashboardApiService();
+        final DashboardRepositoryImpl repo = buildWith(
+          appConfig: syncDisabled,
+          network: NetworkStatus.online,
+          api: api,
+        );
+
+        await repo.getDashboardData();
+
+        expect(api.getRecentActivityCalls, 0);
       },
     );
 

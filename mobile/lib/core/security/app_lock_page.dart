@@ -37,6 +37,11 @@ class _AppLockPageState extends ConsumerState<AppLockPage> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final String? userId = ref
+        .watch(authenticationControllerProvider)
+        .value
+        ?.user
+        .id;
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -92,9 +97,11 @@ class _AppLockPageState extends ConsumerState<AppLockPage> {
                         onPressed: _submitting ? null : () => unawaited(_submitPin()),
                       ),
                     FutureBuilder<bool>(
-                      future: ref
-                          .read(biometricServiceProvider)
-                          .isBiometricsEnabled(),
+                      future: userId == null
+                          ? Future<bool>.value(false)
+                          : ref
+                                .read(biometricServiceProvider)
+                                .isBiometricsEnabled(userId),
                       builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
                         if (snapshot.data != true) {
                           return const SizedBox.shrink();

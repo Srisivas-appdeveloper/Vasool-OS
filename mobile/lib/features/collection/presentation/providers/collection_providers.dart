@@ -13,6 +13,7 @@ import 'package:vasool_os/features/collection/domain/usecases/get_collections.da
 import 'package:vasool_os/features/collection/domain/usecases/mark_collection_missed.dart';
 import 'package:vasool_os/features/collection/domain/usecases/record_payment.dart';
 import 'package:vasool_os/features/collection/domain/usecases/retry_collection_sync.dart';
+import 'package:vasool_os/features/collection/domain/usecases/skip_collection.dart';
 import 'package:vasool_os/features/customer/presentation/providers/customer_providers.dart';
 
 final Provider<CollectionLocalDataSource> collectionLocalDataSourceProvider =
@@ -33,7 +34,7 @@ final Provider<CollectionRepository> collectionRepositoryProvider =
         local: ref.watch(collectionLocalDataSourceProvider),
         customers: ref.watch(customerRepositoryProvider),
         syncQueue: ref.watch(syncQueueProvider),
-        syncEngine: ref.watch(syncEngineProvider),
+        syncEngine: ref.watch(gatedSyncEngineProvider),
         logger: ref.watch(appLoggerProvider),
         uuidGenerator: ref.watch(customerUuidGeneratorProvider),
         collectorId: session.user.id,
@@ -78,4 +79,9 @@ final Provider<CancelCollection> cancelCollectionProvider =
 final Provider<RetryCollectionSync> retryCollectionSyncProvider =
     Provider<RetryCollectionSync>(
       (Ref ref) => RetryCollectionSync(ref.watch(collectionRepositoryProvider)),
+    );
+
+final Provider<SkipCollection> skipCollectionProvider =
+    Provider<SkipCollection>(
+      (Ref ref) => SkipCollection(ref.watch(collectionRepositoryProvider)),
     );

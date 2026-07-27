@@ -2258,6 +2258,30 @@ abstract class AppLocalizations {
   /// **'Work even without internet. Your data stays protected with secure backup and automatic synchronization.'**
   String get onboardingSlide3Subtitle;
 
+  /// No description provided for @onboardingSlideCustomersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Customers'**
+  String get onboardingSlideCustomersTitle;
+
+  /// No description provided for @onboardingSlideCustomersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track every customer, their loans, and their outstanding balance in one organized place.'**
+  String get onboardingSlideCustomersSubtitle;
+
+  /// No description provided for @onboardingSlideReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to Start'**
+  String get onboardingSlideReadyTitle;
+
+  /// No description provided for @onboardingSlideReadySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Register your business to set up your account and start managing collections today.'**
+  String get onboardingSlideReadySubtitle;
+
   /// No description provided for @permissionCameraRationale.
   ///
   /// In en, this message translates to:
@@ -2293,6 +2317,690 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can manage app permissions in your device Settings.'**
   String get permissionSettingsHint;
+
+  /// No description provided for @pendingTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pendingTab;
+
+  /// No description provided for @collectedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected'**
+  String get collectedTab;
+
+  /// No description provided for @skippedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get skippedTab;
+
+  /// No description provided for @todaysProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Progress'**
+  String get todaysProgress;
+
+  /// No description provided for @allDoneForToday.
+  ///
+  /// In en, this message translates to:
+  /// **'All done for today!'**
+  String get allDoneForToday;
+
+  /// No description provided for @allDoneForTodayMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every customer on today\'s route has been collected or skipped.'**
+  String get allDoneForTodayMessage;
+
+  /// No description provided for @quickCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Collect'**
+  String get quickCollect;
+
+  /// No description provided for @nextCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Next customer'**
+  String get nextCustomer;
+
+  /// No description provided for @sortManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get sortManual;
+
+  /// No description provided for @sortNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get sortNearest;
+
+  /// No description provided for @sortLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned'**
+  String get sortLearned;
+
+  /// No description provided for @sortByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortByLabel;
+
+  /// No description provided for @distanceAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} away'**
+  String distanceAway(String distance);
+
+  /// No description provided for @callCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callCustomer;
+
+  /// No description provided for @whatsappCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get whatsappCustomer;
+
+  /// No description provided for @navigateToCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate'**
+  String get navigateToCustomer;
+
+  /// No description provided for @couldNotOpenDialer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the phone dialer.'**
+  String get couldNotOpenDialer;
+
+  /// No description provided for @couldNotOpenWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp is not available on this device.'**
+  String get couldNotOpenWhatsApp;
+
+  /// No description provided for @couldNotOpenMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Google Maps.'**
+  String get couldNotOpenMaps;
+
+  /// No description provided for @collectionLocationShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get collectionLocationShop;
+
+  /// No description provided for @collectionLocationHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get collectionLocationHome;
+
+  /// No description provided for @collectionLocationOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get collectionLocationOffice;
+
+  /// No description provided for @collectionLocationMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Market'**
+  String get collectionLocationMarket;
+
+  /// No description provided for @collectionLocationOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get collectionLocationOther;
+
+  /// No description provided for @defaultLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default location'**
+  String get defaultLocationLabel;
+
+  /// No description provided for @locationPermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission required'**
+  String get locationPermissionRequired;
+
+  /// No description provided for @locationPermissionDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable location access in Settings to sort by nearest customer.'**
+  String get locationPermissionDeniedMessage;
+
+  /// No description provided for @enableLocationForNearestSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable location to sort by nearest customer.'**
+  String get enableLocationForNearestSort;
+
+  /// No description provided for @overdueFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get overdueFilter;
+
+  /// No description provided for @nearbyFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby'**
+  String get nearbyFilter;
+
+  /// No description provided for @skipCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipCollection;
+
+  /// No description provided for @retryCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryCollection;
+
+  /// No description provided for @skipReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for skipping'**
+  String get skipReasonLabel;
+
+  /// No description provided for @skipReasonShopClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Closed'**
+  String get skipReasonShopClosed;
+
+  /// No description provided for @skipReasonCustomerNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Not Available'**
+  String get skipReasonCustomerNotAvailable;
+
+  /// No description provided for @skipReasonWillPayLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Will Pay Later'**
+  String get skipReasonWillPayLater;
+
+  /// No description provided for @skipReasonPhoneSwitchedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Switched Off'**
+  String get skipReasonPhoneSwitchedOff;
+
+  /// No description provided for @skipReasonRequestedEveningVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested Evening Visit'**
+  String get skipReasonRequestedEveningVisit;
+
+  /// No description provided for @collectionSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection skipped'**
+  String get collectionSkipped;
+
+  /// No description provided for @registerYourBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Your Business'**
+  String get registerYourBusiness;
+
+  /// No description provided for @registrationStepBusinessInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Information'**
+  String get registrationStepBusinessInfo;
+
+  /// No description provided for @registrationStepPrimaryAdministrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Administrator'**
+  String get registrationStepPrimaryAdministrator;
+
+  /// No description provided for @registrationStepSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get registrationStepSecurity;
+
+  /// No description provided for @registrationStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & Confirm'**
+  String get registrationStepReview;
+
+  /// No description provided for @registrationStepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String registrationStepLabel(int step, int total);
+
+  /// No description provided for @businessMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Mobile'**
+  String get businessMobile;
+
+  /// No description provided for @businessEmailOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Email (Optional)'**
+  String get businessEmailOptional;
+
+  /// No description provided for @businessAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Address'**
+  String get businessAddress;
+
+  /// No description provided for @country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get country;
+
+  /// No description provided for @businessLogoOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Logo (Optional)'**
+  String get businessLogoOptional;
+
+  /// No description provided for @addLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Logo'**
+  String get addLogo;
+
+  /// No description provided for @changeLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Logo'**
+  String get changeLogo;
+
+  /// No description provided for @businessTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Type'**
+  String get businessTypeLabel;
+
+  /// No description provided for @businessTypeFinanceCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance Company'**
+  String get businessTypeFinanceCompany;
+
+  /// No description provided for @businessTypeMoneyLending.
+  ///
+  /// In en, this message translates to:
+  /// **'Money Lending'**
+  String get businessTypeMoneyLending;
+
+  /// No description provided for @businessTypeChitFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Chit Fund'**
+  String get businessTypeChitFund;
+
+  /// No description provided for @businessTypeCollectionAgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection Agency'**
+  String get businessTypeCollectionAgency;
+
+  /// No description provided for @businessTypePartnershipFirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Partnership Firm'**
+  String get businessTypePartnershipFirm;
+
+  /// No description provided for @businessTypePrivateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Private Limited Company'**
+  String get businessTypePrivateLimited;
+
+  /// No description provided for @businessTypeLlp.
+  ///
+  /// In en, this message translates to:
+  /// **'LLP'**
+  String get businessTypeLlp;
+
+  /// No description provided for @businessTypeSoleProprietorship.
+  ///
+  /// In en, this message translates to:
+  /// **'Sole Proprietorship'**
+  String get businessTypeSoleProprietorship;
+
+  /// No description provided for @businessTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get businessTypeOther;
+
+  /// No description provided for @collectionFrequencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection Frequency'**
+  String get collectionFrequencyLabel;
+
+  /// No description provided for @collectionFrequencyDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get collectionFrequencyDaily;
+
+  /// No description provided for @collectionFrequencyWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get collectionFrequencyWeekly;
+
+  /// No description provided for @collectionFrequencyMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get collectionFrequencyMonthly;
+
+  /// No description provided for @workingDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Working Days'**
+  String get workingDaysLabel;
+
+  /// No description provided for @weekdayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekdayMon;
+
+  /// No description provided for @weekdayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get weekdayTue;
+
+  /// No description provided for @weekdayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekdayWed;
+
+  /// No description provided for @weekdayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get weekdayThu;
+
+  /// No description provided for @weekdayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekdayFri;
+
+  /// No description provided for @weekdaySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get weekdaySat;
+
+  /// No description provided for @weekdaySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get weekdaySun;
+
+  /// No description provided for @username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get username;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPassword;
+
+  /// No description provided for @createMpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Create MPIN'**
+  String get createMpin;
+
+  /// No description provided for @confirmMpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm MPIN'**
+  String get confirmMpin;
+
+  /// No description provided for @mpinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'4-digit PIN'**
+  String get mpinHint;
+
+  /// No description provided for @enableBiometricUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Biometric Unlock'**
+  String get enableBiometricUnlock;
+
+  /// No description provided for @securityStepExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your business data. Your MPIN unlocks the app quickly, and biometrics add an extra layer of security using your fingerprint or face.'**
+  String get securityStepExplanation;
+
+  /// No description provided for @reviewBusinessInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Information'**
+  String get reviewBusinessInformation;
+
+  /// No description provided for @reviewPrimaryAdministrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Administrator'**
+  String get reviewPrimaryAdministrator;
+
+  /// No description provided for @confirmRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Registration'**
+  String get confirmRegistration;
+
+  /// No description provided for @roleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get roleLabel;
+
+  /// No description provided for @roleSuperAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Super Admin'**
+  String get roleSuperAdmin;
+
+  /// No description provided for @rolePartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get rolePartner;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get roleManager;
+
+  /// No description provided for @roleCollector.
+  ///
+  /// In en, this message translates to:
+  /// **'Collector'**
+  String get roleCollector;
+
+  /// No description provided for @userManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'User Management'**
+  String get userManagement;
+
+  /// No description provided for @userManagementSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add partners, managers & collectors'**
+  String get userManagementSubtitle;
+
+  /// No description provided for @addUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Add User'**
+  String get addUser;
+
+  /// No description provided for @editUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit User'**
+  String get editUser;
+
+  /// No description provided for @searchUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search users'**
+  String get searchUsers;
+
+  /// No description provided for @noResultsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No results found'**
+  String get noResultsFound;
+
+  /// No description provided for @noUsersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No users added yet'**
+  String get noUsersYet;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPassword;
+
+  /// No description provided for @resetMpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset MPIN'**
+  String get resetMpin;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPassword;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New Password'**
+  String get confirmNewPassword;
+
+  /// No description provided for @newMpin.
+  ///
+  /// In en, this message translates to:
+  /// **'New MPIN'**
+  String get newMpin;
+
+  /// No description provided for @confirmNewMpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New MPIN'**
+  String get confirmNewMpin;
+
+  /// No description provided for @deactivateUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate User'**
+  String get deactivateUser;
+
+  /// No description provided for @reactivateUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate User'**
+  String get reactivateUser;
+
+  /// No description provided for @deactivateUserConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'This user will no longer be able to log in. You can reactivate them later.'**
+  String get deactivateUserConfirmation;
+
+  /// No description provided for @userSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'User saved successfully.'**
+  String get userSaved;
+
+  /// No description provided for @usernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This username is already taken.'**
+  String get usernameTaken;
+
+  /// No description provided for @saveUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Save User'**
+  String get saveUser;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get createAccount;
+
+  /// No description provided for @registrationSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Vasool OS'**
+  String get registrationSuccessTitle;
+
+  /// No description provided for @registrationSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your business has been successfully registered.'**
+  String get registrationSuccessMessage;
+
+  /// No description provided for @goToDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Dashboard'**
+  String get goToDashboard;
 }
 
 class _AppLocalizationsDelegate

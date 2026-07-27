@@ -25,6 +25,7 @@ final Provider<SettingsRepository> settingsRepositoryProvider =
     dataSource,
     apiService: ref.watch(settingsApiServiceProvider),
     connectivityService: ref.watch(connectivityServiceProvider),
+    appConfig: ref.watch(appConfigProvider),
   );
 });
 

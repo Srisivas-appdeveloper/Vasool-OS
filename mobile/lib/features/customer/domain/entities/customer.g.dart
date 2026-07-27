@@ -72,6 +72,11 @@ _Customer _$CustomerFromJson(Map<String, dynamic> json) => _Customer(
   deletedAt: json['deletedAt'] == null
       ? null
       : DateTime.parse(json['deletedAt'] as String),
+  collectionLocations:
+      (json['collectionLocations'] as List<dynamic>?)
+          ?.map((e) => CollectionLocation.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <CollectionLocation>[],
 );
 
 Map<String, dynamic> _$CustomerToJson(_Customer instance) => <String, dynamic>{
@@ -85,7 +90,7 @@ Map<String, dynamic> _$CustomerToJson(_Customer instance) => <String, dynamic>{
   'pinCode': instance.pinCode,
   'status': _$CustomerStatusEnumMap[instance.status]!,
   'notes': instance.notes,
-  'loan': instance.loan,
+  'loan': instance.loan.toJson(),
   'createdAt': instance.createdAt.toIso8601String(),
   'updatedAt': instance.updatedAt.toIso8601String(),
   'alternateNumber': instance.alternateNumber,
@@ -94,6 +99,8 @@ Map<String, dynamic> _$CustomerToJson(_Customer instance) => <String, dynamic>{
   'panNumber': instance.panNumber,
   'photoPath': instance.photoPath,
   'deletedAt': instance.deletedAt?.toIso8601String(),
+  'collectionLocations':
+      instance.collectionLocations.map((e) => e.toJson()).toList(),
 };
 
 const _$CustomerStatusEnumMap = {

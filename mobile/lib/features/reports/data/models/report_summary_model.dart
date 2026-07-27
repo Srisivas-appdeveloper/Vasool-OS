@@ -8,26 +8,33 @@ final class ReportSummaryModel {
   factory ReportSummaryModel.fromDomain(ReportSummary summary) =>
       ReportSummaryModel(summary);
 
-  factory ReportSummaryModel.fromJson(Map<String, Object?> json) =>
-      ReportSummaryModel(
-        ReportSummary(
-          totalCollections: (json['totalCollections'] as num?)?.toInt() ?? 0,
-          totalAmountCollectedMinor:
-              (json['totalAmountCollectedMinor'] as num?)?.toInt() ?? 0,
-          outstandingAmountMinor:
-              (json['outstandingAmountMinor'] as num?)?.toInt() ?? 0,
-          missedCollectionsCount:
-              (json['missedCollectionsCount'] as num?)?.toInt() ?? 0,
-          partialPaymentsCount:
-              (json['partialPaymentsCount'] as num?)?.toInt() ?? 0,
-          collectionSuccessRatePercent:
-              (json['collectionSuccessRatePercent'] as num?)?.toDouble() ?? 0,
-          activeCustomerCount:
-              (json['activeCustomerCount'] as num?)?.toInt() ?? 0,
-          inactiveCustomerCount:
-              (json['inactiveCustomerCount'] as num?)?.toInt() ?? 0,
-        ),
-      );
+  factory ReportSummaryModel.fromJson(Map<String, Object?> json) {
+    final Map<String, Object?> payload = (json['data'] is Map<String, Object?>)
+        ? json['data'] as Map<String, Object?>
+        : json;
+
+    return ReportSummaryModel(
+      ReportSummary(
+        totalCollections:
+            ((payload['totalCollections'] ?? payload['total_collections']) as num?)?.toInt() ?? 0,
+        totalAmountCollectedMinor:
+            ((payload['totalAmountCollectedMinor'] ?? payload['total_amount_collected_minor']) as num?)?.toInt() ?? 0,
+        outstandingAmountMinor:
+            ((payload['outstandingAmountMinor'] ?? payload['outstanding_amount_minor']) as num?)?.toInt() ?? 0,
+        missedCollectionsCount:
+            ((payload['missedCollectionsCount'] ?? payload['missed_collections_count']) as num?)?.toInt() ?? 0,
+        partialPaymentsCount:
+            ((payload['partialPaymentsCount'] ?? payload['partial_payments_count']) as num?)?.toInt() ?? 0,
+        collectionSuccessRatePercent:
+            ((payload['collectionSuccessRatePercent'] ?? payload['collection_success_rate_percent']) as num?)?.toDouble() ?? 0,
+        activeCustomerCount:
+            ((payload['activeCustomerCount'] ?? payload['active_customers']) as num?)?.toInt() ?? 0,
+        inactiveCustomerCount:
+            ((payload['inactiveCustomerCount'] ?? payload['inactive_customers']) as num?)?.toInt() ?? 0,
+      ),
+    );
+  }
+
 
   final ReportSummary summary;
 

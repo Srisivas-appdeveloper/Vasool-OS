@@ -39,7 +39,7 @@ final Provider<CustomerRepository> customerRepositoryProvider =
       return CustomerRepositoryImpl(
         local: ref.watch(customerLocalDataSourceProvider),
         syncQueue: ref.watch(syncQueueProvider),
-        syncEngine: ref.watch(syncEngineProvider),
+        syncEngine: ref.watch(gatedSyncEngineProvider),
         logger: ref.watch(appLoggerProvider),
         uuidGenerator: ref.watch(customerUuidGeneratorProvider),
         businessId: ref.watch(customerBusinessIdProvider),

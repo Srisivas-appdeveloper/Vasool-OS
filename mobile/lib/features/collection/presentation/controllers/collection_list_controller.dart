@@ -7,7 +7,23 @@ import 'package:vasool_os/features/collection/domain/entities/collection_query.d
 import 'package:vasool_os/features/collection/presentation/controllers/collection_calendar_controller.dart';
 import 'package:vasool_os/features/collection/presentation/providers/collection_providers.dart';
 
-enum CollectionListKind { today, pending, history, calendar, offline }
+enum CollectionListKind {
+  today,
+  pending,
+  history,
+  calendar,
+  offline,
+  todayPending,
+  todayCollected,
+  todaySkipped,
+}
+
+bool _isTodayScoped(CollectionListKind kind) =>
+    kind == CollectionListKind.today ||
+    kind == CollectionListKind.calendar ||
+    kind == CollectionListKind.todayPending ||
+    kind == CollectionListKind.todayCollected ||
+    kind == CollectionListKind.todaySkipped;
 
 final collectionListControllerProvider =
     AsyncNotifierProvider.family<
@@ -69,8 +85,7 @@ final class CollectionListController
   Future<CollectionListState> build() async {
     ref.onDispose(() => _searchDebounce?.cancel());
     final CollectionQuery query = _initialQuery();
-    if (kind == CollectionListKind.today ||
-        kind == CollectionListKind.calendar) {
+    if (_isTodayScoped(kind)) {
       await ref.read(ensureScheduledCollectionsProvider).call(query.startDate!);
     }
     return _load(query);
@@ -118,8 +133,7 @@ final class CollectionListController
   Future<void> refresh() async {
     final CollectionQuery query = (state.value?.query ?? _initialQuery())
         .copyWith(page: 1);
-    if (kind == CollectionListKind.today ||
-        kind == CollectionListKind.calendar) {
+    if (_isTodayScoped(kind)) {
       await ref.read(ensureScheduledCollectionsProvider).call(query.startDate!);
     }
     await _reload(query);
@@ -175,6 +189,23 @@ final class CollectionListController
           },
         ),
         sort: CollectionSort.scheduledDescending,
+      ),
+      CollectionListKind.todayPending => CollectionQuery(
+        startDate: today,
+        endDate: today,
+        filter: const CollectionFilter(
+          statuses: <PaymentStatus>{PaymentStatus.pending, PaymentStatus.partial},
+        ),
+      ),
+      CollectionListKind.todayCollected => CollectionQuery(
+        startDate: today,
+        endDate: today,
+        filter: const CollectionFilter(statuses: <PaymentStatus>{PaymentStatus.paid}),
+      ),
+      CollectionListKind.todaySkipped => CollectionQuery(
+        startDate: today,
+        endDate: today,
+        filter: const CollectionFilter(statuses: <PaymentStatus>{PaymentStatus.missed}),
       ),
     };
   }

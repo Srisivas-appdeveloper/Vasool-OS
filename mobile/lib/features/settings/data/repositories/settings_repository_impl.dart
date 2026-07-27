@@ -1,4 +1,5 @@
 // ignore_for_file: prefer_initializing_formals
+import 'package:vasool_os/core/config/app_config.dart';
 import 'package:vasool_os/core/network/network_exceptions.dart';
 import 'package:vasool_os/core/services/api/settings_api_service.dart';
 import 'package:vasool_os/core/services/connectivity_service.dart';
@@ -12,14 +13,24 @@ import 'package:vasool_os/features/settings/domain/entities/security_settings.da
 import 'package:vasool_os/features/settings/domain/entities/user_profile.dart';
 import 'package:vasool_os/features/settings/domain/repositories/settings_repository.dart';
 
+/// Local-first: every read/write is served from [SettingsLocalDataSource]
+/// first, and the app is fully usable offline. The optional API/connectivity
+/// dependencies only matter when [AppConfig.shouldSyncWithBackend] is true
+/// — see [_isOnline], the single gate every remote call sits behind. That
+/// flag is off by default at this product stage (the backend has no real
+/// database yet), so no request is ever attempted, retried, or logged;
+/// flipping it back on later needs no change to this repository's shape.
 class SettingsRepositoryImpl implements SettingsRepository {
   const SettingsRepositoryImpl(
     this._localDataSource, {
     SettingsApiService? apiService,
     ConnectivityService? connectivityService,
+    AppConfig? appConfig,
   })  : _apiService = apiService,
-        _connectivityService = connectivityService;
+        _connectivityService = connectivityService,
+        _appConfig = appConfig;
 
+  final AppConfig? _appConfig;
   final SettingsApiService? _apiService;
   final ConnectivityService? _connectivityService;
   final SettingsLocalDataSource _localDataSource;
@@ -111,6 +122,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
   Future<List<FaqItem>> getFaqItems() => _localDataSource.getFaqItems();
 
   Future<bool> _isOnline() async {
+    if (_appConfig?.shouldSyncWithBackend != true) {
+      return false;
+    }
     final ConnectivityService? conn = _connectivityService;
     if (conn == null) {
       return false;

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vasool_os/core/router/app_routes.dart';
+import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
 import 'package:vasool_os/features/settings/domain/entities/user_profile.dart';
 import 'package:vasool_os/features/settings/presentation/controllers/profile_controller.dart';
 import 'package:vasool_os/features/settings/presentation/widgets/logout_button.dart';
 import 'package:vasool_os/features/settings/presentation/widgets/profile_header.dart';
 import 'package:vasool_os/features/settings/presentation/widgets/settings_section.dart';
 import 'package:vasool_os/features/settings/presentation/widgets/settings_tile.dart';
+import 'package:vasool_os/features/users/domain/entities/user_role.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
 
 class SettingsHomePage extends ConsumerWidget {
@@ -17,6 +19,17 @@ class SettingsHomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final profileAsync = ref.watch(profileControllerProvider);
+    final List<String> currentRoles =
+        ref.watch(authenticationControllerProvider).value?.user.roles ??
+        const <String>[];
+    final bool canManageUsers = currentRoles.any(
+      (String roleName) => UserRole.values
+          .firstWhere(
+            (UserRole role) => role.name == roleName,
+            orElse: () => UserRole.collector,
+          )
+          .hasPermission(Permission.addUsers),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -56,6 +69,13 @@ class SettingsHomePage extends ConsumerWidget {
                   subtitle: 'Business GST, address, currency & branches',
                   onTap: () => context.push(AppRoutes.settingsBusiness),
                 ),
+                if (canManageUsers)
+                  SettingsTile(
+                    leading: const Icon(Icons.group_outlined),
+                    title: strings.userManagement,
+                    subtitle: strings.userManagementSubtitle,
+                    onTap: () => context.push(AppRoutes.settingsUsers),
+                  ),
               ],
             ),
             SettingsSection(

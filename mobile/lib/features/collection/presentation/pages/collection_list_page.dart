@@ -10,7 +10,6 @@ import 'package:vasool_os/features/collection/domain/entities/collection_query.d
 import 'package:vasool_os/features/collection/domain/entities/payment_input.dart';
 import 'package:vasool_os/features/collection/presentation/controllers/collection_action_controller.dart';
 import 'package:vasool_os/features/collection/presentation/controllers/collection_list_controller.dart';
-import 'package:vasool_os/features/collection/presentation/widgets/collection_card.dart';
 import 'package:vasool_os/features/collection/presentation/widgets/collection_filter_sheet.dart';
 import 'package:vasool_os/features/collection/presentation/widgets/collection_states.dart';
 import 'package:vasool_os/features/collection/presentation/widgets/offline_banner.dart';
@@ -223,11 +222,11 @@ class _CollectionRow extends ConsumerWidget {
     final currency = ref.watch(currencyFormatterProvider);
     final String locale = Localizations.localeOf(context).toLanguageTag();
     String money(int minor) => currency.format(minor / 100, locale: locale);
-    return CollectionCard(
-      collection: collection,
-      customerName: customer.value?.fullName ?? strings.customers,
-      dueAmount: money(collection.dueAmountMinor),
-      remainingAmount: money(collection.remainingAmountMinor),
+    return AppCollectionCard(
+      title: customer.value?.fullName ?? strings.customers,
+      amount: money(collection.dueAmountMinor),
+      status: _statusLabel(collection.status, strings),
+      subtitle: collection.collectionCode,
       onTap: () => context.push(AppRoutes.collectionDetails(collection.id)),
       trailing: collection.isActionable
           ? QuickPaymentButton(onPressed: () => _quickPay(context, ref))
@@ -242,6 +241,14 @@ class _CollectionRow extends ConsumerWidget {
           : null,
     );
   }
+
+  String _statusLabel(PaymentStatus status, AppLocalizations strings) => switch (status) {
+    PaymentStatus.paid => strings.paid,
+    PaymentStatus.partial => strings.partial,
+    PaymentStatus.missed => strings.missedCollections,
+    PaymentStatus.cancelled => strings.cancel,
+    PaymentStatus.pending => strings.pending,
+  };
 
   Future<void> _quickPay(BuildContext context, WidgetRef ref) async {
     final strings = AppLocalizations.of(context);

@@ -20,7 +20,7 @@ class DashboardController extends AsyncNotifier<DashboardData> {
     // Listen to connectivity changes: auto-refresh when coming online
     _connectivitySub = connectivity.changes.listen((status) {
       if (status.name == 'online') {
-        unawaited(refreshDashboard(silent: true));
+        Future.microtask(() => refreshDashboard(silent: true));
       }
     });
 

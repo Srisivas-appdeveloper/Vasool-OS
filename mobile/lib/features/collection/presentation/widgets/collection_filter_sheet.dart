@@ -20,12 +20,14 @@ class CollectionFilterSheet extends StatefulWidget {
 class _CollectionFilterSheetState extends State<CollectionFilterSheet> {
   late Set<PaymentStatus> _statuses;
   late CollectionSort _sort;
+  late bool _overdueOnly;
 
   @override
   void initState() {
     super.initState();
     _statuses = <PaymentStatus>{...widget.initialFilter.statuses};
     _sort = widget.initialSort;
+    _overdueOnly = widget.initialFilter.overdueOnly;
   }
 
   @override
@@ -58,6 +60,14 @@ class _CollectionFilterSheetState extends State<CollectionFilterSheet> {
                   ),
                 )
                 .toList(growable: false),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Overdue only'),
+            subtitle: const Text('Scheduled before today and still pending'),
+            value: _overdueOnly,
+            onChanged: (bool value) => setState(() => _overdueOnly = value),
           ),
           const SizedBox(height: AppSpacing.md),
           DropdownButtonFormField<CollectionSort>(
@@ -93,9 +103,13 @@ class _CollectionFilterSheetState extends State<CollectionFilterSheet> {
               ),
               const Spacer(),
               FilledButton(
-                onPressed: () => Navigator.of(
-                  context,
-                ).pop((CollectionFilter(statuses: _statuses), _sort)),
+                onPressed: () => Navigator.of(context).pop((
+                  CollectionFilter(
+                    statuses: _statuses,
+                    overdueOnly: _overdueOnly,
+                  ),
+                  _sort,
+                )),
                 child: const Text('Apply'),
               ),
             ],

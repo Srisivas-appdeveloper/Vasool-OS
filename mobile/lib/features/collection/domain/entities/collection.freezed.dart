@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Collection {
 
- String get id; String get collectionCode; String get customerId; DateTime get scheduledDate; int get dueAmountMinor; int get paidAmountMinor; int get remainingAmountMinor; PaymentStatus get status; PaymentMethod get paymentMethod; String get collectorId; String get notes; CollectionSyncStatus get syncStatus; DateTime get createdAt; DateTime get updatedAt; DateTime? get paymentDate; double? get latitude; double? get longitude; String? get lastSyncError; int get syncAttemptCount;
+ String get id; String get collectionCode; String get customerId; DateTime get scheduledDate; int get dueAmountMinor; int get paidAmountMinor; int get remainingAmountMinor; PaymentStatus get status; PaymentMethod get paymentMethod; String get collectorId; String get notes; CollectionSyncStatus get syncStatus; DateTime get createdAt; DateTime get updatedAt; DateTime? get paymentDate; double? get latitude; double? get longitude; String? get lastSyncError; int get syncAttemptCount; CollectionSkipReason? get skipReason;
 /// Create a copy of Collection
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $CollectionCopyWith<Collection> get copyWith => _$CollectionCopyWithImpl<Collect
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Collection&&(identical(other.id, id) || other.id == id)&&(identical(other.collectionCode, collectionCode) || other.collectionCode == collectionCode)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.dueAmountMinor, dueAmountMinor) || other.dueAmountMinor == dueAmountMinor)&&(identical(other.paidAmountMinor, paidAmountMinor) || other.paidAmountMinor == paidAmountMinor)&&(identical(other.remainingAmountMinor, remainingAmountMinor) || other.remainingAmountMinor == remainingAmountMinor)&&(identical(other.status, status) || other.status == status)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.collectorId, collectorId) || other.collectorId == collectorId)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.syncStatus, syncStatus) || other.syncStatus == syncStatus)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.paymentDate, paymentDate) || other.paymentDate == paymentDate)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.lastSyncError, lastSyncError) || other.lastSyncError == lastSyncError)&&(identical(other.syncAttemptCount, syncAttemptCount) || other.syncAttemptCount == syncAttemptCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Collection&&(identical(other.id, id) || other.id == id)&&(identical(other.collectionCode, collectionCode) || other.collectionCode == collectionCode)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.dueAmountMinor, dueAmountMinor) || other.dueAmountMinor == dueAmountMinor)&&(identical(other.paidAmountMinor, paidAmountMinor) || other.paidAmountMinor == paidAmountMinor)&&(identical(other.remainingAmountMinor, remainingAmountMinor) || other.remainingAmountMinor == remainingAmountMinor)&&(identical(other.status, status) || other.status == status)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.collectorId, collectorId) || other.collectorId == collectorId)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.syncStatus, syncStatus) || other.syncStatus == syncStatus)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.paymentDate, paymentDate) || other.paymentDate == paymentDate)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.lastSyncError, lastSyncError) || other.lastSyncError == lastSyncError)&&(identical(other.syncAttemptCount, syncAttemptCount) || other.syncAttemptCount == syncAttemptCount)&&(identical(other.skipReason, skipReason) || other.skipReason == skipReason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,collectionCode,customerId,scheduledDate,dueAmountMinor,paidAmountMinor,remainingAmountMinor,status,paymentMethod,collectorId,notes,syncStatus,createdAt,updatedAt,paymentDate,latitude,longitude,lastSyncError,syncAttemptCount]);
+int get hashCode => Object.hashAll([runtimeType,id,collectionCode,customerId,scheduledDate,dueAmountMinor,paidAmountMinor,remainingAmountMinor,status,paymentMethod,collectorId,notes,syncStatus,createdAt,updatedAt,paymentDate,latitude,longitude,lastSyncError,syncAttemptCount,skipReason]);
 
 @override
 String toString() {
-  return 'Collection(id: $id, collectionCode: $collectionCode, customerId: $customerId, scheduledDate: $scheduledDate, dueAmountMinor: $dueAmountMinor, paidAmountMinor: $paidAmountMinor, remainingAmountMinor: $remainingAmountMinor, status: $status, paymentMethod: $paymentMethod, collectorId: $collectorId, notes: $notes, syncStatus: $syncStatus, createdAt: $createdAt, updatedAt: $updatedAt, paymentDate: $paymentDate, latitude: $latitude, longitude: $longitude, lastSyncError: $lastSyncError, syncAttemptCount: $syncAttemptCount)';
+  return 'Collection(id: $id, collectionCode: $collectionCode, customerId: $customerId, scheduledDate: $scheduledDate, dueAmountMinor: $dueAmountMinor, paidAmountMinor: $paidAmountMinor, remainingAmountMinor: $remainingAmountMinor, status: $status, paymentMethod: $paymentMethod, collectorId: $collectorId, notes: $notes, syncStatus: $syncStatus, createdAt: $createdAt, updatedAt: $updatedAt, paymentDate: $paymentDate, latitude: $latitude, longitude: $longitude, lastSyncError: $lastSyncError, syncAttemptCount: $syncAttemptCount, skipReason: $skipReason)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $CollectionCopyWith<$Res>  {
   factory $CollectionCopyWith(Collection value, $Res Function(Collection) _then) = _$CollectionCopyWithImpl;
 @useResult
 $Res call({
- String id, String collectionCode, String customerId, DateTime scheduledDate, int dueAmountMinor, int paidAmountMinor, int remainingAmountMinor, PaymentStatus status, PaymentMethod paymentMethod, String collectorId, String notes, CollectionSyncStatus syncStatus, DateTime createdAt, DateTime updatedAt, DateTime? paymentDate, double? latitude, double? longitude, String? lastSyncError, int syncAttemptCount
+ String id, String collectionCode, String customerId, DateTime scheduledDate, int dueAmountMinor, int paidAmountMinor, int remainingAmountMinor, PaymentStatus status, PaymentMethod paymentMethod, String collectorId, String notes, CollectionSyncStatus syncStatus, DateTime createdAt, DateTime updatedAt, DateTime? paymentDate, double? latitude, double? longitude, String? lastSyncError, int syncAttemptCount, CollectionSkipReason? skipReason
 });
 
 
@@ -65,7 +65,7 @@ class _$CollectionCopyWithImpl<$Res>
 
 /// Create a copy of Collection
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? collectionCode = null,Object? customerId = null,Object? scheduledDate = null,Object? dueAmountMinor = null,Object? paidAmountMinor = null,Object? remainingAmountMinor = null,Object? status = null,Object? paymentMethod = null,Object? collectorId = null,Object? notes = null,Object? syncStatus = null,Object? createdAt = null,Object? updatedAt = null,Object? paymentDate = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? lastSyncError = freezed,Object? syncAttemptCount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? collectionCode = null,Object? customerId = null,Object? scheduledDate = null,Object? dueAmountMinor = null,Object? paidAmountMinor = null,Object? remainingAmountMinor = null,Object? status = null,Object? paymentMethod = null,Object? collectorId = null,Object? notes = null,Object? syncStatus = null,Object? createdAt = null,Object? updatedAt = null,Object? paymentDate = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? lastSyncError = freezed,Object? syncAttemptCount = null,Object? skipReason = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,collectionCode: null == collectionCode ? _self.collectionCode : collectionCode // ignore: cast_nullable_to_non_nullable
@@ -86,7 +86,8 @@ as DateTime?,latitude: freezed == latitude ? _self.latitude : latitude // ignore
 as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
 as double?,lastSyncError: freezed == lastSyncError ? _self.lastSyncError : lastSyncError // ignore: cast_nullable_to_non_nullable
 as String?,syncAttemptCount: null == syncAttemptCount ? _self.syncAttemptCount : syncAttemptCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,skipReason: freezed == skipReason ? _self.skipReason : skipReason // ignore: cast_nullable_to_non_nullable
+as CollectionSkipReason?,
   ));
 }
 
@@ -171,10 +172,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String collectionCode,  String customerId,  DateTime scheduledDate,  int dueAmountMinor,  int paidAmountMinor,  int remainingAmountMinor,  PaymentStatus status,  PaymentMethod paymentMethod,  String collectorId,  String notes,  CollectionSyncStatus syncStatus,  DateTime createdAt,  DateTime updatedAt,  DateTime? paymentDate,  double? latitude,  double? longitude,  String? lastSyncError,  int syncAttemptCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String collectionCode,  String customerId,  DateTime scheduledDate,  int dueAmountMinor,  int paidAmountMinor,  int remainingAmountMinor,  PaymentStatus status,  PaymentMethod paymentMethod,  String collectorId,  String notes,  CollectionSyncStatus syncStatus,  DateTime createdAt,  DateTime updatedAt,  DateTime? paymentDate,  double? latitude,  double? longitude,  String? lastSyncError,  int syncAttemptCount,  CollectionSkipReason? skipReason)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Collection() when $default != null:
-return $default(_that.id,_that.collectionCode,_that.customerId,_that.scheduledDate,_that.dueAmountMinor,_that.paidAmountMinor,_that.remainingAmountMinor,_that.status,_that.paymentMethod,_that.collectorId,_that.notes,_that.syncStatus,_that.createdAt,_that.updatedAt,_that.paymentDate,_that.latitude,_that.longitude,_that.lastSyncError,_that.syncAttemptCount);case _:
+return $default(_that.id,_that.collectionCode,_that.customerId,_that.scheduledDate,_that.dueAmountMinor,_that.paidAmountMinor,_that.remainingAmountMinor,_that.status,_that.paymentMethod,_that.collectorId,_that.notes,_that.syncStatus,_that.createdAt,_that.updatedAt,_that.paymentDate,_that.latitude,_that.longitude,_that.lastSyncError,_that.syncAttemptCount,_that.skipReason);case _:
   return orElse();
 
 }
@@ -192,10 +193,10 @@ return $default(_that.id,_that.collectionCode,_that.customerId,_that.scheduledDa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String collectionCode,  String customerId,  DateTime scheduledDate,  int dueAmountMinor,  int paidAmountMinor,  int remainingAmountMinor,  PaymentStatus status,  PaymentMethod paymentMethod,  String collectorId,  String notes,  CollectionSyncStatus syncStatus,  DateTime createdAt,  DateTime updatedAt,  DateTime? paymentDate,  double? latitude,  double? longitude,  String? lastSyncError,  int syncAttemptCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String collectionCode,  String customerId,  DateTime scheduledDate,  int dueAmountMinor,  int paidAmountMinor,  int remainingAmountMinor,  PaymentStatus status,  PaymentMethod paymentMethod,  String collectorId,  String notes,  CollectionSyncStatus syncStatus,  DateTime createdAt,  DateTime updatedAt,  DateTime? paymentDate,  double? latitude,  double? longitude,  String? lastSyncError,  int syncAttemptCount,  CollectionSkipReason? skipReason)  $default,) {final _that = this;
 switch (_that) {
 case _Collection():
-return $default(_that.id,_that.collectionCode,_that.customerId,_that.scheduledDate,_that.dueAmountMinor,_that.paidAmountMinor,_that.remainingAmountMinor,_that.status,_that.paymentMethod,_that.collectorId,_that.notes,_that.syncStatus,_that.createdAt,_that.updatedAt,_that.paymentDate,_that.latitude,_that.longitude,_that.lastSyncError,_that.syncAttemptCount);case _:
+return $default(_that.id,_that.collectionCode,_that.customerId,_that.scheduledDate,_that.dueAmountMinor,_that.paidAmountMinor,_that.remainingAmountMinor,_that.status,_that.paymentMethod,_that.collectorId,_that.notes,_that.syncStatus,_that.createdAt,_that.updatedAt,_that.paymentDate,_that.latitude,_that.longitude,_that.lastSyncError,_that.syncAttemptCount,_that.skipReason);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +213,10 @@ return $default(_that.id,_that.collectionCode,_that.customerId,_that.scheduledDa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String collectionCode,  String customerId,  DateTime scheduledDate,  int dueAmountMinor,  int paidAmountMinor,  int remainingAmountMinor,  PaymentStatus status,  PaymentMethod paymentMethod,  String collectorId,  String notes,  CollectionSyncStatus syncStatus,  DateTime createdAt,  DateTime updatedAt,  DateTime? paymentDate,  double? latitude,  double? longitude,  String? lastSyncError,  int syncAttemptCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String collectionCode,  String customerId,  DateTime scheduledDate,  int dueAmountMinor,  int paidAmountMinor,  int remainingAmountMinor,  PaymentStatus status,  PaymentMethod paymentMethod,  String collectorId,  String notes,  CollectionSyncStatus syncStatus,  DateTime createdAt,  DateTime updatedAt,  DateTime? paymentDate,  double? latitude,  double? longitude,  String? lastSyncError,  int syncAttemptCount,  CollectionSkipReason? skipReason)?  $default,) {final _that = this;
 switch (_that) {
 case _Collection() when $default != null:
-return $default(_that.id,_that.collectionCode,_that.customerId,_that.scheduledDate,_that.dueAmountMinor,_that.paidAmountMinor,_that.remainingAmountMinor,_that.status,_that.paymentMethod,_that.collectorId,_that.notes,_that.syncStatus,_that.createdAt,_that.updatedAt,_that.paymentDate,_that.latitude,_that.longitude,_that.lastSyncError,_that.syncAttemptCount);case _:
+return $default(_that.id,_that.collectionCode,_that.customerId,_that.scheduledDate,_that.dueAmountMinor,_that.paidAmountMinor,_that.remainingAmountMinor,_that.status,_that.paymentMethod,_that.collectorId,_that.notes,_that.syncStatus,_that.createdAt,_that.updatedAt,_that.paymentDate,_that.latitude,_that.longitude,_that.lastSyncError,_that.syncAttemptCount,_that.skipReason);case _:
   return null;
 
 }
@@ -227,7 +228,7 @@ return $default(_that.id,_that.collectionCode,_that.customerId,_that.scheduledDa
 @JsonSerializable()
 
 class _Collection extends Collection {
-  const _Collection({required this.id, required this.collectionCode, required this.customerId, required this.scheduledDate, required this.dueAmountMinor, required this.paidAmountMinor, required this.remainingAmountMinor, required this.status, required this.paymentMethod, required this.collectorId, required this.notes, required this.syncStatus, required this.createdAt, required this.updatedAt, this.paymentDate, this.latitude, this.longitude, this.lastSyncError, this.syncAttemptCount = 0}): super._();
+  const _Collection({required this.id, required this.collectionCode, required this.customerId, required this.scheduledDate, required this.dueAmountMinor, required this.paidAmountMinor, required this.remainingAmountMinor, required this.status, required this.paymentMethod, required this.collectorId, required this.notes, required this.syncStatus, required this.createdAt, required this.updatedAt, this.paymentDate, this.latitude, this.longitude, this.lastSyncError, this.syncAttemptCount = 0, this.skipReason}): super._();
   factory _Collection.fromJson(Map<String, dynamic> json) => _$CollectionFromJson(json);
 
 @override final  String id;
@@ -249,6 +250,7 @@ class _Collection extends Collection {
 @override final  double? longitude;
 @override final  String? lastSyncError;
 @override@JsonKey() final  int syncAttemptCount;
+@override final  CollectionSkipReason? skipReason;
 
 /// Create a copy of Collection
 /// with the given fields replaced by the non-null parameter values.
@@ -263,16 +265,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Collection&&(identical(other.id, id) || other.id == id)&&(identical(other.collectionCode, collectionCode) || other.collectionCode == collectionCode)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.dueAmountMinor, dueAmountMinor) || other.dueAmountMinor == dueAmountMinor)&&(identical(other.paidAmountMinor, paidAmountMinor) || other.paidAmountMinor == paidAmountMinor)&&(identical(other.remainingAmountMinor, remainingAmountMinor) || other.remainingAmountMinor == remainingAmountMinor)&&(identical(other.status, status) || other.status == status)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.collectorId, collectorId) || other.collectorId == collectorId)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.syncStatus, syncStatus) || other.syncStatus == syncStatus)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.paymentDate, paymentDate) || other.paymentDate == paymentDate)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.lastSyncError, lastSyncError) || other.lastSyncError == lastSyncError)&&(identical(other.syncAttemptCount, syncAttemptCount) || other.syncAttemptCount == syncAttemptCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Collection&&(identical(other.id, id) || other.id == id)&&(identical(other.collectionCode, collectionCode) || other.collectionCode == collectionCode)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.dueAmountMinor, dueAmountMinor) || other.dueAmountMinor == dueAmountMinor)&&(identical(other.paidAmountMinor, paidAmountMinor) || other.paidAmountMinor == paidAmountMinor)&&(identical(other.remainingAmountMinor, remainingAmountMinor) || other.remainingAmountMinor == remainingAmountMinor)&&(identical(other.status, status) || other.status == status)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.collectorId, collectorId) || other.collectorId == collectorId)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.syncStatus, syncStatus) || other.syncStatus == syncStatus)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.paymentDate, paymentDate) || other.paymentDate == paymentDate)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.lastSyncError, lastSyncError) || other.lastSyncError == lastSyncError)&&(identical(other.syncAttemptCount, syncAttemptCount) || other.syncAttemptCount == syncAttemptCount)&&(identical(other.skipReason, skipReason) || other.skipReason == skipReason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,collectionCode,customerId,scheduledDate,dueAmountMinor,paidAmountMinor,remainingAmountMinor,status,paymentMethod,collectorId,notes,syncStatus,createdAt,updatedAt,paymentDate,latitude,longitude,lastSyncError,syncAttemptCount]);
+int get hashCode => Object.hashAll([runtimeType,id,collectionCode,customerId,scheduledDate,dueAmountMinor,paidAmountMinor,remainingAmountMinor,status,paymentMethod,collectorId,notes,syncStatus,createdAt,updatedAt,paymentDate,latitude,longitude,lastSyncError,syncAttemptCount,skipReason]);
 
 @override
 String toString() {
-  return 'Collection(id: $id, collectionCode: $collectionCode, customerId: $customerId, scheduledDate: $scheduledDate, dueAmountMinor: $dueAmountMinor, paidAmountMinor: $paidAmountMinor, remainingAmountMinor: $remainingAmountMinor, status: $status, paymentMethod: $paymentMethod, collectorId: $collectorId, notes: $notes, syncStatus: $syncStatus, createdAt: $createdAt, updatedAt: $updatedAt, paymentDate: $paymentDate, latitude: $latitude, longitude: $longitude, lastSyncError: $lastSyncError, syncAttemptCount: $syncAttemptCount)';
+  return 'Collection(id: $id, collectionCode: $collectionCode, customerId: $customerId, scheduledDate: $scheduledDate, dueAmountMinor: $dueAmountMinor, paidAmountMinor: $paidAmountMinor, remainingAmountMinor: $remainingAmountMinor, status: $status, paymentMethod: $paymentMethod, collectorId: $collectorId, notes: $notes, syncStatus: $syncStatus, createdAt: $createdAt, updatedAt: $updatedAt, paymentDate: $paymentDate, latitude: $latitude, longitude: $longitude, lastSyncError: $lastSyncError, syncAttemptCount: $syncAttemptCount, skipReason: $skipReason)';
 }
 
 
@@ -283,7 +285,7 @@ abstract mixin class _$CollectionCopyWith<$Res> implements $CollectionCopyWith<$
   factory _$CollectionCopyWith(_Collection value, $Res Function(_Collection) _then) = __$CollectionCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String collectionCode, String customerId, DateTime scheduledDate, int dueAmountMinor, int paidAmountMinor, int remainingAmountMinor, PaymentStatus status, PaymentMethod paymentMethod, String collectorId, String notes, CollectionSyncStatus syncStatus, DateTime createdAt, DateTime updatedAt, DateTime? paymentDate, double? latitude, double? longitude, String? lastSyncError, int syncAttemptCount
+ String id, String collectionCode, String customerId, DateTime scheduledDate, int dueAmountMinor, int paidAmountMinor, int remainingAmountMinor, PaymentStatus status, PaymentMethod paymentMethod, String collectorId, String notes, CollectionSyncStatus syncStatus, DateTime createdAt, DateTime updatedAt, DateTime? paymentDate, double? latitude, double? longitude, String? lastSyncError, int syncAttemptCount, CollectionSkipReason? skipReason
 });
 
 
@@ -300,7 +302,7 @@ class __$CollectionCopyWithImpl<$Res>
 
 /// Create a copy of Collection
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? collectionCode = null,Object? customerId = null,Object? scheduledDate = null,Object? dueAmountMinor = null,Object? paidAmountMinor = null,Object? remainingAmountMinor = null,Object? status = null,Object? paymentMethod = null,Object? collectorId = null,Object? notes = null,Object? syncStatus = null,Object? createdAt = null,Object? updatedAt = null,Object? paymentDate = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? lastSyncError = freezed,Object? syncAttemptCount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? collectionCode = null,Object? customerId = null,Object? scheduledDate = null,Object? dueAmountMinor = null,Object? paidAmountMinor = null,Object? remainingAmountMinor = null,Object? status = null,Object? paymentMethod = null,Object? collectorId = null,Object? notes = null,Object? syncStatus = null,Object? createdAt = null,Object? updatedAt = null,Object? paymentDate = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? lastSyncError = freezed,Object? syncAttemptCount = null,Object? skipReason = freezed,}) {
   return _then(_Collection(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,collectionCode: null == collectionCode ? _self.collectionCode : collectionCode // ignore: cast_nullable_to_non_nullable
@@ -321,7 +323,8 @@ as DateTime?,latitude: freezed == latitude ? _self.latitude : latitude // ignore
 as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
 as double?,lastSyncError: freezed == lastSyncError ? _self.lastSyncError : lastSyncError // ignore: cast_nullable_to_non_nullable
 as String?,syncAttemptCount: null == syncAttemptCount ? _self.syncAttemptCount : syncAttemptCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,skipReason: freezed == skipReason ? _self.skipReason : skipReason // ignore: cast_nullable_to_non_nullable
+as CollectionSkipReason?,
   ));
 }
 

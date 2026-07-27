@@ -30,167 +30,215 @@ class DashboardSummaryCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final int crossAxisCount = constraints.maxWidth >= 900
-            ? 4
-            : constraints.maxWidth >= 600
-                ? 3
-                : 2;
+    final double totalTargetToday = todayCollected + todayPending;
+    final double progress = totalTargetToday > 0
+        ? (todayCollected / totalTargetToday).clamp(0.0, 1.0)
+        : 0.0;
 
-        return GridView.count(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: crossAxisCount,
-          mainAxisSpacing: AppSpacing.sm,
-          crossAxisSpacing: AppSpacing.sm,
-          childAspectRatio: 1.6,
-          children: [
-            _SummaryCard(
-              title: l10n.todayCollections,
-              value: '₹${todayCollected.toStringAsFixed(0)}',
-              icon: Icons.payments_outlined,
-              iconColor: colorScheme.primary,
-              backgroundColor: colorScheme.primaryContainer.withValues(alpha: 0.4),
-              onTap: () => onTapCard?.call('today'),
-            ),
-            _SummaryCard(
-              title: l10n.todayPending,
-              value: '₹${todayPending.toStringAsFixed(0)}',
-              icon: Icons.pending_actions_outlined,
-              iconColor: colorScheme.error,
-              backgroundColor: colorScheme.errorContainer.withValues(alpha: 0.4),
-              onTap: () => onTapCard?.call('pending'),
-            ),
-            _SummaryCard(
-              title: l10n.totalCustomers,
-              value: '$totalCustomers',
-              icon: Icons.people_alt_outlined,
-              iconColor: colorScheme.tertiary,
-              backgroundColor: colorScheme.tertiaryContainer.withValues(alpha: 0.4),
-              onTap: () => onTapCard?.call('customers'),
-            ),
-            _SummaryCard(
-              title: l10n.outstanding,
-              value: '₹${outstandingAmount.toStringAsFixed(0)}',
-              icon: Icons.account_balance_wallet_outlined,
-              iconColor: Colors.orange,
-              backgroundColor: Colors.orange.withValues(alpha: 0.15),
-              onTap: () => onTapCard?.call('outstanding'),
-            ),
-            _SummaryCard(
-              title: l10n.collectionsThisMonth,
-              value: '₹${collectionsThisMonth.toStringAsFixed(0)}',
-              icon: Icons.calendar_month_outlined,
-              iconColor: Colors.teal,
-              backgroundColor: Colors.teal.withValues(alpha: 0.15),
-              onTap: () => onTapCard?.call('monthly'),
-            ),
-            _SummaryCard(
-              title: l10n.successRate,
-              value: '${successRate.toStringAsFixed(1)}%',
-              icon: Icons.trending_up_rounded,
-              iconColor: Colors.green,
-              backgroundColor: Colors.green.withValues(alpha: 0.15),
-              onTap: () => onTapCard?.call('success_rate'),
-            ),
-            _SummaryCard(
-              title: l10n.activeLoans,
-              value: '$activeLoans',
-              icon: Icons.article_outlined,
-              iconColor: colorScheme.secondary,
-              backgroundColor: colorScheme.secondaryContainer.withValues(alpha: 0.4),
-              onTap: () => onTapCard?.call('active_loans'),
-            ),
-            _SummaryCard(
-              title: l10n.completedLoans,
-              value: '$completedLoans',
-              icon: Icons.task_alt_outlined,
-              iconColor: Colors.blueGrey,
-              backgroundColor: Colors.blueGrey.withValues(alpha: 0.15),
-              onTap: () => onTapCard?.call('completed_loans'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.title,
-    required this.value,
-    required this.icon,
-    required this.iconColor,
-    required this.backgroundColor,
-    this.onTap,
-  });
-
-  final String title;
-  final String value;
-  final IconData icon;
-  final Color iconColor;
-  final Color backgroundColor;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      color: backgroundColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.sm),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.sm),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Icon(icon, size: 20, color: iconColor),
-                ],
-              ),
-              TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0, end: 1),
-                duration: const Duration(milliseconds: 300),
-                builder: (context, opacity, child) {
-                  return Opacity(
-                    opacity: opacity,
-                    child: Text(
-                      value,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: iconColor,
-                          ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  );
-                },
+    return Column(
+      children: <Widget>[
+        // Hero Collection Target Header Card
+        Container(
+          width: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: AppGradients.primaryHeader,
+            borderRadius: AppRadii.xlarge,
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Color(0x33059669),
+                blurRadius: 16,
+                offset: Offset(0, 6),
               ),
             ],
           ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => onTapCard?.call('today'),
+              borderRadius: AppRadii.xlarge,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            Container(
+                              padding: const EdgeInsets.all(AppSpacing.xs),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.2),
+                                borderRadius: AppRadii.small,
+                              ),
+                              child: const Icon(
+                                Icons.payments_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(
+                              l10n.todayCollections,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.2),
+                            borderRadius: AppRadii.pill,
+                          ),
+                          child: Text(
+                            '${(progress * 100).toStringAsFixed(0)}% Done',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: <Widget>[
+                        Text(
+                          '₹${todayCollected.toStringAsFixed(0)}',
+                          style: theme.textTheme.displaySmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -1,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          '/ ₹${totalTargetToday.toStringAsFixed(0)}',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.7),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    ClipRRect(
+                      borderRadius: AppRadii.pill,
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 8,
+                        backgroundColor: Colors.white.withValues(alpha: 0.25),
+                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Text(
+                          'Pending: ₹${todayPending.toStringAsFixed(0)}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          'Rate: ${successRate.toStringAsFixed(1)}%',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
+        const SizedBox(height: AppSpacing.md),
+
+        // Grid of Secondary Metrics
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final int crossAxisCount = constraints.maxWidth >= 900
+                ? 4
+                : constraints.maxWidth >= 600
+                    ? 3
+                    : 2;
+
+            return GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: crossAxisCount,
+              mainAxisSpacing: AppSpacing.sm,
+              crossAxisSpacing: AppSpacing.sm,
+              childAspectRatio: 1.25,
+              children: <Widget>[
+                AppStatCard(
+                  label: l10n.todayPending,
+                  value: '₹${todayPending.toStringAsFixed(0)}',
+                  icon: Icons.pending_actions_rounded,
+                  iconColor: AppColors.ink,
+                  backgroundColor: AppColors.accentYellow,
+                  onTap: () => onTapCard?.call('pending'),
+                ),
+                AppStatCard(
+                  label: l10n.totalCustomers,
+                  value: '$totalCustomers',
+                  icon: Icons.people_alt_rounded,
+                  iconColor: AppColors.ink,
+                  backgroundColor: AppColors.accentBlue,
+                  onTap: () => onTapCard?.call('customers'),
+                ),
+                AppStatCard(
+                  label: l10n.outstanding,
+                  value: '₹${outstandingAmount.toStringAsFixed(0)}',
+                  icon: Icons.account_balance_wallet_rounded,
+                  iconColor: AppColors.ink,
+                  backgroundColor: AppColors.accentPink,
+                  onTap: () => onTapCard?.call('outstanding'),
+                ),
+                AppStatCard(
+                  label: l10n.collectionsThisMonth,
+                  value: '₹${collectionsThisMonth.toStringAsFixed(0)}',
+                  icon: Icons.calendar_month_rounded,
+                  iconColor: AppColors.ink,
+                  backgroundColor: AppColors.accentMint,
+                  onTap: () => onTapCard?.call('monthly'),
+                ),
+                AppStatCard(
+                  label: l10n.activeLoans,
+                  value: '$activeLoans',
+                  icon: Icons.article_rounded,
+                  iconColor: AppColors.ink,
+                  backgroundColor: AppColors.accentBlue,
+                  onTap: () => onTapCard?.call('active_loans'),
+                ),
+                AppStatCard(
+                  label: l10n.completedLoans,
+                  value: '$completedLoans',
+                  icon: Icons.task_alt_rounded,
+                  iconColor: AppColors.ink,
+                  backgroundColor: AppColors.accentYellow,
+                  onTap: () => onTapCard?.call('completed_loans'),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }

@@ -25,6 +25,31 @@
       "**/__pycache__": true
     }
   },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Vasool OS Mobile (Local Backend)",
+        "request": "launch",
+        "type": "dart",
+        "program": "mobile/lib/main.dart",
+        "args": [
+          "--dart-define",
+          "API_BASE_URL=http://localhost:8000"
+        ]
+      },
+      {
+        "name": "Vasool OS Mobile (Android Emulator - 10.0.2.2)",
+        "request": "launch",
+        "type": "dart",
+        "program": "mobile/lib/main.dart",
+        "args": [
+          "--dart-define",
+          "API_BASE_URL=http://10.0.2.2:8000"
+        ]
+      }
+    ]
+  },
   "extensions": {
     "recommendations": [
       "Dart-Code.dart-code",

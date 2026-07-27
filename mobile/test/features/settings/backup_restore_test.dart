@@ -173,7 +173,7 @@ void main() {
     });
 
     test('performs automatic rollback if restore fails midway', () async {
-      await dataSource.saveBusinessProfile(const BusinessProfile(
+      await dataSource.saveBusinessProfile(BusinessProfile.defaultProfile.copyWith(
         businessName: 'Original Business',
         gstNumber: 'GST1',
         address: 'Original Addr',

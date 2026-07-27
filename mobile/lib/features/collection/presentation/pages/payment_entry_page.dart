@@ -76,24 +76,98 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
     super.dispose();
   }
 
+  void _setAmount(double val) {
+    setState(() {
+      _amount.text = val.toStringAsFixed(2);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final strings = AppLocalizations.of(context);
     final action = ref.watch(collectionActionControllerProvider);
     final currency = ref.watch(currencyFormatterProvider);
     final String locale = Localizations.localeOf(context).toLanguageTag();
     String money(int minor) => currency.format(minor / 100, locale: locale);
+
+    final double fullRemaining = widget.collection.remainingAmountMinor / 100;
+    final double halfRemaining = (widget.collection.remainingAmountMinor / 200);
+
     return Form(
       key: _formKey,
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: <Widget>[
+          // Collection Info Banner
+          AppCard(
+            child: Row(
+              children: <Widget>[
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.receipt_long_rounded,
+                    color: theme.colorScheme.onPrimaryContainer,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        widget.collection.collectionCode,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        strings.collectedDate,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+
+          // Outstanding Amount Breakdown Card
           OutstandingAmountCard(
             due: money(widget.collection.dueAmountMinor),
             paid: money(widget.collection.paidAmountMinor),
             remaining: money(widget.collection.remainingAmountMinor),
           ),
           const SizedBox(height: AppSpacing.lg),
+
+          // Quick Preset Amount Chips
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: <Widget>[
+              ActionChip(
+                avatar: const Icon(Icons.check_circle_outline, size: 16),
+                label: Text('Full (${money(widget.collection.remainingAmountMinor)})'),
+                onPressed: () => _setAmount(fullRemaining),
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.pie_chart_outline, size: 16),
+                label: Text('50% (${money((widget.collection.remainingAmountMinor / 2).round())})'),
+                onPressed: () => _setAmount(halfRemaining),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+
           AppTextField(
             label: strings.collectionAmount,
             controller: _amount,
@@ -107,7 +181,10 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
           const SizedBox(height: AppSpacing.md),
           DropdownButtonFormField<PaymentMethod>(
             initialValue: _method,
-            decoration: InputDecoration(labelText: strings.paymentMode),
+            decoration: InputDecoration(
+              labelText: strings.paymentMode,
+              prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
+            ),
             items: PaymentMethod.values
                 .map(
                   (PaymentMethod method) => DropdownMenuItem<PaymentMethod>(
@@ -126,8 +203,11 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
             title: Text(strings.collectedDate),
             subtitle: Text(
               MaterialLocalizations.of(context).formatFullDate(_date),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
-            trailing: const Icon(Icons.calendar_today_outlined),
+            trailing: const Icon(Icons.calendar_today_rounded),
             onTap: _pickDate,
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -137,10 +217,11 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
             maxLines: 3,
             textInputAction: TextInputAction.newline,
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.xl),
           AppPrimaryButton(
             label: strings.recordPayment,
-            icon: Icons.check,
+            icon: Icons.check_circle_rounded,
+            useGradient: true,
             isLoading: action.isLoading,
             onPressed: action.isLoading ? null : _submit,
           ),
@@ -169,12 +250,13 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
     }
     TextInput.finishAutofillContext();
     try {
+      final int amountMinor = CollectionValidation.amountToMinor(_amount.text)!;
       final Collection? result = await ref
           .read(collectionActionControllerProvider.notifier)
           .record(
             widget.collection.id,
             PaymentInput(
-              amountMinor: CollectionValidation.amountToMinor(_amount.text)!,
+              amountMinor: amountMinor,
               paymentMethod: _method,
               paymentDate: _date,
               notes: _notes.text.trim(),
@@ -194,8 +276,11 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
         );
         return;
       }
-      showAppSnackBar(context, message: strings.paymentRecorded);
-      context.pop();
+
+      await _showSuccessDialog(amountMinor);
+      if (mounted) {
+        context.pop();
+      }
     } on Object {
       if (mounted) {
         showAppSnackBar(
@@ -205,6 +290,20 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
         );
       }
     }
+  }
+
+  Future<void> _showSuccessDialog(int amountMinor) async {
+    final strings = AppLocalizations.of(context);
+    final currency = ref.read(currencyFormatterProvider);
+    final String locale = Localizations.localeOf(context).toLanguageTag();
+    final String formatted = currency.format(amountMinor / 100, locale: locale);
+
+    await showPaymentSuccessDialog(
+      context: context,
+      title: strings.paymentRecorded,
+      amountFormatted: formatted,
+      confirmLabel: strings.confirm,
+    );
   }
 
   String _methodLabel(PaymentMethod method, AppLocalizations strings) => switch (method) {

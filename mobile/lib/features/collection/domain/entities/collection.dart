@@ -9,6 +9,14 @@ enum PaymentMethod { cash, upi, bankTransfer, card, other }
 
 enum CollectionSyncStatus { pending, synced, failed }
 
+enum CollectionSkipReason {
+  shopClosed,
+  customerNotAvailable,
+  willPayLater,
+  phoneSwitchedOff,
+  requestedEveningVisit,
+}
+
 @freezed
 abstract class Collection with _$Collection {
   const factory Collection({
@@ -31,6 +39,7 @@ abstract class Collection with _$Collection {
     double? longitude,
     String? lastSyncError,
     @Default(0) int syncAttemptCount,
+    CollectionSkipReason? skipReason,
   }) = _Collection;
 
   const Collection._();
@@ -44,4 +53,6 @@ abstract class Collection with _$Collection {
       status == PaymentStatus.pending ||
       status == PaymentStatus.partial ||
       status == PaymentStatus.missed;
+
+  bool get isSkipped => status == PaymentStatus.missed && skipReason != null;
 }

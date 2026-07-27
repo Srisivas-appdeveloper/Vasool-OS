@@ -333,10 +333,16 @@ void main() {
       environment: AppEnvironment.development,
       apiBaseUrl: Uri.parse('https://api.vasool.example.com'),
       enableCertificatePinning: false,
+      enableBackendSync: true,
     );
     final AppConfig placeholderBackend = AppConfig(
       environment: AppEnvironment.development,
       apiBaseUrl: Uri.parse('https://api.invalid'),
+      enableCertificatePinning: false,
+    );
+    final AppConfig syncDisabled = AppConfig(
+      environment: AppEnvironment.development,
+      apiBaseUrl: Uri.parse('https://api.vasool.example.com'),
       enableCertificatePinning: false,
     );
 
@@ -346,6 +352,23 @@ void main() {
         final FakeReportApiService api = FakeReportApiService();
         final ReportRepositoryImpl repo = buildWith(
           appConfig: placeholderBackend,
+          network: NetworkStatus.online,
+          api: api,
+        );
+
+        await repo.getSummary(today);
+
+        expect(api.getSummaryCalls, 0);
+      },
+    );
+
+    test(
+      'never calls the API when enableBackendSync is off, even if a real URL '
+      'is configured and the device is online',
+      () async {
+        final FakeReportApiService api = FakeReportApiService();
+        final ReportRepositoryImpl repo = buildWith(
+          appConfig: syncDisabled,
           network: NetworkStatus.online,
           api: api,
         );

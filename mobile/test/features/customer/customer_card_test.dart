@@ -25,7 +25,8 @@ void main() {
 
       expect(find.text('Anbu Selvan'), findsOneWidget);
       expect(find.text('Active'), findsOneWidget);
-      expect(find.text('Outstanding ₹1,000'), findsOneWidget);
+      expect(find.text('Outstanding'), findsOneWidget);
+      expect(find.text('₹1,000'), findsOneWidget);
 
       await tester.tap(find.byType(CustomerCard));
       expect(opened, isTrue);

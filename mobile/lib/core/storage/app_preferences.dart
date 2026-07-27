@@ -7,6 +7,8 @@ final class AppPreferences {
   static const String _themeModeKey = 'theme_mode';
   static const String _localeKey = 'locale';
   static const String _onboardingCompletedKey = 'onboarding_completed';
+  static const String _businessRegistrationCompletedKey =
+      'business_registration_completed';
 
   final Box<Object?> _box;
 
@@ -39,4 +41,10 @@ final class AppPreferences {
 
   Future<void> writeOnboardingCompleted(bool completed) =>
       _box.put(_onboardingCompletedKey, completed);
+
+  bool readBusinessRegistrationCompleted() =>
+      _box.get(_businessRegistrationCompletedKey) as bool? ?? false;
+
+  Future<void> writeBusinessRegistrationCompleted(bool completed) =>
+      _box.put(_businessRegistrationCompletedKey, completed);
 }
