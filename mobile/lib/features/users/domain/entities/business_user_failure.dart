@@ -3,6 +3,7 @@ enum BusinessUserFailureType {
   usernameTaken,
   invalidData,
   storage,
+  network,
   unknown,
 }
 
@@ -20,6 +21,8 @@ final class BusinessUserFailure implements Exception {
       'Check the user details and try again.',
     BusinessUserFailureType.storage =>
       'User data could not be saved on this device.',
+    BusinessUserFailureType.network =>
+      'This action requires an internet connection. Please try again when you are online.',
     BusinessUserFailureType.unknown => 'Something went wrong. Please try again.',
   };
 

@@ -116,6 +116,30 @@ abstract class AppLocalizations {
   /// **'Sign in to continue.'**
   String get authenticationFoundationMessage;
 
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Vasool OS'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage customers, collections, and your team from anywhere — securely backed up to the cloud.'**
+  String get welcomeSubtitle;
+
+  /// No description provided for @welcomeLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get welcomeLogin;
+
+  /// No description provided for @welcomeRegisterBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Business'**
+  String get welcomeRegisterBusiness;
+
   /// No description provided for @welcomeBack.
   ///
   /// In en, this message translates to:
@@ -193,6 +217,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to connect. Check your internet connection and try again.'**
   String get authenticationNetworkError;
+
+  /// No description provided for @authenticationConnectionRefusedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. It may be offline, or the app may be pointed at the wrong address.'**
+  String get authenticationConnectionRefusedError;
+
+  /// No description provided for @authenticationTimeoutError.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Check your connection and try again.'**
+  String get authenticationTimeoutError;
+
+  /// No description provided for @authenticationServerUnavailableError.
+  ///
+  /// In en, this message translates to:
+  /// **'The service is temporarily unavailable. Please try again shortly.'**
+  String get authenticationServerUnavailableError;
+
+  /// No description provided for @authenticationForbiddenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Access denied.'**
+  String get authenticationForbiddenError;
+
+  /// No description provided for @authenticationNotFoundError.
+  ///
+  /// In en, this message translates to:
+  /// **'The requested resource could not be found.'**
+  String get authenticationNotFoundError;
+
+  /// No description provided for @authenticationValidationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your details and try again.'**
+  String get authenticationValidationError;
 
   /// No description provided for @authenticationServerError.
   ///

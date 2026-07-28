@@ -24,18 +24,22 @@ class CollectionProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    // Text/icons here sit on a fixed brand gradient (AppGradients.primaryHeader),
+    // not a theme surface, so `onPrimary` is the correct ColorScheme role —
+    // guaranteed to contrast against a primary-seeded gradient in both themes.
+    final Color onHeader = theme.colorScheme.onPrimary;
     final double fraction = total == 0 ? 0 : (completed / total).clamp(0, 1);
 
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: AppGradients.primaryHeader,
         borderRadius: AppRadii.xlarge,
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Color(0x33059669),
+            color: AppColors.primary.withValues(alpha: 0.2),
             blurRadius: 16,
-            offset: Offset(0, 6),
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -50,7 +54,7 @@ class CollectionProgressBar extends StatelessWidget {
                 Text(
                   strings.todaysProgress,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: onHeader.withValues(alpha: 0.9),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -60,14 +64,14 @@ class CollectionProgressBar extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: onHeader.withValues(alpha: 0.2),
                     borderRadius: AppRadii.pill,
                   ),
                   child: AppAnimatedAmount(
                     value: fraction * 100,
                     format: (double v) => '${v.toStringAsFixed(0)}% Done',
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: Colors.white,
+                      color: onHeader,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -83,7 +87,7 @@ class CollectionProgressBar extends StatelessWidget {
                   value: completed.toDouble(),
                   format: (double v) => '${v.round()}',
                   style: theme.textTheme.displaySmall?.copyWith(
-                    color: Colors.white,
+                    color: onHeader,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -1,
                   ),
@@ -92,7 +96,7 @@ class CollectionProgressBar extends StatelessWidget {
                 Text(
                   '/ $total',
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.7),
+                    color: onHeader.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -109,10 +113,8 @@ class CollectionProgressBar extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: value,
                       minHeight: 8,
-                      backgroundColor: Colors.white.withValues(alpha: 0.25),
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        Colors.white,
-                      ),
+                      backgroundColor: onHeader.withValues(alpha: 0.25),
+                      valueColor: AlwaysStoppedAnimation<Color>(onHeader),
                     ),
                   ),
             ),
@@ -127,7 +129,7 @@ class CollectionProgressBar extends StatelessWidget {
                     value: collectedAmountMinor! / 100,
                     format: (double v) => money!(v),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: onHeader.withValues(alpha: 0.9),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -135,7 +137,7 @@ class CollectionProgressBar extends StatelessWidget {
                     value: pendingAmountMinor! / 100,
                     format: (double v) => money!(v),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: onHeader.withValues(alpha: 0.9),
                       fontWeight: FontWeight.w500,
                     ),
                   ),

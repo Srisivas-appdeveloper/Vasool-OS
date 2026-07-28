@@ -9,6 +9,7 @@ import 'package:vasool_os/core/security/session_controller.dart';
 import 'package:vasool_os/core/security/session_tokens.dart';
 import 'package:vasool_os/features/authentication/domain/entities/auth_session.dart';
 import 'package:vasool_os/features/authentication/domain/entities/login_credentials.dart';
+import 'package:vasool_os/features/authentication/domain/entities/register_business_credentials.dart';
 import 'package:vasool_os/features/authentication/presentation/controllers/authentication_providers.dart';
 
 final AsyncNotifierProvider<AuthenticationController, AuthSession?>
@@ -73,6 +74,24 @@ class AuthenticationController extends AsyncNotifier<AuthSession?>
           .call(LoginCredentials(identifier: identifier, password: password));
       await _synchronizeRouterSession(session.tokens);
       _scheduleSessionCheck(session.tokens);
+      unawaited(ref.read(syncAfterLoginProvider).call());
+      return session;
+    });
+  }
+
+  /// Creates the Business + Primary Administrator on the backend and signs
+  /// the administrator straight in — the backend-issued tokens are
+  /// persisted and the session activated exactly like [login], since
+  /// registration doubles as this device's first login.
+  Future<void> register(RegisterBusinessCredentials credentials) async {
+    state = const AsyncLoading<AuthSession?>();
+    state = await AsyncValue.guard<AuthSession?>(() async {
+      final AuthSession session = await ref
+          .read(registerProvider)
+          .call(credentials);
+      await _synchronizeRouterSession(session.tokens);
+      _scheduleSessionCheck(session.tokens);
+      unawaited(ref.read(syncAfterLoginProvider).call());
       return session;
     });
   }

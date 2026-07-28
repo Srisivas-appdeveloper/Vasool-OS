@@ -7,9 +7,9 @@ import 'package:vasool_os/features/users/domain/entities/user_role.dart';
 import 'package:vasool_os/features/users/domain/repositories/business_user_repository.dart';
 
 /// Toggles a [BusinessUser]'s active status. Deactivation never deletes the
-/// profile or credential records — it just blocks login (enforced in
-/// `LocalAuthenticationDataSource`), so it can be reversed by calling this
-/// again with `active: true`.
+/// profile or credential records — it just blocks login (enforced by the
+/// backend's login check on `status`), so it can be reversed by calling
+/// this again with `active: true`.
 final class DeactivateUser {
   factory DeactivateUser({
     required BusinessUserRepository repository,
@@ -40,7 +40,7 @@ final class DeactivateUser {
     if (existing == null) {
       throw const BusinessUserFailure(BusinessUserFailureType.notFound);
     }
-    final BusinessUser saved = await _repository.saveUser(
+    final BusinessUser saved = await _repository.updateUser(
       existing.copyWith(
         status: active ? UserAccountStatus.active : UserAccountStatus.inactive,
       ),

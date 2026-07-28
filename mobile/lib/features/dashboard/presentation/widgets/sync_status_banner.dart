@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:vasool_os/core/sync/sync_providers.dart';
 import 'package:vasool_os/core/sync/sync_status.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
+import 'package:vasool_os/shared/design_system/design_system.dart';
 
 class SyncStatusBanner extends ConsumerWidget {
   const SyncStatusBanner({super.key});
@@ -11,6 +12,7 @@ class SyncStatusBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final syncAsync = ref.watch(syncStatusProvider);
     final pendingAsync = ref.watch(pendingSyncCountProvider);
     final failedAsync = ref.watch(failedSyncCountProvider);
@@ -34,18 +36,20 @@ class SyncStatusBanner extends ConsumerWidget {
 
     final (label, color, icon) = syncAsync.when(
       data: (state) => switch (state.status) {
-        SyncEngineStatus.syncing => (l10n.syncing, Colors.blue, Icons.sync),
+        SyncEngineStatus.syncing => (l10n.syncing, AppColors.info, Icons.sync),
         SyncEngineStatus.offline =>
-          (l10n.offline, Colors.grey, Icons.wifi_off),
+          (l10n.offline, AppColors.pending, Icons.wifi_off),
         SyncEngineStatus.error => (
-            '${l10n.failedQueue}: $failedCount',
-            Colors.red,
+            state.lastErrorMessage != null
+                ? 'Sync Error: ${state.lastErrorMessage}'
+                : '${l10n.failedQueue}: $failedCount',
+            AppColors.overdue,
             Icons.sync_problem,
           ),
-        _ => (l10n.online, Colors.green, Icons.sync_outlined),
+        _ => (l10n.online, AppColors.collected, Icons.sync_outlined),
       },
-      loading: () => (l10n.syncing, Colors.blue, Icons.sync),
-      error: (_, __) => (l10n.offline, Colors.grey, Icons.wifi_off),
+      loading: () => (l10n.syncing, AppColors.info, Icons.sync),
+      error: (Object err, _) => ('Sync Error: $err', AppColors.overdue, Icons.sync_problem),
     );
 
     final isSyncing = syncAsync.when(
@@ -87,20 +91,20 @@ class SyncStatusBanner extends ConsumerWidget {
           if (pendingCount > 0)
             _Badge(
               label: '${l10n.pendingQueue}: $pendingCount',
-              color: Colors.orange,
+              color: AppColors.pending,
             ),
           if (failedCount > 0) ...[
             const SizedBox(width: 4),
             _Badge(
               label: '${l10n.failedQueue}: $failedCount',
-              color: Colors.red,
+              color: AppColors.overdue,
             ),
           ],
           if (lastSync != null) ...[
             const SizedBox(width: 8),
             Text(
               '${l10n.lastSynced}: ${DateFormat('hh:mm a').format(lastSync)}',
-              style: const TextStyle(fontSize: 10, color: Colors.grey),
+              style: TextStyle(fontSize: 10, color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
         ],

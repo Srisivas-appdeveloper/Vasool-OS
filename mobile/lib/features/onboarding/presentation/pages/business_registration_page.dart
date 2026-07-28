@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vasool_os/core/router/app_routes.dart';
 import 'package:vasool_os/core/security/security_providers.dart';
+import 'package:vasool_os/features/authentication/presentation/utils/auth_failure_message.dart';
 import 'package:vasool_os/features/customer/domain/validation/customer_validation.dart';
 import 'package:vasool_os/features/onboarding/domain/usecases/register_business.dart';
 import 'package:vasool_os/features/onboarding/domain/validation/registration_validation.dart';
@@ -223,9 +224,18 @@ class _BusinessRegistrationPageState
     }
     if (success) {
       context.pushReplacement(AppRoutes.businessRegistrationSuccess);
-    } else {
-      showAppSnackBar(context, message: strings.unexpectedError, isError: true);
+      return;
     }
+    final Object? error = ref
+        .read(businessRegistrationSubmitControllerProvider)
+        .error;
+    showAppSnackBar(
+      context,
+      message: error == null
+          ? strings.unexpectedError
+          : authFailureMessage(strings, error),
+      isError: true,
+    );
   }
 
   @override

@@ -15,7 +15,7 @@ Future<T?> showBlurredDialog<T>({
   context: context,
   barrierDismissible: barrierDismissible,
   barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-  barrierColor: Colors.black.withValues(alpha: 0.4),
+  barrierColor: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.4),
   transitionDuration: AppDurations.standard,
   pageBuilder: (BuildContext context, _, _) => builder(context),
   transitionBuilder:
@@ -85,14 +85,17 @@ Future<T?> showAppBottomSheet<T>({
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
   ),
-  builder: (BuildContext context) => Padding(
-    padding: EdgeInsets.only(
-      left: AppSpacing.md,
-      top: AppSpacing.xs,
-      right: AppSpacing.md,
-      bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.md,
+  builder: (BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: EdgeInsets.only(
+        left: AppSpacing.md,
+        top: AppSpacing.xs,
+        right: AppSpacing.md,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.md,
+      ),
+      child: child,
     ),
-    child: child,
   ),
 );
 
@@ -190,7 +193,7 @@ class AppConfirmationDialog extends StatelessWidget {
                 style: destructive
                     ? FilledButton.styleFrom(
                         backgroundColor: AppColors.overdue,
-                        foregroundColor: Colors.white,
+                        foregroundColor: theme.colorScheme.onError,
                       )
                     : null,
                 onPressed: () => Navigator.of(context).pop(true),

@@ -5,6 +5,7 @@ import 'package:vasool_os/features/settings/presentation/controllers/backup_cont
 import 'package:vasool_os/features/settings/presentation/widgets/backup_card.dart';
 import 'package:vasool_os/features/settings/presentation/widgets/confirmation_dialog.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
+import 'package:vasool_os/shared/design_system/design_system.dart';
 
 class BackupRestorePage extends ConsumerWidget {
   const BackupRestorePage({super.key});
@@ -99,7 +100,7 @@ class BackupRestorePage extends ConsumerWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(strings.restoreSuccess),
-                        backgroundColor: Colors.green,
+                        backgroundColor: AppColors.collected,
                       ),
                     );
                   }

@@ -160,11 +160,11 @@ class _StatusPieChart extends StatelessWidget {
   final List<AmountBreakdown> breakdown;
 
   static const _colors = [
-    Colors.green,
-    Colors.orange,
-    Colors.red,
-    Colors.blue,
-    Colors.purple,
+    AppColors.collected,
+    AppColors.pending,
+    AppColors.overdue,
+    AppColors.info,
+    AppColors.accentPurple,
   ];
 
   @override

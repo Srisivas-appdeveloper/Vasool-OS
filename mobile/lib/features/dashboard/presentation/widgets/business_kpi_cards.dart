@@ -17,37 +17,37 @@ class BusinessKpiCards extends StatelessWidget {
         l10n.recoveryRate,
         '${kpis.recoveryPercentage.toStringAsFixed(1)}%',
         Icons.trending_up,
-        Colors.green,
+        AppColors.collected,
       ),
       (
         l10n.collectionEfficiency,
         '${kpis.collectionEfficiencyPercentage.toStringAsFixed(1)}%',
         Icons.speed,
-        Colors.blue,
+        AppColors.info,
       ),
       (
         l10n.averageCollection,
         '₹${kpis.averageCollection.toStringAsFixed(0)}',
         Icons.payments_outlined,
-        Colors.purple,
+        AppColors.accentPurple,
       ),
       (
         l10n.averageEmi,
         '₹${kpis.averageEmi.toStringAsFixed(0)}',
         Icons.account_balance_outlined,
-        Colors.orange,
+        AppColors.pending,
       ),
       (
         l10n.loanCompletionRate,
         '${kpis.loanCompletionPercentage.toStringAsFixed(1)}%',
         Icons.task_alt,
-        Colors.teal,
+        AppColors.accentTeal,
       ),
       (
         l10n.monthlyGrowth,
         '${kpis.monthlyGrowthPercentage.toStringAsFixed(1)}%',
         Icons.bar_chart,
-        Colors.indigo,
+        AppColors.accentIndigo,
       ),
     ];
 

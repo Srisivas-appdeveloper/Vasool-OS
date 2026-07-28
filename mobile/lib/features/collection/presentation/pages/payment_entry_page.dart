@@ -96,134 +96,156 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
 
     return Form(
       key: _formKey,
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
         children: <Widget>[
-          // Collection Info Banner
-          AppCard(
-            child: Row(
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
               children: <Widget>[
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.receipt_long_rounded,
-                    color: theme.colorScheme.onPrimaryContainer,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                // Collection Info Banner
+                AppCard(
+                  child: Row(
                     children: <Widget>[
-                      Text(
-                        widget.collection.collectionCode,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.receipt_long_rounded,
+                          color: theme.colorScheme.onPrimaryContainer,
+                          size: 24,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        strings.collectedDate,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              widget.collection.collectionCode,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              strings.collectedDate,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+
+                // Outstanding Amount Breakdown Card
+                OutstandingAmountCard(
+                  due: money(widget.collection.dueAmountMinor),
+                  paid: money(widget.collection.paidAmountMinor),
+                  remaining: money(widget.collection.remainingAmountMinor),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+
+                // Quick Preset Amount Chips
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: <Widget>[
+                    ActionChip(
+                      avatar: const Icon(Icons.check_circle_outline, size: 16),
+                      label: Text('Full (${money(widget.collection.remainingAmountMinor)})'),
+                      onPressed: () => _setAmount(fullRemaining),
+                    ),
+                    ActionChip(
+                      avatar: const Icon(Icons.pie_chart_outline, size: 16),
+                      label: Text('50% (${money((widget.collection.remainingAmountMinor / 2).round())})'),
+                      onPressed: () => _setAmount(halfRemaining),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+
+                AppTextField(
+                  label: strings.collectionAmount,
+                  controller: _amount,
+                  prefixIcon: const Icon(Icons.currency_rupee),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  validator: (String? value) => CollectionValidation.paymentAmount(
+                    value,
+                    maximumMinor: widget.collection.remainingAmountMinor,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<PaymentMethod>(
+                  initialValue: _method,
+                  decoration: InputDecoration(
+                    labelText: strings.paymentMode,
+                    prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
+                  ),
+                  items: PaymentMethod.values
+                      .map(
+                        (PaymentMethod method) => DropdownMenuItem<PaymentMethod>(
+                          value: method,
+                          child: Text(_methodLabel(method, strings)),
+                        ),
+                      )
+                      .toList(growable: false),
+                  onChanged: (PaymentMethod? value) {
+                    if (value != null) setState(() => _method = value);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(strings.collectedDate),
+                  subtitle: Text(
+                    MaterialLocalizations.of(context).formatFullDate(_date),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.calendar_today_rounded),
+                  onTap: _pickDate,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: strings.notes,
+                  controller: _notes,
+                  maxLines: 3,
+                  textInputAction: TextInputAction.newline,
+                ),
+                const SizedBox(height: AppSpacing.lg),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-
-          // Outstanding Amount Breakdown Card
-          OutstandingAmountCard(
-            due: money(widget.collection.dueAmountMinor),
-            paid: money(widget.collection.paidAmountMinor),
-            remaining: money(widget.collection.remainingAmountMinor),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // Quick Preset Amount Chips
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: <Widget>[
-              ActionChip(
-                avatar: const Icon(Icons.check_circle_outline, size: 16),
-                label: Text('Full (${money(widget.collection.remainingAmountMinor)})'),
-                onPressed: () => _setAmount(fullRemaining),
-              ),
-              ActionChip(
-                avatar: const Icon(Icons.pie_chart_outline, size: 16),
-                label: Text('50% (${money((widget.collection.remainingAmountMinor / 2).round())})'),
-                onPressed: () => _setAmount(halfRemaining),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-
-          AppTextField(
-            label: strings.collectionAmount,
-            controller: _amount,
-            prefixIcon: const Icon(Icons.currency_rupee),
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            validator: (String? value) => CollectionValidation.paymentAmount(
-              value,
-              maximumMinor: widget.collection.remainingAmountMinor,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          DropdownButtonFormField<PaymentMethod>(
-            initialValue: _method,
-            decoration: InputDecoration(
-              labelText: strings.paymentMode,
-              prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
-            ),
-            items: PaymentMethod.values
-                .map(
-                  (PaymentMethod method) => DropdownMenuItem<PaymentMethod>(
-                    value: method,
-                    child: Text(_methodLabel(method, strings)),
+          SafeArea(
+            top: false,
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: theme.colorScheme.shadow.withValues(alpha: 0.05),
+                    blurRadius: 8,
+                    offset: const Offset(0, -2),
                   ),
-                )
-                .toList(growable: false),
-            onChanged: (PaymentMethod? value) {
-              if (value != null) setState(() => _method = value);
-            },
-          ),
-          const SizedBox(height: AppSpacing.md),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(strings.collectedDate),
-            subtitle: Text(
-              MaterialLocalizations.of(context).formatFullDate(_date),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+                ],
+              ),
+              child: AppPrimaryButton(
+                label: strings.recordPayment,
+                icon: Icons.check_circle_rounded,
+                useGradient: true,
+                isLoading: action.isLoading,
+                onPressed: action.isLoading ? null : _submit,
               ),
             ),
-            trailing: const Icon(Icons.calendar_today_rounded),
-            onTap: _pickDate,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          AppTextField(
-            label: strings.notes,
-            controller: _notes,
-            maxLines: 3,
-            textInputAction: TextInputAction.newline,
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          AppPrimaryButton(
-            label: strings.recordPayment,
-            icon: Icons.check_circle_rounded,
-            useGradient: true,
-            isLoading: action.isLoading,
-            onPressed: action.isLoading ? null : _submit,
           ),
         ],
       ),

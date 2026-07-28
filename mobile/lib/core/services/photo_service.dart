@@ -6,6 +6,7 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:vasool_os/core/models/photo_metadata.dart';
+import 'package:vasool_os/shared/design_system/tokens/app_tokens.dart';
 
 abstract interface class PhotoService {
   Future<String?> captureFromCamera({
@@ -88,7 +89,14 @@ final class ProductionPhotoService implements PhotoService {
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'Crop Photo',
-            toolbarColor: const Color(0xFF006A4E),
+            // This configures a native Android system screen (image_cropper's
+            // own UI), not a Flutter widget — there's no BuildContext/Theme
+            // available here to pull a ColorScheme from. `toolbarColor` uses
+            // the app's brand color directly; `toolbarWidgetColor` stays
+            // white since that always contrasts against it, regardless of
+            // the app's own light/dark theme (this native screen isn't
+            // itself theme-aware).
+            toolbarColor: AppColors.primary,
             toolbarWidgetColor: Colors.white,
             initAspectRatio: isSquare
                 ? CropAspectRatioPreset.square

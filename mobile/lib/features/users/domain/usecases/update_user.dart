@@ -47,7 +47,7 @@ final class UpdateUser {
     if (existing == null) {
       throw const BusinessUserFailure(BusinessUserFailureType.notFound);
     }
-    final BusinessUser saved = await _repository.saveUser(
+    final BusinessUser saved = await _repository.updateUser(
       existing.copyWith(
         fullName: input.fullName,
         phone: input.phone,

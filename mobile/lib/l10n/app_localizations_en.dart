@@ -18,6 +18,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authenticationFoundationMessage => 'Sign in to continue.';
 
   @override
+  String get welcomeTitle => 'Welcome to Vasool OS';
+
+  @override
+  String get welcomeSubtitle =>
+      'Manage customers, collections, and your team from anywhere — securely backed up to the cloud.';
+
+  @override
+  String get welcomeLogin => 'Login';
+
+  @override
+  String get welcomeRegisterBusiness => 'Register Business';
+
+  @override
   String get welcomeBack => 'Welcome back';
 
   @override
@@ -57,6 +70,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authenticationNetworkError =>
       'Unable to connect. Check your internet connection and try again.';
+
+  @override
+  String get authenticationConnectionRefusedError =>
+      'Could not reach the server. It may be offline, or the app may be pointed at the wrong address.';
+
+  @override
+  String get authenticationTimeoutError =>
+      'The request timed out. Check your connection and try again.';
+
+  @override
+  String get authenticationServerUnavailableError =>
+      'The service is temporarily unavailable. Please try again shortly.';
+
+  @override
+  String get authenticationForbiddenError => 'Access denied.';
+
+  @override
+  String get authenticationNotFoundError =>
+      'The requested resource could not be found.';
+
+  @override
+  String get authenticationValidationError =>
+      'Please check your details and try again.';
 
   @override
   String get authenticationServerError =>

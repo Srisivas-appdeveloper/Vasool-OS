@@ -4,14 +4,18 @@ import 'package:go_router/go_router.dart';
 import 'package:vasool_os/core/constants/app_constants.dart';
 import 'package:vasool_os/core/providers/app_providers.dart';
 import 'package:vasool_os/core/router/app_routes.dart';
+import 'package:vasool_os/features/authentication/domain/entities/auth_user.dart';
+import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection.dart';
 import 'package:vasool_os/features/collection/presentation/controllers/collection_action_controller.dart';
 import 'package:vasool_os/features/collection/presentation/controllers/collection_details_controller.dart';
 import 'package:vasool_os/features/collection/presentation/widgets/collection_timeline.dart';
+import 'package:vasool_os/features/collection/presentation/widgets/edit_collection_sheet.dart';
 import 'package:vasool_os/features/collection/presentation/widgets/outstanding_amount_card.dart';
 import 'package:vasool_os/features/collection/presentation/widgets/payment_dialog.dart';
 import 'package:vasool_os/features/collection/presentation/widgets/payment_status_badge.dart';
 import 'package:vasool_os/features/customer/presentation/controllers/customer_details_controller.dart';
+import 'package:vasool_os/features/users/domain/entities/user_role.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
@@ -62,6 +66,17 @@ class _CollectionDetails extends ConsumerWidget {
     final dates = ref.watch(dateFormatterProvider);
     final String locale = Localizations.localeOf(context).toLanguageTag();
     String money(int minor) => formatter.format(minor / 100, locale: locale);
+
+    final session = ref.watch(authenticationControllerProvider).value;
+    final UserRole? role = session?.user.role;
+    final String? currentUserId = session?.user.id;
+
+    final bool canEditCollection =
+        role == UserRole.superAdmin ||
+        role == UserRole.partner ||
+        role == UserRole.manager ||
+        (role == UserRole.collector && collection.collectorId == currentUserId);
+
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(
@@ -124,6 +139,14 @@ class _CollectionDetails extends ConsumerWidget {
                 onPressed: () => _missed(context, ref),
               ),
             ],
+            if (canEditCollection) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              AppSecondaryButton(
+                label: 'Edit Collection',
+                icon: Icons.edit_outlined,
+                onPressed: () => _edit(context, ref),
+              ),
+            ],
             if (collection.status != PaymentStatus.cancelled &&
                 collection.status != PaymentStatus.paid) ...<Widget>[
               const SizedBox(height: AppSpacing.sm),
@@ -145,6 +168,16 @@ class _CollectionDetails extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _edit(BuildContext context, WidgetRef ref) async {
+    final Collection? updated = await showEditCollectionSheet(
+      context: context,
+      collection: collection,
+    );
+    if (context.mounted && updated != null) {
+      showAppSnackBar(context, message: 'Collection updated successfully.');
+    }
   }
 
   Future<void> _missed(BuildContext context, WidgetRef ref) async {
@@ -186,9 +219,7 @@ class _CollectionDetails extends ConsumerWidget {
     if (context.mounted) {
       showAppSnackBar(
         context,
-        message: result == null
-            ? strings.unexpectedError
-            : strings.cancel,
+        message: result == null ? strings.unexpectedError : strings.cancel,
         isError: result == null,
       );
     }

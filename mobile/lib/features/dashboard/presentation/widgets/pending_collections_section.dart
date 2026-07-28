@@ -129,12 +129,12 @@ class _PendingCollectionsSectionState extends State<PendingCollectionsSection> {
                 leading: CircleAvatar(
                   radius: 16,
                   backgroundColor: isOverdue
-                      ? Colors.red.withValues(alpha: 0.15)
-                      : Colors.orange.withValues(alpha: 0.15),
+                      ? AppColors.overdue.withValues(alpha: 0.15)
+                      : AppColors.pending.withValues(alpha: 0.15),
                   child: Icon(
                     isOverdue ? Icons.warning_amber : Icons.pending_actions,
                     size: 16,
-                    color: isOverdue ? Colors.red : Colors.orange,
+                    color: isOverdue ? AppColors.overdue : AppColors.pending,
                   ),
                 ),
                 title: Text(
@@ -149,7 +149,7 @@ class _PendingCollectionsSectionState extends State<PendingCollectionsSection> {
                   '₹${dueAmount.toStringAsFixed(0)}',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: isOverdue ? Colors.red : Colors.orange,
+                    color: isOverdue ? AppColors.overdue : AppColors.pending,
                     fontSize: 14,
                   ),
                 ),

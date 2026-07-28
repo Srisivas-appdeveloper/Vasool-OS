@@ -40,13 +40,13 @@ class QuickActionsGrid extends StatelessWidget {
       _QuickActionData(
         label: l10n.viewCustomers,
         icon: Icons.people_rounded,
-        color: Colors.indigo,
+        color: AppColors.accentIndigo,
         onTap: () => context.go(AppRoutes.customers),
       ),
       _QuickActionData(
         label: l10n.searchCustomers,
         icon: Icons.search_rounded,
-        color: Colors.teal,
+        color: AppColors.accentTeal,
         onTap: () => context.push(AppRoutes.customerSearch),
       ),
     ];

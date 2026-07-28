@@ -1,15 +1,24 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:vasool_os/core/network/interceptors/log_redaction.dart';
 import 'package:vasool_os/core/network/network_exceptions.dart';
+import 'package:vasool_os/core/services/app_logger.dart';
 
-/// Interceptor that transforms raw DioExceptions into domain-specific NetworkExceptions.
+/// Transforms raw DioExceptions into domain-specific [NetworkException]s and
+/// is the single place that logs the full failure diagnostic — request
+/// URL/method/headers/body, response status/body, and the resulting mapped
+/// exception — since it's the interceptor that actually computes that
+/// mapping. See [LogRedaction] for what gets stripped before logging.
 final class ErrorInterceptor extends Interceptor {
-  const ErrorInterceptor();
+  ErrorInterceptor(this._logger);
+
+  final AppLogger _logger;
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final NetworkException mappedException = mapDioException(err);
+    _logDiagnostics(err, mappedException);
     handler.next(
       DioException(
         requestOptions: err.requestOptions,
@@ -18,6 +27,28 @@ final class ErrorInterceptor extends Interceptor {
         error: mappedException,
         message: mappedException.message,
       ),
+    );
+  }
+
+  void _logDiagnostics(DioException err, NetworkException mapped) {
+    final RequestOptions request = err.requestOptions;
+    final Response<Object?>? response = err.response;
+    _logger.error(
+      'API request failed: ${mapped.runtimeType} — ${mapped.message}',
+      error: err.error ?? err,
+      stackTrace: err.stackTrace,
+      context: <String, Object?>{
+        'url': request.uri.toString(),
+        'method': request.method,
+        'requestHeaders': LogRedaction.redact(request.headers),
+        'requestBody': LogRedaction.describeBody(request.data),
+        'responseStatusCode': response?.statusCode,
+        'responseBody': LogRedaction.describeBody(response?.data),
+        'dioExceptionType': err.type.name,
+        'dioMessage': err.message,
+        'mappedException': mapped.runtimeType.toString(),
+        'technicalMessage': mapped.technicalMessage,
+      },
     );
   }
 
@@ -36,9 +67,7 @@ final class ErrorInterceptor extends Interceptor {
 
     if (err.type == DioExceptionType.connectionError ||
         err.error is SocketException) {
-      return NoInternetException(
-        technicalMessage: err.message,
-      );
+      return _mapConnectionFailure(err);
     }
 
     if (err.type == DioExceptionType.badCertificate) {
@@ -85,6 +114,11 @@ final class ErrorInterceptor extends Interceptor {
           message: serverMessage ?? 'Rate limit exceeded.',
           technicalMessage: err.message,
         ),
+      503 => ServiceUnavailableException(
+          message: serverMessage ??
+              'The service is temporarily unavailable. Please try again shortly.',
+          technicalMessage: err.message,
+        ),
       >= 500 && <= 599 => ServerErrorException(
           message: serverMessage ?? 'Server error occurred.',
           statusCode: statusCode,
@@ -98,29 +132,89 @@ final class ErrorInterceptor extends Interceptor {
     };
   }
 
+  /// `DioExceptionType.connectionError` covers everything from "no network
+  /// hardware up" to "DNS didn't resolve" to "TCP connect refused" — these
+  /// have very different causes (device offline vs. wrong API base URL for
+  /// this platform vs. backend process not running) and should not all
+  /// produce the same "check your internet connection" message.
+  static NetworkException _mapConnectionFailure(DioException err) {
+    final Object? inner = err.error;
+    if (inner is SocketException) {
+      final String combinedMessage =
+          '${inner.message} ${inner.osError?.message ?? ''}'.toLowerCase();
+      if (combinedMessage.contains('connection refused')) {
+        return ConnectionRefusedException(technicalMessage: inner.toString());
+      }
+    }
+    return NoInternetException(
+      technicalMessage: inner?.toString() ?? err.message,
+    );
+  }
+
+  /// The backend's actual error envelope (see
+  /// `backend/app/core/exception_handlers.py::_error_response`) is
+  /// `{"error": {"code", "message", "details"}, "request_id"}` — checked
+  /// first. The flatter `{"detail": ...}` / `{"message": ...}` shapes are
+  /// kept as a fallback for responses that never reach the app's custom
+  /// exception handler (e.g. an upstream proxy/gateway error page, or raw
+  /// FastAPI validation errors).
   static String? _extractServerMessage(Object? data) {
-    if (data is Map<String, Object?>) {
-      if (data['detail'] is String) {
-        return data['detail'] as String;
-      }
-      if (data['message'] is String) {
-        return data['message'] as String;
-      }
+    if (data is! Map<String, Object?>) {
+      return null;
+    }
+    final Object? errorField = data['error'];
+    if (errorField is Map<String, Object?> && errorField['message'] is String) {
+      return errorField['message'] as String;
+    }
+    if (data['detail'] is String) {
+      return data['detail'] as String;
+    }
+    if (data['message'] is String) {
+      return data['message'] as String;
     }
     return null;
   }
 
   static Map<String, String> _extractFieldErrors(Object? data) {
+    if (data is! Map<String, Object?>) {
+      return const <String, String>{};
+    }
+
+    final Object? errorField = data['error'];
+    if (errorField is Map<String, Object?> && errorField['details'] is List<Object?>) {
+      final Map<String, String> errors = _fieldErrorsFrom(
+        errorField['details'] as List<Object?>,
+        locationKey: 'location',
+        messageKey: 'message',
+      );
+      if (errors.isNotEmpty) {
+        return errors;
+      }
+    }
+
+    if (data['detail'] is List<Object?>) {
+      return _fieldErrorsFrom(
+        data['detail'] as List<Object?>,
+        locationKey: 'loc',
+        messageKey: 'msg',
+      );
+    }
+
+    return const <String, String>{};
+  }
+
+  static Map<String, String> _fieldErrorsFrom(
+    List<Object?> items, {
+    required String locationKey,
+    required String messageKey,
+  }) {
     final Map<String, String> errors = <String, String>{};
-    if (data is Map<String, Object?> && data['detail'] is List<Object?>) {
-      final List<Object?> details = data['detail'] as List<Object?>;
-      for (final Object? item in details) {
-        if (item is Map<String, Object?>) {
-          final List<Object?>? loc = item['loc'] as List<Object?>?;
-          final String field = loc?.last.toString() ?? 'field';
-          final String msg = item['msg']?.toString() ?? 'Invalid value';
-          errors[field] = msg;
-        }
+    for (final Object? item in items) {
+      if (item is Map<String, Object?>) {
+        final List<Object?>? loc = item[locationKey] as List<Object?>?;
+        final String field = loc?.last.toString() ?? 'field';
+        final String msg = item[messageKey]?.toString() ?? 'Invalid value';
+        errors[field] = msg;
       }
     }
     return errors;

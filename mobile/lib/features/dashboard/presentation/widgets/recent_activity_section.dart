@@ -38,12 +38,12 @@ class RecentActivitySection extends StatelessWidget {
           itemBuilder: (context, index) {
             final item = activities[index];
             final (icon, color) = switch (item.type) {
-              ActivityType.customerAdded => (Icons.person_add, Colors.blue),
-              ActivityType.collectionRecorded => (Icons.payments, Colors.green),
-              ActivityType.paymentUpdated => (Icons.edit_note, Colors.orange),
-              ActivityType.customerUpdated => (Icons.edit, Colors.purple),
-              ActivityType.syncCompleted => (Icons.sync, Colors.teal),
-              ActivityType.syncFailed => (Icons.sync_problem, Colors.red),
+              ActivityType.customerAdded => (Icons.person_add, AppColors.info),
+              ActivityType.collectionRecorded => (Icons.payments, AppColors.collected),
+              ActivityType.paymentUpdated => (Icons.edit_note, AppColors.pending),
+              ActivityType.customerUpdated => (Icons.edit, AppColors.accentPurple),
+              ActivityType.syncCompleted => (Icons.sync, AppColors.accentTeal),
+              ActivityType.syncFailed => (Icons.sync_problem, AppColors.overdue),
             };
 
             return Padding(

@@ -1,6 +1,7 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vasool_os/core/config/app_config.dart';
 import 'package:vasool_os/core/network/api_client.dart';
+import 'package:vasool_os/core/network/diagnostics/api_base_url_diagnostics.dart';
 import 'package:vasool_os/core/security/certificate_context_factory.dart';
 import 'package:vasool_os/core/security/session_manager.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
@@ -47,6 +48,7 @@ abstract final class AppBootstrap {
     }
 
     final AppLogger logger = SafeAppLogger();
+    await ApiBaseUrlDiagnostics.log(config, logger);
     final SecureStorageService secureStorage = FlutterSecureStorageService();
     final LocalDatabase localDatabase = HiveLocalDatabase(secureStorage);
     await localDatabase.initialize();

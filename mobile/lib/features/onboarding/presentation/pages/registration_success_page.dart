@@ -52,10 +52,10 @@ class _RegistrationSuccessPageState extends State<RegistrationSuccessPage>
                         gradient: AppGradients.success,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.check_rounded,
                         size: 64,
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.onPrimary,
                       ),
                     ),
                   ),

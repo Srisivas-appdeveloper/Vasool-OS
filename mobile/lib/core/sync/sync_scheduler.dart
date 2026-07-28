@@ -90,6 +90,7 @@ final class DefaultSyncScheduler implements SyncScheduler {
   Future<SyncBatchResult> triggerManualSync({SyncPriority? priority}) async {
     final ConnectionQuality quality = await connectivityService.currentQuality();
     if (quality == ConnectionQuality.offline) {
+      logger.info('Manual sync skipped: Device offline or backend unreachable');
       _updateState(_state.copyWith(status: SyncEngineStatus.offline));
       return const SyncBatchResult(
         totalProcessed: 0,
@@ -101,11 +102,21 @@ final class DefaultSyncScheduler implements SyncScheduler {
       );
     }
 
+    logger.info('Sync batch starting', <String, Object?>{
+      'priority': priority?.name,
+      'connectionQuality': quality.name,
+    });
     _updateState(_state.copyWith(status: SyncEngineStatus.syncing));
     try {
       final SyncBatchResult result = await syncManager.executeSyncBatch(
         priorityFilter: priority,
       );
+
+      logger.info('Sync batch completed', <String, Object?>{
+        'totalProcessed': result.totalProcessed,
+        'succeededCount': result.succeededCount,
+        'failedCount': result.failedCount,
+      });
 
       _updateState(
         _state.copyWith(
@@ -139,7 +150,8 @@ final class DefaultSyncScheduler implements SyncScheduler {
       }
 
       return result;
-    } on Object catch (e) {
+    } on Object catch (e, st) {
+      logger.error('Sync batch failed with exception', error: e, stackTrace: st);
       _updateState(
         _state.copyWith(
           status: SyncEngineStatus.error,

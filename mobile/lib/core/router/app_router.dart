@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:vasool_os/core/onboarding/business_registration_controller.dart';
 import 'package:vasool_os/core/onboarding/onboarding_controller.dart';
 import 'package:vasool_os/core/router/app_routes.dart';
 import 'package:vasool_os/core/router/splash_gate_controller.dart';
@@ -30,6 +29,7 @@ import 'package:vasool_os/features/notifications/presentation/pages/notification
 import 'package:vasool_os/features/onboarding/presentation/pages/business_registration_page.dart';
 import 'package:vasool_os/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:vasool_os/features/onboarding/presentation/pages/registration_success_page.dart';
+import 'package:vasool_os/features/onboarding/presentation/pages/welcome_page.dart';
 import 'package:vasool_os/features/reports/domain/entities/report_type.dart';
 import 'package:vasool_os/features/reports/presentation/pages/cash_summary_page.dart';
 import 'package:vasool_os/features/reports/presentation/pages/collection_report_page.dart';
@@ -82,10 +82,6 @@ class RouterNotifier extends ChangeNotifier {
       (_, __) => notifyListeners(),
     );
     _ref.listen<bool>(
-      businessRegistrationCompletedProvider,
-      (_, _) => notifyListeners(),
-    );
-    _ref.listen<bool>(
       splashMinimumElapsedProvider,
       (_, __) => notifyListeners(),
     );
@@ -112,9 +108,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       );
       final AppLockService appLock = ref.read(appLockServiceProvider);
       final bool onboardingCompleted = ref.read(onboardingCompletedProvider);
-      final bool businessRegistrationCompleted = ref.read(
-        businessRegistrationCompletedProvider,
-      );
       final bool splashMinimumElapsed = ref.read(splashMinimumElapsedProvider);
 
       final bool isLoading = authentication is AsyncLoading<AuthSession?>;
@@ -125,8 +118,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       };
       final bool isSplash = state.matchedLocation == AppRoutes.splash;
       final bool isOnboarding = state.matchedLocation == AppRoutes.onboarding;
+      final bool isWelcome = state.matchedLocation == AppRoutes.welcome;
       final bool isBusinessRegistration =
           state.matchedLocation == AppRoutes.businessRegistration;
+      final bool isBusinessRegistrationSuccess =
+          state.matchedLocation == AppRoutes.businessRegistrationSuccess;
       final bool isAuthentication =
           state.matchedLocation == AppRoutes.authentication;
       final bool isAppLock = state.matchedLocation == AppRoutes.appLock;
@@ -135,21 +131,33 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       // animation always finishes) even once the session-restore check
       // itself has already resolved.
       if (isLoading || !splashMinimumElapsed) {
-        return isSplash || isAuthentication || isOnboarding
+        return isSplash ||
+                isAuthentication ||
+                isOnboarding ||
+                isWelcome ||
+                isBusinessRegistration ||
+                isBusinessRegistrationSuccess
             ? null
             : AppRoutes.splash;
       }
-      // New installs go through onboarding + business registration before
-      // they can reach the login screen at all — there's nothing to log
-      // into until a business/owner account has been created on-device.
-      if (!businessRegistrationCompleted) {
-        if (!onboardingCompleted) {
-          return isOnboarding ? null : AppRoutes.onboarding;
-        }
-        return isBusinessRegistration ? null : AppRoutes.businessRegistration;
+      // The first-run slide carousel is shown once, purely as an
+      // introduction — it is fully decoupled from whether a business
+      // account exists anywhere. It never gates login or registration.
+      if (!onboardingCompleted) {
+        return isOnboarding ? null : AppRoutes.onboarding;
       }
+      // No local flag ever decides whether to show registration. Session
+      // existence — proven by a live backend-issued token — is the only
+      // gate: no session means the Welcome screen, never an automatic
+      // registration wizard.
       if (!hasSession) {
-        return isAuthentication ? null : AppRoutes.authentication;
+        if (isWelcome ||
+            isAuthentication ||
+            isBusinessRegistration ||
+            isBusinessRegistrationSuccess) {
+          return null;
+        }
+        return AppRoutes.welcome;
       }
       if (appLock.isLockedSync) {
         return isAppLock ? null : AppRoutes.appLock;
@@ -158,6 +166,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
           isAuthentication ||
           isAppLock ||
           isOnboarding ||
+          isWelcome ||
           isBusinessRegistration) {
         return AppRoutes.dashboard;
       }
@@ -175,6 +184,12 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         name: AppRouteNames.onboarding,
         builder: (BuildContext context, GoRouterState state) =>
             const OnboardingPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.welcome,
+        name: AppRouteNames.welcome,
+        builder: (BuildContext context, GoRouterState state) =>
+            const WelcomePage(),
       ),
       GoRoute(
         path: AppRoutes.businessRegistration,

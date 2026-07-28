@@ -20,6 +20,32 @@ abstract class LoginRequestModel with _$LoginRequestModel {
 }
 
 @freezed
+abstract class RegisterBusinessRequestModel with _$RegisterBusinessRequestModel {
+  @JsonSerializable(fieldRename: FieldRename.snake)
+  const factory RegisterBusinessRequestModel({
+    required String businessName,
+    required String businessType,
+    required String businessMobile,
+    required String fullName,
+    required String adminMobile,
+    required String username,
+    required String password,
+    required String deviceId,
+    String? businessEmail,
+    String? gstNumber,
+    String? address,
+    String? city,
+    String? state,
+    String? country,
+    String? pinCode,
+    String? adminEmail,
+  }) = _RegisterBusinessRequestModel;
+
+  factory RegisterBusinessRequestModel.fromJson(Map<String, Object?> json) =>
+      _$RegisterBusinessRequestModelFromJson(json);
+}
+
+@freezed
 abstract class RefreshTokenRequestModel with _$RefreshTokenRequestModel {
   @JsonSerializable(fieldRename: FieldRename.snake)
   const factory RefreshTokenRequestModel({

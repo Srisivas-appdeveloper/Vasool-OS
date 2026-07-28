@@ -10,10 +10,12 @@ from app.schemas.authentication import (
     LogoutRequest,
     LogoutResponse,
     RefreshTokenRequest,
+    RegisterBusinessRequest,
     TokenResponse,
 )
 from app.schemas.common import ApiResponse
-from app.services.authentication import AuthenticationService
+from app.security.jwt import TokenPair
+from app.services.authentication import AuthenticatedUser, AuthenticationService
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 AuthenticationDependency = Annotated[
@@ -22,9 +24,23 @@ AuthenticationDependency = Annotated[
 ]
 
 
+def _to_response(user: AuthenticatedUser, pair: TokenPair) -> AuthenticationResponse:
+    return AuthenticationResponse(
+        user=AuthenticatedUserResponse(
+            id=user.id,
+            display_name=user.display_name,
+            business_id=user.business_id,
+            email=user.email,
+            phone=user.phone,
+            roles=list(user.roles),
+        ),
+        tokens=TokenResponse.model_validate(pair.model_dump()),
+    )
+
+
 @router.post(
     "/login",
-    summary="Create a local development session",
+    summary="Authenticate with an existing account",
 )
 async def login(
     payload: LoginRequest,
@@ -35,18 +51,36 @@ async def login(
         password=payload.password,
         device_id=payload.device_id,
     )
-    return ApiResponse(
-        data=AuthenticationResponse(
-            user=AuthenticatedUserResponse(
-                id=user.id,
-                display_name=user.display_name,
-                business_id=user.business_id,
-                email=user.email,
-                roles=list(user.roles),
-            ),
-            tokens=TokenResponse.model_validate(pair.model_dump()),
-        )
+    return ApiResponse(data=_to_response(user, pair))
+
+
+@router.post(
+    "/register",
+    summary="Register a new business and its Primary Administrator",
+)
+async def register(
+    payload: RegisterBusinessRequest,
+    service: AuthenticationDependency,
+) -> ApiResponse[AuthenticationResponse]:
+    user, pair = await service.register_business(
+        business_name=payload.business_name,
+        business_type=payload.business_type,
+        business_mobile=payload.business_mobile,
+        business_email=payload.business_email,
+        gst_number=payload.gst_number,
+        address=payload.address,
+        city=payload.city,
+        state=payload.state,
+        country=payload.country,
+        pin_code=payload.pin_code,
+        full_name=payload.full_name,
+        admin_mobile=payload.admin_mobile,
+        admin_email=payload.admin_email,
+        username=payload.username,
+        password=payload.password,
+        device_id=payload.device_id,
     )
+    return ApiResponse(data=_to_response(user, pair))
 
 
 @router.post(

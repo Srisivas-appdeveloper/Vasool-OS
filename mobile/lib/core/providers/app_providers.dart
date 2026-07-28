@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vasool_os/core/config/app_config.dart';
 import 'package:vasool_os/core/network/api_client.dart';
+import 'package:vasool_os/core/network/backend_reachability_service.dart';
 import 'package:vasool_os/core/security/device_identification_service.dart';
 import 'package:vasool_os/core/security/session_manager.dart';
-import 'package:vasool_os/core/services/api/auth_api_service.dart';
+import 'package:vasool_os/core/services/api/business_user_api_service.dart';
 import 'package:vasool_os/core/services/api/collection_api_service.dart';
 import 'package:vasool_os/core/services/api/customer_api_service.dart';
 import 'package:vasool_os/core/services/api/dashboard_api_service.dart';
@@ -80,34 +81,63 @@ final Provider<AuthenticationService> authenticationServiceProvider =
 final Provider<ConnectivityService> connectivityServiceProvider =
     Provider<ConnectivityService>((Ref ref) => ConnectivityPlusService());
 
-final Provider<AuthApiService> authApiServiceProvider =
-    Provider<AuthApiService>(
-      (Ref ref) => DioAuthApiService(ref.watch(apiClientProvider)),
+final Provider<BackendReachabilityService> backendReachabilityServiceProvider =
+    Provider<BackendReachabilityService>(
+      (Ref ref) => DioBackendReachabilityService(
+        config: ref.watch(appConfigProvider),
+        logger: ref.watch(appLoggerProvider),
+      ),
     );
 
 final Provider<CustomerApiService> customerApiServiceProvider =
     Provider<CustomerApiService>(
-      (Ref ref) => DioCustomerApiService(ref.watch(apiClientProvider)),
+      (Ref ref) => DioCustomerApiService(
+        ref.watch(apiClientProvider),
+        ref.watch(appLoggerProvider),
+      ),
     );
 
 final Provider<CollectionApiService> collectionApiServiceProvider =
     Provider<CollectionApiService>(
-      (Ref ref) => DioCollectionApiService(ref.watch(apiClientProvider)),
+      (Ref ref) => DioCollectionApiService(
+        ref.watch(apiClientProvider),
+        ref.watch(appLoggerProvider),
+      ),
     );
 
 final Provider<DashboardApiService> dashboardApiServiceProvider =
     Provider<DashboardApiService>(
-      (Ref ref) => DioDashboardApiService(ref.watch(apiClientProvider)),
+      (Ref ref) => DioDashboardApiService(
+        ref.watch(apiClientProvider),
+        ref.watch(appLoggerProvider),
+      ),
     );
 
 final Provider<ReportApiService> reportApiServiceProvider =
     Provider<ReportApiService>(
-      (Ref ref) => DioReportApiService(ref.watch(apiClientProvider)),
+      (Ref ref) => DioReportApiService(
+        ref.watch(apiClientProvider),
+        ref.watch(appLoggerProvider),
+      ),
     );
 
 final Provider<SettingsApiService> settingsApiServiceProvider =
     Provider<SettingsApiService>(
-      (Ref ref) => DioSettingsApiService(ref.watch(apiClientProvider)),
+      (Ref ref) => DioSettingsApiService(
+        ref.watch(apiClientProvider),
+        ref.watch(appLoggerProvider),
+      ),
+    );
+
+// User-account operations are backend-first and always-on, unlike
+// Customer/Collection/Settings which stay gated by
+// AppConfig.enableBackendSync — see BusinessUserRepositoryImpl.
+final Provider<BusinessUserApiService> businessUserApiServiceProvider =
+    Provider<BusinessUserApiService>(
+      (Ref ref) => DioBusinessUserApiService(
+        ref.watch(apiClientProvider),
+        ref.watch(appLoggerProvider),
+      ),
     );
 
 final Provider<FileService> fileServiceProvider = Provider<FileService>(

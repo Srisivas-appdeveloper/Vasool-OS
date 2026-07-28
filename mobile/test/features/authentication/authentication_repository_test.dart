@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vasool_os/core/network/backend_reachability_service.dart';
+import 'package:vasool_os/core/network/network_exceptions.dart';
 import 'package:vasool_os/core/security/device_identification_service.dart';
 import 'package:vasool_os/core/security/session_tokens.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
@@ -141,6 +143,102 @@ void main() {
         expect(local.tokens, isNull);
       },
     );
+
+    test(
+      'maps 404/422/503 to their own distinct AuthFailureType and preserves the server message',
+      () async {
+        remote.loginError = DioException(
+          requestOptions: RequestOptions(path: '/v1/auth/login'),
+          response: Response<Object?>(
+            requestOptions: RequestOptions(path: '/v1/auth/login'),
+            statusCode: 422,
+          ),
+          error: const ValidationException(message: 'The request payload is invalid.'),
+        );
+
+        try {
+          await repository.login(
+            const LoginCredentials(identifier: 'user', password: 'secret'),
+          );
+          fail('expected an AuthFailure');
+        } on AuthFailure catch (failure) {
+          expect(failure.type, AuthFailureType.validation);
+          expect(failure.serverMessage, 'The request payload is invalid.');
+        }
+      },
+    );
+
+    test('distinguishes connection-refused from generic no-internet', () async {
+      remote.loginError = DioException(
+        requestOptions: RequestOptions(path: '/v1/auth/login'),
+        type: DioExceptionType.connectionError,
+        error: const ConnectionRefusedException(),
+      );
+
+      try {
+        await repository.login(
+          const LoginCredentials(identifier: 'user', password: 'secret'),
+        );
+        fail('expected an AuthFailure');
+      } on AuthFailure catch (failure) {
+        expect(failure.type, AuthFailureType.connectionRefused);
+        // Pure connectivity failures never carry a server message — there
+        // was no response to carry one in.
+        expect(failure.serverMessage, isNull);
+      }
+    });
+
+    test(
+      'never attempts login when the backend is unreachable, and surfaces the specific cause',
+      () async {
+        final reachability = _FakeBackendReachabilityService()
+          ..nextFailure = const ConnectionRefusedException(
+            technicalMessage: 'Connection refused',
+          );
+        final reachableRepository = AuthenticationRepositoryImpl(
+          remote: remote,
+          local: local,
+          deviceIdentification: const _FakeDeviceIdentificationService(),
+          logger: const _SilentLogger(),
+          reachability: reachability,
+          clock: () => DateTime.utc(2026, 7, 24, 10),
+        );
+
+        try {
+          await reachableRepository.login(
+            const LoginCredentials(identifier: 'user', password: 'secret'),
+          );
+          fail('expected an AuthFailure');
+        } on AuthFailure catch (failure) {
+          expect(failure.type, AuthFailureType.connectionRefused);
+        }
+
+        expect(reachability.checkCalls, 1);
+        // The remote login endpoint must never be hit once the backend is
+        // already known to be unreachable.
+        expect(remote.lastLogin, isNull);
+      },
+    );
+
+    test('proceeds with login when the backend is reachable', () async {
+      final reachability = _FakeBackendReachabilityService();
+      final reachableRepository = AuthenticationRepositoryImpl(
+        remote: remote,
+        local: local,
+        deviceIdentification: const _FakeDeviceIdentificationService(),
+        logger: const _SilentLogger(),
+        reachability: reachability,
+        clock: () => DateTime.utc(2026, 7, 24, 10),
+      );
+
+      final result = await reachableRepository.login(
+        const LoginCredentials(identifier: 'user', password: 'secret'),
+      );
+
+      expect(reachability.checkCalls, 1);
+      expect(result.user, isNotNull);
+      expect(remote.lastLogin, isNotNull);
+    });
   });
 }
 
@@ -198,13 +296,26 @@ final class _FakeAuthenticationRemoteDataSource
   Object? loginError;
   Object? logoutError;
   Object? refreshError;
+  Object? registerError;
   LoginRequestModel? lastLogin;
+  RegisterBusinessRequestModel? lastRegister;
   int refreshCalls = 0;
 
   @override
   Future<AuthenticationResponseModel> login(LoginRequestModel request) async {
     lastLogin = request;
     if (loginError case final Object error) {
+      throw error;
+    }
+    return _response();
+  }
+
+  @override
+  Future<AuthenticationResponseModel> register(
+    RegisterBusinessRequestModel request,
+  ) async {
+    lastRegister = request;
+    if (registerError case final Object error) {
       throw error;
     }
     return _response();
@@ -230,6 +341,18 @@ final class _FakeAuthenticationRemoteDataSource
       refreshTokenExpiresAt: DateTime.utc(2026, 8),
       businessId: 'business-1',
     );
+  }
+}
+
+final class _FakeBackendReachabilityService
+    implements BackendReachabilityService {
+  int checkCalls = 0;
+  NetworkException? nextFailure;
+
+  @override
+  Future<NetworkException?> check() async {
+    checkCalls += 1;
+    return nextFailure;
   }
 }
 

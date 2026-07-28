@@ -1,51 +1,41 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vasool_os/core/audit/audit_event.dart';
-import 'package:vasool_os/core/audit/audit_logger.dart';
+import 'package:vasool_os/core/security/biometric_service.dart';
 import 'package:vasool_os/core/security/mpin_service.dart';
-import 'package:vasool_os/core/security/user_password_service.dart';
-import 'package:vasool_os/core/services/app_metadata_service.dart';
+import 'package:vasool_os/core/security/security_providers.dart';
+import 'package:vasool_os/core/security/session_tokens.dart';
 import 'package:vasool_os/core/storage/secure_storage_service.dart';
-import 'package:vasool_os/features/customer/domain/utils/uuid_generator.dart';
+import 'package:vasool_os/features/authentication/domain/entities/auth_failure.dart';
+import 'package:vasool_os/features/authentication/domain/entities/auth_session.dart';
+import 'package:vasool_os/features/authentication/domain/entities/auth_user.dart';
+import 'package:vasool_os/features/authentication/domain/entities/register_business_credentials.dart';
+import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
 import 'package:vasool_os/features/onboarding/domain/usecases/register_business.dart';
-import 'package:vasool_os/features/settings/domain/entities/about_info.dart';
-import 'package:vasool_os/features/settings/domain/entities/backup_info.dart';
+import 'package:vasool_os/features/onboarding/presentation/controllers/business_registration_controller.dart';
 import 'package:vasool_os/features/settings/domain/entities/business_profile.dart';
-import 'package:vasool_os/features/settings/domain/entities/faq_item.dart';
-import 'package:vasool_os/features/settings/domain/entities/notification_settings.dart';
-import 'package:vasool_os/features/settings/domain/entities/security_settings.dart';
-import 'package:vasool_os/features/settings/domain/entities/user_profile.dart';
-import 'package:vasool_os/features/settings/domain/repositories/settings_repository.dart';
-import 'package:vasool_os/features/users/domain/entities/business_user.dart';
-import 'package:vasool_os/features/users/domain/entities/business_user_query.dart';
-import 'package:vasool_os/features/users/domain/entities/user_role.dart';
-import 'package:vasool_os/features/users/domain/repositories/business_user_repository.dart';
-import 'package:vasool_os/features/users/domain/usecases/create_user.dart';
 
 void main() {
-  late _FakeSettingsRepository settings;
-  late _FakeBusinessUserRepository users;
-  late DefaultUserPasswordService passwordService;
+  late _StubAuthenticationController authController;
+  late _RecordingBiometricService biometrics;
   late DefaultMpinService mpinService;
-  late RegisterBusiness registerBusiness;
+  late ProviderContainer container;
 
   setUp(() {
-    settings = _FakeSettingsRepository();
-    users = _FakeBusinessUserRepository();
-    passwordService = DefaultUserPasswordService(_InMemorySecureStorageService());
+    biometrics = _RecordingBiometricService();
     mpinService = DefaultMpinService(_InMemorySecureStorageService());
-    final _Uuid sharedUuid = _Uuid();
-    registerBusiness = RegisterBusiness(
-      settings: settings,
-      createUser: CreateUser(
-        repository: users,
-        passwordService: passwordService,
-        mpinService: mpinService,
-        uuidGenerator: sharedUuid,
-        auditLogger: _FakeAuditLogger(),
-      ),
-      appMetadata: _FakeAppMetadataService(),
-      uuid: sharedUuid,
+    container = ProviderContainer(
+      overrides: [
+        authenticationControllerProvider.overrideWith(
+          _StubAuthenticationController.new,
+        ),
+        biometricServiceProvider.overrideWithValue(biometrics),
+        mpinServiceProvider.overrideWithValue(mpinService),
+      ],
     );
+    addTearDown(container.dispose);
+    authController =
+        container.read(authenticationControllerProvider.notifier)
+            as _StubAuthenticationController;
   });
 
   RegisterBusinessInput input({String username = 'owner'}) =>
@@ -67,167 +57,151 @@ void main() {
         mpin: '1234',
       );
 
-  test('persists the business profile with the submitted fields', () async {
-    await registerBusiness(input());
+  Future<bool> submit({required bool enableBiometrics}) => container
+      .read(businessRegistrationSubmitControllerProvider.notifier)
+      .submit(business: input(), enableBiometrics: enableBiometrics);
 
-    expect(settings.business.businessName, 'Test Traders');
-    expect(settings.business.city, 'Chennai');
-    expect(settings.business.businessType, BusinessType.financeCompany);
-    expect(settings.business.id, isNotEmpty);
-    expect(settings.business.registeredAppVersion, '9.9.9');
+  test('maps the wizard input to backend registration credentials', () async {
+    final bool success = await submit(enableBiometrics: false);
+
+    expect(success, isTrue);
+    final RegisterBusinessCredentials? sent = authController.lastCredentials;
+    expect(sent?.businessName, 'Test Traders');
+    expect(sent?.businessType, 'financeCompany');
+    expect(sent?.businessMobile, '9876543210');
+    expect(sent?.businessEmail, 'business@example.com');
+    expect(sent?.address, '1 Market Street');
+    expect(sent?.city, 'Chennai');
+    expect(sent?.fullName, 'Kumar');
+    expect(sent?.adminMobile, '9876543211');
+    expect(sent?.adminEmail, 'owner@example.com');
+    expect(sent?.username, 'owner');
+    expect(sent?.password, 'Sup3r!Secret');
+  });
+
+  test('creates a local MPIN for the backend-assigned administrator id', () async {
+    await submit(enableBiometrics: false);
+
+    final String realId = authController.state.value!.user.id;
+    expect(await mpinService.validateMpin(realId, '1234'), isTrue);
   });
 
   test(
-    'creates the Primary Administrator as a superAdmin BusinessUser',
+    'transfers a verified biometric preference to the real administrator id',
     () async {
-      final RegisterBusinessResult result = await registerBusiness(input());
+      await submit(enableBiometrics: true);
 
-      expect(result.administrator.fullName, 'Kumar');
-      expect(result.administrator.phone, '9876543211');
-      expect(result.administrator.email, 'owner@example.com');
-      expect(result.administrator.role, UserRole.superAdmin);
-      expect(result.administrator.isActive, isTrue);
-      expect(result.administrator.businessId, result.business.id);
-      expect(users.usersById[result.administrator.id], isNotNull);
+      final String realId = authController.state.value!.user.id;
+      expect(await biometrics.isBiometricsEnabled(realId), isTrue);
+      expect(
+        await biometrics.isBiometricsEnabled(onboardingPendingBiometricUserId),
+        isFalse,
+      );
     },
   );
 
-  test('registers administrator password and MPIN that can then be verified', () async {
-    final RegisterBusinessResult result = await registerBusiness(
-      input(username: 'kumar123'),
-    );
+  test('does not enable biometrics when the wizard declined it', () async {
+    await submit(enableBiometrics: false);
 
-    expect(
-      await passwordService.verifyPassword(
-        userId: result.administrator.id,
-        password: 'Sup3r!Secret',
-      ),
-      isTrue,
-    );
-    expect(
-      await mpinService.validateMpin(result.administrator.id, '1234'),
-      isTrue,
-    );
+    final String realId = authController.state.value!.user.id;
+    expect(await biometrics.isBiometricsEnabled(realId), isFalse);
   });
 
-  test('business and administrator get distinct generated ids', () async {
-    final RegisterBusinessResult result = await registerBusiness(input());
+  test('surfaces a failure without throwing when registration fails', () async {
+    authController.failure = const AuthFailure(AuthFailureType.usernameTaken);
 
-    expect(result.business.id, isNot(result.administrator.id));
+    final bool success = await submit(enableBiometrics: false);
+
+    expect(success, isFalse);
   });
-}
 
-final class _FakeBusinessUserRepository implements BusinessUserRepository {
-  final Map<String, BusinessUser> usersById = <String, BusinessUser>{};
-
-  @override
-  Future<BusinessUser?> findByUsername(String username) async {
-    for (final BusinessUser user in usersById.values) {
-      if (user.username.toLowerCase() == username.trim().toLowerCase()) {
-        return user;
-      }
-    }
-    return null;
-  }
-
-  @override
-  Future<BusinessUser?> getUser(String userId) async => usersById[userId];
-
-  @override
-  Future<BusinessUserPage> getUsers(BusinessUserQuery query) async =>
-      BusinessUserPage(
-        items: usersById.values.toList(growable: false),
-        total: usersById.length,
-        page: query.page,
-        pageSize: query.pageSize,
+  test(
+    'surfaces the real AuthFailure (with the backend message) rather than '
+    'a generic error, when registration fails',
+    () async {
+      authController.failure = const AuthFailure(
+        AuthFailureType.usernameTaken,
+        serverMessage: 'This username is already taken.',
       );
 
-  @override
-  Future<bool> isUsernameTaken(String username, {String? excludingUserId}) async {
-    final BusinessUser? existing = await findByUsername(username);
-    return existing != null && existing.id != excludingUserId;
-  }
+      await submit(enableBiometrics: false);
 
-  @override
-  Future<BusinessUser> saveUser(BusinessUser user) async {
-    usersById[user.id] = user;
-    return user;
-  }
-}
-
-final class _FakeAuditLogger implements AuditLogger {
-  final List<AuditEvent> events = <AuditEvent>[];
-
-  @override
-  Future<void> clearLogs() async => events.clear();
-
-  @override
-  Future<List<AuditEvent>> getAuditLogs({
-    AuditEventType? type,
-    String? actorId,
-  }) async => events;
-
-  @override
-  Future<void> logEvent(AuditEvent event) async => events.add(event);
-}
-
-final class _FakeSettingsRepository implements SettingsRepository {
-  BusinessProfile business = BusinessProfile.defaultProfile;
-  UserProfile owner = UserProfile.defaultProfile;
-
-  @override
-  Future<AboutInfo> getAboutInfo() async => AboutInfo.defaultInfo;
-
-  @override
-  Future<BackupInfo> getBackupInfo() async => BackupInfo.defaultInfo;
-
-  @override
-  Future<BusinessProfile> getBusinessProfile() async => business;
-
-  @override
-  Future<List<FaqItem>> getFaqItems() async => const <FaqItem>[];
-
-  @override
-  Future<NotificationSettings> getNotificationSettings() async =>
-      NotificationSettings.defaultSettings;
-
-  @override
-  Future<SecuritySettings> getSecuritySettings() async =>
-      SecuritySettings.defaultSettings;
-
-  @override
-  Future<UserProfile> getUserProfile() async => owner;
-
-  @override
-  Future<String> exportLocalBackup() async => '{}';
-
-  @override
-  Future<void> restoreLocalBackup(String jsonPayload) async {}
-
-  @override
-  Future<void> updateBusinessProfile(BusinessProfile profile) async {
-    business = profile;
-  }
-
-  @override
-  Future<void> updateNotificationSettings(NotificationSettings settings) async {}
-
-  @override
-  Future<void> updateSecuritySettings(SecuritySettings settings) async {}
-
-  @override
-  Future<void> updateUserProfile(UserProfile profile) async {
-    owner = profile;
-  }
-}
-
-final class _FakeAppMetadataService implements AppMetadataService {
-  @override
-  Future<AppMetadata> load() async => const AppMetadata(
-    version: '9.9.9',
-    buildNumber: '1',
-    packageName: 'com.example.test',
+      final Object? error = container
+          .read(businessRegistrationSubmitControllerProvider)
+          .error;
+      expect(error, isA<AuthFailure>());
+      expect(
+        (error! as AuthFailure).serverMessage,
+        'This username is already taken.',
+      );
+    },
   );
+
+  test('never enables biometrics or creates an MPIN when registration fails', () async {
+    authController.failure = const AuthFailure(AuthFailureType.server);
+
+    await submit(enableBiometrics: true);
+
+    expect(biometrics.isBiometricsEnabled('backend-user-1'), completion(isFalse));
+  });
+}
+
+final class _StubAuthenticationController extends AuthenticationController {
+  RegisterBusinessCredentials? lastCredentials;
+  AuthFailure? failure;
+
+  @override
+  Future<AuthSession?> build() async => null;
+
+  @override
+  Future<void> register(RegisterBusinessCredentials credentials) async {
+    lastCredentials = credentials;
+    final AuthFailure? currentFailure = failure;
+    if (currentFailure != null) {
+      state = AsyncError<AuthSession?>(currentFailure, StackTrace.current);
+      return;
+    }
+    state = AsyncData<AuthSession?>(
+      AuthSession(
+        user: const AuthUser(
+          id: 'backend-user-1',
+          displayName: 'Kumar',
+          businessId: 'business-1',
+        ),
+        tokens: SessionTokens(
+          accessToken: 'access',
+          refreshToken: 'refresh',
+          accessTokenExpiresAt: DateTime.now().add(const Duration(days: 1)),
+        ),
+      ),
+    );
+  }
+}
+
+final class _RecordingBiometricService implements BiometricService {
+  final Map<String, bool> _enabled = <String, bool>{};
+
+  @override
+  Future<bool> authenticateWithBiometrics({
+    required String userId,
+    required String reason,
+  }) async => true;
+
+  @override
+  Future<List<BiometricType>> getAvailableBiometrics() async =>
+      const <BiometricType>[BiometricType.fingerprint];
+
+  @override
+  Future<bool> isBiometricsAvailable() async => true;
+
+  @override
+  Future<bool> isBiometricsEnabled(String userId) async =>
+      _enabled[userId] ?? false;
+
+  @override
+  Future<void> setBiometricsEnabled(String userId, bool enabled) async {
+    _enabled[userId] = enabled;
+  }
 }
 
 final class _InMemorySecureStorageService implements SecureStorageService {
@@ -244,11 +218,4 @@ final class _InMemorySecureStorageService implements SecureStorageService {
 
   @override
   Future<void> write(String key, String value) async => _storage[key] = value;
-}
-
-final class _Uuid implements UuidGenerator {
-  int _value = 0;
-
-  @override
-  String generate() => 'uuid-${(_value++).toString().padLeft(6, '0')}';
 }

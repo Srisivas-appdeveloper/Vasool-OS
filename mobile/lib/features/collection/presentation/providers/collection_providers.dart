@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vasool_os/core/providers/app_providers.dart';
+import 'package:vasool_os/core/security/security_providers.dart';
 import 'package:vasool_os/core/sync/sync_providers.dart';
 import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
 import 'package:vasool_os/features/collection/data/datasources/collection_local_data_source.dart';
 import 'package:vasool_os/features/collection/data/repositories/collection_repository_impl.dart';
 import 'package:vasool_os/features/collection/domain/repositories/collection_repository.dart';
 import 'package:vasool_os/features/collection/domain/usecases/cancel_collection.dart';
+import 'package:vasool_os/features/collection/domain/usecases/edit_collection.dart';
 import 'package:vasool_os/features/collection/domain/usecases/ensure_scheduled_collections.dart';
 import 'package:vasool_os/features/collection/domain/usecases/get_collection.dart';
 import 'package:vasool_os/features/collection/domain/usecases/get_collection_totals.dart';
@@ -85,3 +87,13 @@ final Provider<SkipCollection> skipCollectionProvider =
     Provider<SkipCollection>(
       (Ref ref) => SkipCollection(ref.watch(collectionRepositoryProvider)),
     );
+
+final Provider<EditCollection> editCollectionProvider =
+    Provider<EditCollection>(
+      (Ref ref) => EditCollection(
+        repository: ref.watch(collectionRepositoryProvider),
+        uuidGenerator: ref.watch(customerUuidGeneratorProvider),
+        auditLogger: ref.watch(auditLoggerProvider),
+      ),
+    );
+

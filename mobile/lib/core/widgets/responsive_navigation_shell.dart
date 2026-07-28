@@ -173,7 +173,7 @@ class _WaveNavigationBar extends StatelessWidget {
                 borderRadius: AppRadii.pill,
                 boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.12),
+                    color: theme.colorScheme.shadow.withValues(alpha: isDark ? 0.4 : 0.12),
                     blurRadius: 20,
                     offset: const Offset(0, 6),
                   ),
@@ -299,7 +299,7 @@ class _FloatingDestinationBump extends StatelessWidget {
             ],
           ),
           child: IconTheme(
-            data: const IconThemeData(color: Colors.white, size: 26),
+            data: IconThemeData(color: theme.colorScheme.onPrimary, size: 26),
             child: destination.selectedIcon ?? destination.icon,
           ),
         ),

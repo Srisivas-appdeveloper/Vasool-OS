@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vasool_os/core/providers/app_providers.dart';
 import 'package:vasool_os/core/security/security_providers.dart';
-import 'package:vasool_os/core/sync/sync_providers.dart';
 import 'package:vasool_os/features/customer/domain/utils/uuid_generator.dart';
 import 'package:vasool_os/features/users/data/datasources/business_user_local_data_source.dart';
 import 'package:vasool_os/features/users/data/repositories/business_user_repository_impl.dart';
@@ -27,10 +26,8 @@ final Provider<BusinessUserRepository> businessUserRepositoryProvider =
     Provider<BusinessUserRepository>((Ref ref) {
       return BusinessUserRepositoryImpl(
         local: ref.watch(businessUserLocalDataSourceProvider),
-        syncQueue: ref.watch(syncQueueProvider),
-        syncEngine: ref.watch(gatedSyncEngineProvider),
+        api: ref.watch(businessUserApiServiceProvider),
         logger: ref.watch(appLoggerProvider),
-        uuidGenerator: ref.watch(businessUserUuidGeneratorProvider),
       );
     });
 
@@ -41,7 +38,6 @@ final Provider<GetUsers> getUsersProvider = Provider<GetUsers>(
 final Provider<CreateUser> createUserProvider = Provider<CreateUser>(
   (Ref ref) => CreateUser(
     repository: ref.watch(businessUserRepositoryProvider),
-    passwordService: ref.watch(userPasswordServiceProvider),
     mpinService: ref.watch(mpinServiceProvider),
     uuidGenerator: ref.watch(businessUserUuidGeneratorProvider),
     auditLogger: ref.watch(auditLoggerProvider),
@@ -78,7 +74,6 @@ final Provider<ResetUserPassword> resetUserPasswordProvider =
     Provider<ResetUserPassword>(
       (Ref ref) => ResetUserPassword(
         repository: ref.watch(businessUserRepositoryProvider),
-        passwordService: ref.watch(userPasswordServiceProvider),
         uuidGenerator: ref.watch(businessUserUuidGeneratorProvider),
         auditLogger: ref.watch(auditLoggerProvider),
       ),

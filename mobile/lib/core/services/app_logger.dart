@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
 
 abstract interface class AppLogger {
@@ -16,10 +17,25 @@ abstract interface class AppLogger {
 }
 
 final class SafeAppLogger implements AppLogger {
+  /// The default `Logger()` uses `DevelopmentFilter`, which silently drops
+  /// **every** log line — including `.error()` — outside debug builds
+  /// (`assert`-gated, so it's a no-op in profile/release). That made
+  /// diagnosing a failure on anything but a debug build impossible: the
+  /// diagnostic logging existed but nothing ever reached the console.
+  /// `ProductionFilter` never drops logs based on build mode; the level
+  /// floor below does the equivalent trimming instead — full request/
+  /// response tracing (`debug`/`info`) only outside debug builds is
+  /// suppressed, but `warning`/`error` (where every mapped API failure is
+  /// logged — see `ErrorInterceptor`, `AuthenticationRepositoryImpl`)
+  /// always reaches the console, in every build mode.
   SafeAppLogger({Logger? logger})
     : _logger =
           logger ??
-          Logger(printer: SimplePrinter(colors: false, printTime: true));
+          Logger(
+            printer: SimplePrinter(colors: false, printTime: true),
+            filter: ProductionFilter(),
+            level: kDebugMode ? Level.debug : Level.warning,
+          );
 
   static const Set<String> _sensitiveKeys = <String>{
     'accessToken',

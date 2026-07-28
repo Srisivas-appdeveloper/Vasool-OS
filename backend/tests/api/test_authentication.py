@@ -45,6 +45,7 @@ class StubAuthenticationService:
     def __init__(self) -> None:
         self.refreshed_with: tuple[str, str | None] | None = None
         self.logged_out_with: tuple[str, str | None] | None = None
+        self.registered_with: dict[str, object] | None = None
 
     async def login(
         self,
@@ -60,7 +61,30 @@ class StubAuthenticationService:
             display_name="Vasool Owner",
             business_id="business-1",
             email=identifier,
+            phone="9876543210",
             roles=("owner",),
+        )
+        return user, TokenPair(
+            access_token="new-access",
+            refresh_token="new-refresh",
+            access_token_expires_at=now + timedelta(minutes=15),
+            refresh_token_expires_at=now + timedelta(days=30),
+            business_id=user.business_id,
+        )
+
+    async def register_business(
+        self,
+        **kwargs: object,
+    ) -> tuple[AuthenticatedUser, TokenPair]:
+        self.registered_with = kwargs
+        now = datetime.now(UTC)
+        user = AuthenticatedUser(
+            id="user-1",
+            display_name=str(kwargs["full_name"]),
+            business_id="business-1",
+            email=str(kwargs.get("admin_email") or ""),
+            phone=str(kwargs["admin_mobile"]),
+            roles=("superAdmin",),
         )
         return user, TokenPair(
             access_token="new-access",
@@ -113,6 +137,35 @@ def test_login_returns_mobile_compatible_session(client: TestClient) -> None:
     assert data["user"]["roles"] == ["owner"]
     assert data["tokens"]["business_id"] == "business-1"
     assert "password" not in response.text
+    application.dependency_overrides.clear()
+
+
+def test_register_route_returns_mobile_compatible_session(client: TestClient) -> None:
+    service = StubAuthenticationService()
+    application = cast(FastAPI, client.app)
+    application.dependency_overrides[get_authentication_service] = lambda: service
+
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "business_name": "Test Traders",
+            "business_type": "financeCompany",
+            "business_mobile": "9876543210",
+            "full_name": "Kumar",
+            "admin_mobile": "9876543211",
+            "username": "kumar123",
+            "password": "Sup3r!Secret",
+            "device_id": "device-123",
+        },
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    data = response.json()["data"]
+    assert data["user"]["roles"] == ["superAdmin"]
+    assert data["user"]["display_name"] == "Kumar"
+    assert "password" not in response.text
+    assert service.registered_with is not None
+    assert service.registered_with["username"] == "kumar123"
     application.dependency_overrides.clear()
 
 

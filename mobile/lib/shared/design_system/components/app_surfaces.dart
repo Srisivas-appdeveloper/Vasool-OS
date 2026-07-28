@@ -42,7 +42,7 @@ class AppCard extends StatelessWidget {
     return Material(
       color: gradient != null ? Colors.transparent : (color ?? theme.cardTheme.color),
       elevation: elevation,
-      shadowColor: Colors.black12,
+      shadowColor: theme.colorScheme.shadow,
       borderRadius: effectiveRadius,
       clipBehavior: Clip.antiAlias,
       child: Container(

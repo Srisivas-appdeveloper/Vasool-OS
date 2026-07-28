@@ -4,6 +4,7 @@ enum CollectionFailureType {
   invalidPayment,
   invalidTransition,
   notesRequired,
+  unauthorized,
   storage,
   unknown,
 }
@@ -24,6 +25,8 @@ final class CollectionFailure implements Exception {
       'This collection can no longer be changed.',
     CollectionFailureType.notesRequired =>
       'Add a note explaining this collection status.',
+    CollectionFailureType.unauthorized =>
+      'You are not authorized to edit this collection.',
     CollectionFailureType.storage =>
       'The collection could not be saved on this device.',
     CollectionFailureType.unknown =>

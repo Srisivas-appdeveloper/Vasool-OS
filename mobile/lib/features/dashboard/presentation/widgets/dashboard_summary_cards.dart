@@ -30,6 +30,16 @@ class DashboardSummaryCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final bool isDark = theme.brightness == Brightness.dark;
+    // Text/icons here sit on a fixed brand gradient (AppGradients.primaryHeader),
+    // not a theme surface, so `onPrimary` is the correct ColorScheme role —
+    // guaranteed to contrast against a primary-seeded gradient in both themes.
+    final Color onHeader = colorScheme.onPrimary;
+    // The stat-tile accents are pastel in light theme but need a muted
+    // dark-theme counterpart, or they render as glaring light patches
+    // against a dark scaffold — see AppColors.accent*Dark.
+    final Color tileIconColor = isDark ? AppColors.paper : AppColors.ink;
 
     final double totalTargetToday = todayCollected + todayPending;
     final double progress = totalTargetToday > 0
@@ -41,14 +51,14 @@ class DashboardSummaryCards extends StatelessWidget {
         // Hero Collection Target Header Card
         Container(
           width: double.infinity,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: AppGradients.primaryHeader,
             borderRadius: AppRadii.xlarge,
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Color(0x33059669),
+                color: AppColors.primary.withValues(alpha: 0.2),
                 blurRadius: 16,
-                offset: Offset(0, 6),
+                offset: const Offset(0, 6),
               ),
             ],
           ),
@@ -70,12 +80,12 @@ class DashboardSummaryCards extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(AppSpacing.xs),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
+                                color: onHeader.withValues(alpha: 0.2),
                                 borderRadius: AppRadii.small,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.payments_rounded,
-                                color: Colors.white,
+                                color: onHeader,
                                 size: 20,
                               ),
                             ),
@@ -83,7 +93,7 @@ class DashboardSummaryCards extends StatelessWidget {
                             Text(
                               l10n.todayCollections,
                               style: theme.textTheme.titleMedium?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.9),
+                                color: onHeader.withValues(alpha: 0.9),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -95,13 +105,13 @@ class DashboardSummaryCards extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
+                            color: onHeader.withValues(alpha: 0.2),
                             borderRadius: AppRadii.pill,
                           ),
                           child: Text(
                             '${(progress * 100).toStringAsFixed(0)}% Done',
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: Colors.white,
+                              color: onHeader,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -116,7 +126,7 @@ class DashboardSummaryCards extends StatelessWidget {
                         Text(
                           '₹${todayCollected.toStringAsFixed(0)}',
                           style: theme.textTheme.displaySmall?.copyWith(
-                            color: Colors.white,
+                            color: onHeader,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -1,
                           ),
@@ -125,7 +135,7 @@ class DashboardSummaryCards extends StatelessWidget {
                         Text(
                           '/ ₹${totalTargetToday.toStringAsFixed(0)}',
                           style: theme.textTheme.titleMedium?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.7),
+                            color: onHeader.withValues(alpha: 0.7),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -137,8 +147,8 @@ class DashboardSummaryCards extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 8,
-                        backgroundColor: Colors.white.withValues(alpha: 0.25),
-                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                        backgroundColor: onHeader.withValues(alpha: 0.25),
+                        valueColor: AlwaysStoppedAnimation<Color>(onHeader),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -148,14 +158,14 @@ class DashboardSummaryCards extends StatelessWidget {
                         Text(
                           'Pending: ₹${todayPending.toStringAsFixed(0)}',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
+                            color: onHeader.withValues(alpha: 0.9),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                         Text(
                           'Rate: ${successRate.toStringAsFixed(1)}%',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
+                            color: onHeader.withValues(alpha: 0.9),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -190,48 +200,48 @@ class DashboardSummaryCards extends StatelessWidget {
                   label: l10n.todayPending,
                   value: '₹${todayPending.toStringAsFixed(0)}',
                   icon: Icons.pending_actions_rounded,
-                  iconColor: AppColors.ink,
-                  backgroundColor: AppColors.accentYellow,
+                  iconColor: tileIconColor,
+                  backgroundColor: isDark ? AppColors.accentYellowDark : AppColors.accentYellow,
                   onTap: () => onTapCard?.call('pending'),
                 ),
                 AppStatCard(
                   label: l10n.totalCustomers,
                   value: '$totalCustomers',
                   icon: Icons.people_alt_rounded,
-                  iconColor: AppColors.ink,
-                  backgroundColor: AppColors.accentBlue,
+                  iconColor: tileIconColor,
+                  backgroundColor: isDark ? AppColors.accentBlueDark : AppColors.accentBlue,
                   onTap: () => onTapCard?.call('customers'),
                 ),
                 AppStatCard(
                   label: l10n.outstanding,
                   value: '₹${outstandingAmount.toStringAsFixed(0)}',
                   icon: Icons.account_balance_wallet_rounded,
-                  iconColor: AppColors.ink,
-                  backgroundColor: AppColors.accentPink,
+                  iconColor: tileIconColor,
+                  backgroundColor: isDark ? AppColors.accentPinkDark : AppColors.accentPink,
                   onTap: () => onTapCard?.call('outstanding'),
                 ),
                 AppStatCard(
                   label: l10n.collectionsThisMonth,
                   value: '₹${collectionsThisMonth.toStringAsFixed(0)}',
                   icon: Icons.calendar_month_rounded,
-                  iconColor: AppColors.ink,
-                  backgroundColor: AppColors.accentMint,
+                  iconColor: tileIconColor,
+                  backgroundColor: isDark ? AppColors.accentMintDark : AppColors.accentMint,
                   onTap: () => onTapCard?.call('monthly'),
                 ),
                 AppStatCard(
                   label: l10n.activeLoans,
                   value: '$activeLoans',
                   icon: Icons.article_rounded,
-                  iconColor: AppColors.ink,
-                  backgroundColor: AppColors.accentBlue,
+                  iconColor: tileIconColor,
+                  backgroundColor: isDark ? AppColors.accentBlueDark : AppColors.accentBlue,
                   onTap: () => onTapCard?.call('active_loans'),
                 ),
                 AppStatCard(
                   label: l10n.completedLoans,
                   value: '$completedLoans',
                   icon: Icons.task_alt_rounded,
-                  iconColor: AppColors.ink,
-                  backgroundColor: AppColors.accentYellow,
+                  iconColor: tileIconColor,
+                  backgroundColor: isDark ? AppColors.accentYellowDark : AppColors.accentYellow,
                   onTap: () => onTapCard?.call('completed_loans'),
                 ),
               ],

@@ -24,6 +24,7 @@ class OnboardingIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final double blobOpacity = isDark ? 0.28 : 0.16;
 
@@ -66,7 +67,11 @@ class OnboardingIllustration extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Icon(primaryIcon, size: 76, color: Colors.white),
+              child: Icon(
+                primaryIcon,
+                size: 76,
+                color: colorScheme.onPrimary,
+              ),
             ),
             Positioned(
               right: 20,
@@ -76,10 +81,10 @@ class OnboardingIllustration extends StatelessWidget {
                 width: 52,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Theme.of(context).colorScheme.surface,
+                  color: colorScheme.surface,
                   boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.12),
+                      color: colorScheme.shadow.withValues(alpha: isDark ? 0.4 : 0.12),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),

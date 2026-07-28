@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vasool_os/core/network/network_exceptions.dart';
-import 'package:vasool_os/core/services/api/auth_api_service.dart';
 import 'package:vasool_os/core/services/api/collection_api_service.dart';
 import 'package:vasool_os/core/services/api/customer_api_service.dart';
 import 'package:vasool_os/core/services/api/settings_api_service.dart';
@@ -82,7 +81,6 @@ void main() {
       final worker = DefaultSyncWorker(
         customerApiService: _MockCustomerApiService(),
         collectionApiService: _MockCollectionApiService(),
-        authApiService: _MockAuthApiService(),
         settingsApiService: _MockSettingsApiService(),
         conflictResolver: const DefaultConflictResolver(),
         logger: logger,
@@ -281,20 +279,6 @@ final class _MockCollectionApiService implements CollectionApiService {
 
   @override
   Future<Map<String, Object?>> updateCollection(String id, Map<String, Object?> payload) async => <String, Object?>{};
-}
-
-final class _MockAuthApiService implements AuthApiService {
-  @override
-  Future<void> changePassword({required String currentPassword, required String newPassword}) async {}
-
-  @override
-  Future<Map<String, Object?>> login({required String identifier, required String password}) async => <String, Object?>{};
-
-  @override
-  Future<void> logout() async {}
-
-  @override
-  Future<Map<String, Object?>> refresh({required String refreshToken}) async => <String, Object?>{};
 }
 
 final class _MockSettingsApiService implements SettingsApiService {

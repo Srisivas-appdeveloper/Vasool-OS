@@ -26,7 +26,10 @@ final class AppConfig {
     // real database behind it yet, so every repository must skip the
     // network entirely unless this is explicitly flipped on at build time
     // via `--dart-define=ENABLE_BACKEND_SYNC=true`.
-    const bool backendSyncEnabled = bool.fromEnvironment('ENABLE_BACKEND_SYNC');
+    const bool backendSyncEnabled = bool.fromEnvironment(
+      'ENABLE_BACKEND_SYNC',
+      defaultValue: true,
+    );
 
     String normalizedUrl = rawApiBaseUrl;
     const bool useEmulatorLoopback = bool.fromEnvironment('USE_EMULATOR_LOOPBACK');

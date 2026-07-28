@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vasool_os/core/providers/app_invalidator.dart';
 import 'package:vasool_os/features/settings/domain/entities/user_profile.dart';
 import 'package:vasool_os/features/settings/presentation/providers/settings_providers.dart';
 
@@ -18,6 +19,7 @@ class ProfileController extends AsyncNotifier<UserProfile> {
     state = const AsyncValue<UserProfile>.loading();
     state = await AsyncValue.guard<UserProfile>(() async {
       await ref.read(updateUserProfileUseCaseProvider)(updatedProfile);
+      ref.read(appInvalidatorProvider).invalidateBusinessProfile();
       return updatedProfile;
     });
   }

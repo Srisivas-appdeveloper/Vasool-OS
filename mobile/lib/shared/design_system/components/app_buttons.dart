@@ -22,20 +22,25 @@ class AppPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Both the gradient variant and the default FilledButton put this text
+    // on a primary-colored surface, so `onPrimary` is correct either way —
+    // it's also what FilledButton would resolve to automatically, made
+    // explicit here since this widget overrides the label's TextStyle.
+    final Color onPrimary = theme.colorScheme.onPrimary;
     final Widget labelWidget = Text(
       label,
       style: theme.textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w700,
         fontSize: 16,
-        color: Colors.white,
+        color: onPrimary,
       ),
     );
 
-    final Widget loadingWidget = const SizedBox.square(
+    final Widget loadingWidget = SizedBox.square(
       dimension: 22,
       child: CircularProgressIndicator(
         strokeWidth: 2.5,
-        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+        valueColor: AlwaysStoppedAnimation<Color>(onPrimary),
       ),
     );
 
@@ -43,14 +48,14 @@ class AppPrimaryButton extends StatelessWidget {
       return Container(
         height: 52,
         width: expand ? double.infinity : null,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: AppGradients.primaryHeader,
           borderRadius: AppRadii.medium,
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: Color(0x33059669),
+              color: AppColors.primary.withValues(alpha: 0.2),
               blurRadius: 10,
-              offset: Offset(0, 4),
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -67,7 +72,7 @@ class AppPrimaryButton extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
                     if (icon != null) ...<Widget>[
-                      Icon(icon, color: Colors.white, size: 20),
+                      Icon(icon, color: onPrimary, size: 20),
                       const SizedBox(width: AppSpacing.xs),
                     ],
                     labelWidget,

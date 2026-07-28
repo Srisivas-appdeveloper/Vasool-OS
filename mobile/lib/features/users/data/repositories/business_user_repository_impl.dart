@@ -1,49 +1,30 @@
-import 'dart:async';
-
+// ignore_for_file: prefer_initializing_formals
+import 'package:vasool_os/core/network/network_exceptions.dart';
+import 'package:vasool_os/core/services/api/business_user_api_service.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
-import 'package:vasool_os/core/sync/sync_engine.dart';
-import 'package:vasool_os/core/sync/sync_queue.dart';
-import 'package:vasool_os/core/sync/sync_status.dart';
-import 'package:vasool_os/features/customer/domain/utils/uuid_generator.dart';
 import 'package:vasool_os/features/users/data/datasources/business_user_local_data_source.dart';
 import 'package:vasool_os/features/users/data/models/business_user_model.dart';
 import 'package:vasool_os/features/users/domain/entities/business_user.dart';
 import 'package:vasool_os/features/users/domain/entities/business_user_failure.dart';
 import 'package:vasool_os/features/users/domain/entities/business_user_query.dart';
+import 'package:vasool_os/features/users/domain/entities/user_role.dart';
 import 'package:vasool_os/features/users/domain/repositories/business_user_repository.dart';
 
+/// See [BusinessUserRepository] for why this is backend-first rather than
+/// the local-first + optional-sync-queue pattern `CustomerRepositoryImpl`/
+/// `CollectionRepositoryImpl` use.
 final class BusinessUserRepositoryImpl implements BusinessUserRepository {
-  factory BusinessUserRepositoryImpl({
+  const BusinessUserRepositoryImpl({
     required BusinessUserLocalDataSource local,
+    required BusinessUserApiService api,
     required AppLogger logger,
-    required UuidGenerator uuidGenerator,
-    SyncQueue? syncQueue,
-    SyncEngine? syncEngine,
-    DateTime Function()? clock,
-  }) => BusinessUserRepositoryImpl._(
-    local,
-    logger,
-    uuidGenerator,
-    syncQueue,
-    syncEngine,
-    clock ?? DateTime.now,
-  );
+  }) : _local = local,
+       _api = api,
+       _logger = logger;
 
-  BusinessUserRepositoryImpl._(
-    this._local,
-    this._logger,
-    this._uuidGenerator,
-    this._syncQueue,
-    this._syncEngine,
-    this._clock,
-  );
-
-  final DateTime Function() _clock;
+  final BusinessUserApiService _api;
   final BusinessUserLocalDataSource _local;
   final AppLogger _logger;
-  final SyncEngine? _syncEngine;
-  final SyncQueue? _syncQueue;
-  final UuidGenerator _uuidGenerator;
 
   @override
   Future<BusinessUser?> findByUsername(String username) async {
@@ -123,30 +104,117 @@ final class BusinessUserRepositoryImpl implements BusinessUserRepository {
   }
 
   @override
-  Future<BusinessUser> saveUser(BusinessUser user) async {
+  Future<BusinessUser> createUser({
+    required String fullName,
+    required String username,
+    required String phone,
+    required String password,
+    required UserRole role,
+    String? email,
+  }) async {
     try {
-      final BusinessUserModel? existing = await _local.getById(user.id);
-      final DateTime now = _clock().toUtc();
+      final Map<String, Object?> response = await _api.createUser(
+        <String, Object?>{
+          'full_name': fullName.trim(),
+          'username': username.trim(),
+          'phone': phone.trim(),
+          'password': password,
+          'role': role.name,
+          if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+        },
+      );
+      final BusinessUser created = BusinessUser.fromJson(response);
+      await _local.put(BusinessUserModel.fromDomain(created));
+      _logger.info('Business user created on backend', <String, Object?>{
+        'entityType': 'business_user',
+        'operation': 'create',
+      });
+      return created;
+    } on ConflictException catch (error) {
+      _logger.warning('Username conflict creating business user', <String, Object?>{
+        'error': error.message,
+      });
+      throw BusinessUserFailure(
+        BusinessUserFailureType.usernameTaken,
+        technicalMessage: error.technicalMessage,
+      );
+    } on NetworkException catch (error, stackTrace) {
+      throw _networkFailure('User creation failed', error, stackTrace);
+    }
+  }
+
+  @override
+  Future<BusinessUser> updateUser(BusinessUser user) async {
+    try {
       final BusinessUser normalized = user.copyWith(
         fullName: user.fullName.trim(),
-        username: user.username.trim(),
         phone: user.phone.trim(),
         email: _nullableTrim(user.email),
-        updatedAt: now,
       );
-      await _local.put(BusinessUserModel.fromDomain(normalized));
-      await _enqueue(
-        normalized,
-        existing == null ? SyncOperation.create : SyncOperation.update,
+      final Map<String, Object?> response = await _api.updateUser(
+        normalized.id,
+        <String, Object?>{
+          'full_name': normalized.fullName,
+          'phone': normalized.phone,
+          'email': normalized.email,
+          'role': normalized.role.name,
+          'status': normalized.status.name,
+        },
       );
-      _logger.info('Business user saved locally', <String, Object?>{
+      final BusinessUser saved = BusinessUser.fromJson(response);
+      await _local.put(BusinessUserModel.fromDomain(saved));
+      _logger.info('Business user updated on backend', <String, Object?>{
         'entityType': 'business_user',
-        'operation': existing == null ? 'create' : 'update',
+        'operation': 'update',
       });
-      _triggerSyncIfOnline();
-      return normalized;
-    } on Object catch (error, stackTrace) {
-      throw _storageFailure('User save failed', error, stackTrace);
+      return saved;
+    } on NotFoundException catch (error) {
+      _logger.warning('Business user not found on backend', <String, Object?>{
+        'error': error.message,
+      });
+      throw const BusinessUserFailure(BusinessUserFailureType.notFound);
+    } on NetworkException catch (error, stackTrace) {
+      throw _networkFailure('User update failed', error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String userId,
+    required String newPassword,
+  }) async {
+    try {
+      await _api.resetPassword(userId, <String, Object?>{
+        'new_password': newPassword,
+      });
+      _logger.info('Business user password reset on backend', <String, Object?>{
+        'entityType': 'business_user',
+        'operation': 'reset_password',
+      });
+    } on NotFoundException catch (error) {
+      _logger.warning('Business user not found on backend', <String, Object?>{
+        'error': error.message,
+      });
+      throw const BusinessUserFailure(BusinessUserFailureType.notFound);
+    } on NetworkException catch (error, stackTrace) {
+      throw _networkFailure('Password reset failed', error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> refreshFromBackend() async {
+    try {
+      final List<Map<String, Object?>> users = await _api.getUsers();
+      for (final Map<String, Object?> json in users) {
+        await _local.put(BusinessUserModel.fromDomain(BusinessUser.fromJson(json)));
+      }
+      _logger.info('Business user cache refreshed from backend', <String, Object?>{
+        'entityType': 'business_user',
+        'operation': 'refresh',
+        'count': users.length,
+      });
+    } on NetworkException catch (error, stackTrace) {
+      throw _networkFailure('User list refresh failed', error, stackTrace);
     }
   }
 
@@ -154,30 +222,6 @@ final class BusinessUserRepositoryImpl implements BusinessUserRepository {
       (await _local.getAll())
           .map((BusinessUserModel model) => model.toDomain())
           .toList(growable: false);
-
-  Future<void> _enqueue(BusinessUser user, SyncOperation operation) async {
-    final SyncQueue? queue = _syncQueue;
-    if (queue != null) {
-      await queue.enqueue(
-        SyncJob(
-          jobId: _uuidGenerator.generate(),
-          entityType: 'business_user',
-          entityId: user.id,
-          operation: operation,
-          payload: user.toJson(),
-          priority: SyncPriority.medium,
-          createdAt: _clock().toUtc(),
-        ),
-      );
-    }
-  }
-
-  void _triggerSyncIfOnline() {
-    final SyncEngine? engine = _syncEngine;
-    if (engine != null) {
-      unawaited(engine.syncNow());
-    }
-  }
 
   bool _matchesSearch(BusinessUser user, String search) {
     if (search.isEmpty) {
@@ -207,6 +251,18 @@ final class BusinessUserRepositoryImpl implements BusinessUserRepository {
     return BusinessUserFailure(
       BusinessUserFailureType.storage,
       technicalMessage: error.runtimeType.toString(),
+    );
+  }
+
+  BusinessUserFailure _networkFailure(
+    String message,
+    NetworkException error,
+    StackTrace stackTrace,
+  ) {
+    _logger.error(message, error: error, stackTrace: stackTrace);
+    return BusinessUserFailure(
+      BusinessUserFailureType.network,
+      technicalMessage: error.message,
     );
   }
 }

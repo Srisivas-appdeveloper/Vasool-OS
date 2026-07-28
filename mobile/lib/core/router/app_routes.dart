@@ -1,6 +1,7 @@
 abstract final class AppRoutes {
   static const String splash = '/splash';
   static const String onboarding = '/onboarding';
+  static const String welcome = '/welcome';
   static const String businessRegistration = '/business-registration';
   static const String businessRegistrationSuccess =
       '/business-registration/success';
@@ -66,6 +67,7 @@ abstract final class AppRoutes {
 abstract final class AppRouteNames {
   static const String splash = 'splash';
   static const String onboarding = 'onboarding';
+  static const String welcome = 'welcome';
   static const String businessRegistration = 'business-registration';
   static const String businessRegistrationSuccess =
       'business-registration-success';

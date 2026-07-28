@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:vasool_os/core/providers/app_invalidator.dart';
 import 'package:vasool_os/features/notifications/domain/entities/app_notification.dart';
 import 'package:vasool_os/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
+import 'package:vasool_os/shared/design_system/design_system.dart';
 
 class NotificationCenterPage extends ConsumerStatefulWidget {
   const NotificationCenterPage({super.key});
@@ -78,6 +80,7 @@ class _NotificationCenterPageState
               tooltip: l10n.clearAll,
               onPressed: () async {
                 await ref.read(notificationRepositoryProvider).markAllAsRead();
+                ref.read(appInvalidatorProvider).invalidateNotifications();
                 await _loadNotifications();
               },
             ),
@@ -99,7 +102,7 @@ class _NotificationCenterPageState
                       ),
                       FilledButton(
                         style: FilledButton.styleFrom(
-                            backgroundColor: Colors.red),
+                            backgroundColor: theme.colorScheme.error),
                         onPressed: () => Navigator.of(ctx).pop(true),
                         child: Text(l10n.clearAll),
                       ),
@@ -228,11 +231,13 @@ class _NotificationCenterPageState
                           return Dismissible(
                             key: Key(item.id),
                             background: Container(
-                              color: Colors.red,
+                              color: theme.colorScheme.error,
                               alignment: Alignment.centerRight,
                               padding: const EdgeInsets.only(right: 20),
-                              child:
-                                  const Icon(Icons.delete, color: Colors.white),
+                              child: Icon(
+                                Icons.delete,
+                                color: theme.colorScheme.onError,
+                              ),
                             ),
                             onDismissed: (_) async {
                               await ref
@@ -265,7 +270,7 @@ class _NotificationCenterPageState
                                       width: 8,
                                       height: 8,
                                       decoration: const BoxDecoration(
-                                        color: Colors.blue,
+                                        color: AppColors.info,
                                         shape: BoxShape.circle,
                                       ),
                                     ),
@@ -304,8 +309,8 @@ class _NotificationCenterPageState
       };
 
   Color _categoryColor(NotificationCategory category) => switch (category) {
-        NotificationCategory.business => Colors.blue,
-        NotificationCategory.system => Colors.orange,
-        NotificationCategory.security => Colors.red,
+        NotificationCategory.business => AppColors.info,
+        NotificationCategory.system => AppColors.pending,
+        NotificationCategory.security => AppColors.overdue,
       };
 }

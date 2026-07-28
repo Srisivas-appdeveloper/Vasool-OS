@@ -37,7 +37,7 @@ final class ChangeUserRole {
       throw const BusinessUserFailure(BusinessUserFailureType.notFound);
     }
     final UserRole previousRole = existing.role;
-    final BusinessUser saved = await _repository.saveUser(
+    final BusinessUser saved = await _repository.updateUser(
       existing.copyWith(role: newRole),
     );
 

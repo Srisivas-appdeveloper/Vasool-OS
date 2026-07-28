@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vasool_os/core/audit/audit_event.dart';
 import 'package:vasool_os/core/audit/audit_logger.dart';
 import 'package:vasool_os/core/security/mpin_service.dart';
-import 'package:vasool_os/core/security/user_password_service.dart';
 import 'package:vasool_os/features/customer/domain/utils/uuid_generator.dart';
 import 'package:vasool_os/features/users/domain/entities/business_user.dart';
 import 'package:vasool_os/features/users/domain/entities/business_user_failure.dart';
@@ -18,24 +17,21 @@ import 'package:vasool_os/features/users/domain/usecases/update_user.dart';
 
 void main() {
   late _MemoryBusinessUserRepository repository;
-  late _FakeUserPasswordService passwordService;
   late _FakeMpinService mpinService;
   late _RecordingAuditLogger auditLogger;
   late _SequenceUuid uuid;
 
   setUp(() {
     repository = _MemoryBusinessUserRepository();
-    passwordService = _FakeUserPasswordService();
     mpinService = _FakeMpinService();
     auditLogger = _RecordingAuditLogger();
     uuid = _SequenceUuid();
   });
 
   group('CreateUser', () {
-    test('creates the profile plus password and MPIN credentials', () async {
+    test('creates the profile on the backend plus a local MPIN', () async {
       final CreateUser createUser = CreateUser(
         repository: repository,
-        passwordService: passwordService,
         mpinService: mpinService,
         uuidGenerator: uuid,
         auditLogger: auditLogger,
@@ -55,13 +51,7 @@ void main() {
       );
 
       expect(repository.usersById[created.id], isNotNull);
-      expect(
-        await passwordService.verifyPassword(
-          userId: created.id,
-          password: 'Sup3r!Secret',
-        ),
-        isTrue,
-      );
+      expect(repository.passwordsByUserId[created.id], 'Sup3r!Secret');
       expect(await mpinService.validateMpin(created.id, '1234'), isTrue);
       expect(
         auditLogger.events.single.eventType,
@@ -72,7 +62,6 @@ void main() {
     test('rejects a username that is already taken', () async {
       final CreateUser createUser = CreateUser(
         repository: repository,
-        passwordService: passwordService,
         mpinService: mpinService,
         uuidGenerator: uuid,
         auditLogger: auditLogger,
@@ -115,7 +104,7 @@ void main() {
   });
 
   test('UpdateUser overwrites profile fields for an existing user', () async {
-    final BusinessUser existing = await repository.saveUser(_user());
+    final BusinessUser existing = await repository.updateUser(_user());
     final UpdateUser updateUser = UpdateUser(
       repository: repository,
       uuidGenerator: uuid,
@@ -136,7 +125,7 @@ void main() {
   });
 
   test('DeactivateUser flips status and can be reversed', () async {
-    final BusinessUser existing = await repository.saveUser(_user());
+    final BusinessUser existing = await repository.updateUser(_user());
     final DeactivateUser deactivateUser = DeactivateUser(
       repository: repository,
       uuidGenerator: uuid,
@@ -159,7 +148,7 @@ void main() {
   });
 
   test('ChangeUserRole updates the role', () async {
-    final BusinessUser existing = await repository.saveUser(_user());
+    final BusinessUser existing = await repository.updateUser(_user());
     final ChangeUserRole changeUserRole = ChangeUserRole(
       repository: repository,
       uuidGenerator: uuid,
@@ -175,13 +164,12 @@ void main() {
     expect(updated.role, UserRole.manager);
   });
 
-  test('ResetUserPassword replaces the stored password', () async {
-    final BusinessUser existing = await repository.saveUser(_user());
-    await passwordService.register(userId: existing.id, password: 'Old!Pass1');
+  test('ResetUserPassword replaces the password on the backend', () async {
+    final BusinessUser existing = await repository.updateUser(_user());
+    repository.passwordsByUserId[existing.id] = 'Old!Pass1';
 
     final ResetUserPassword resetUserPassword = ResetUserPassword(
       repository: repository,
-      passwordService: passwordService,
       uuidGenerator: uuid,
       auditLogger: auditLogger,
     );
@@ -191,24 +179,11 @@ void main() {
       actorId: 'admin-1',
     );
 
-    expect(
-      await passwordService.verifyPassword(
-        userId: existing.id,
-        password: 'Old!Pass1',
-      ),
-      isFalse,
-    );
-    expect(
-      await passwordService.verifyPassword(
-        userId: existing.id,
-        password: 'New!Pass1',
-      ),
-      isTrue,
-    );
+    expect(repository.passwordsByUserId[existing.id], 'New!Pass1');
   });
 
   test('ResetUserMpin replaces the stored MPIN', () async {
-    final BusinessUser existing = await repository.saveUser(_user());
+    final BusinessUser existing = await repository.updateUser(_user());
     await mpinService.createMpin(existing.id, '1111');
 
     final ResetUserMpin resetUserMpin = ResetUserMpin(
@@ -241,8 +216,41 @@ BusinessUser _user({String id = 'user-1', String username = 'kumar123'}) =>
       updatedAt: DateTime.utc(2026, 7, 24),
     );
 
+/// Simulates the backend-first repository: `createUser`/`updateUser`/
+/// `resetPassword` stand in for what would otherwise be real HTTP calls,
+/// writing straight into the in-memory maps that double as "the backend".
 final class _MemoryBusinessUserRepository implements BusinessUserRepository {
+  final Map<String, String> passwordsByUserId = <String, String>{};
   final Map<String, BusinessUser> usersById = <String, BusinessUser>{};
+  int _nextId = 0;
+
+  @override
+  Future<BusinessUser> createUser({
+    required String fullName,
+    required String username,
+    required String phone,
+    required String password,
+    required UserRole role,
+    String? email,
+  }) async {
+    final String id = 'created-${_nextId++}';
+    final DateTime now = DateTime.utc(2026, 7, 24);
+    final BusinessUser user = BusinessUser(
+      id: id,
+      businessId: 'business-1',
+      fullName: fullName,
+      username: username,
+      phone: phone,
+      email: email,
+      role: role,
+      status: UserAccountStatus.active,
+      createdAt: now,
+      updatedAt: now,
+    );
+    usersById[id] = user;
+    passwordsByUserId[id] = password;
+    return user;
+  }
 
   @override
   Future<BusinessUser?> findByUsername(String username) async {
@@ -273,37 +281,21 @@ final class _MemoryBusinessUserRepository implements BusinessUserRepository {
   }
 
   @override
-  Future<BusinessUser> saveUser(BusinessUser user) async {
+  Future<void> refreshFromBackend() async {}
+
+  @override
+  Future<void> resetPassword({
+    required String userId,
+    required String newPassword,
+  }) async {
+    passwordsByUserId[userId] = newPassword;
+  }
+
+  @override
+  Future<BusinessUser> updateUser(BusinessUser user) async {
     usersById[user.id] = user;
     return user;
   }
-}
-
-final class _FakeUserPasswordService implements UserPasswordService {
-  final Map<String, String> _passwords = <String, String>{};
-
-  @override
-  Future<bool> isRegistered(String userId) async =>
-      _passwords.containsKey(userId);
-
-  @override
-  Future<void> register({
-    required String userId,
-    required String password,
-  }) async {
-    _passwords[userId] = password;
-  }
-
-  @override
-  Future<void> removePassword(String userId) async {
-    _passwords.remove(userId);
-  }
-
-  @override
-  Future<bool> verifyPassword({
-    required String userId,
-    required String password,
-  }) async => _passwords[userId] == password;
 }
 
 final class _FakeMpinService implements MpinService {

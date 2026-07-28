@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vasool_os/core/providers/app_invalidator.dart';
 import 'package:vasool_os/features/settings/domain/entities/backup_info.dart';
 import 'package:vasool_os/features/settings/presentation/providers/settings_providers.dart';
 
@@ -24,6 +25,7 @@ class BackupController extends AsyncNotifier<BackupInfo> {
     state = const AsyncValue<BackupInfo>.loading();
     state = await AsyncValue.guard<BackupInfo>(() async {
       await ref.read(restoreLocalBackupUseCaseProvider)(jsonPayload);
+      ref.read(appInvalidatorProvider).invalidateAll();
       return ref.read(getBackupInfoUseCaseProvider)();
     });
   }

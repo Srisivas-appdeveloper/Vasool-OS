@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vasool_os/core/providers/app_invalidator.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer_query.dart';
 import 'package:vasool_os/features/customer/presentation/providers/customer_providers.dart';
@@ -64,7 +65,7 @@ final class CustomerListController extends AsyncNotifier<CustomerListState> {
 
   Future<void> delete(String customerId) async {
     await ref.read(deleteCustomerProvider).call(customerId);
-    await refresh();
+    ref.read(appInvalidatorProvider).invalidateCustomers(customerId: customerId);
   }
 
   Future<void> loadMore() async {

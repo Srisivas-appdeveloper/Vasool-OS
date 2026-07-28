@@ -1,5 +1,4 @@
 import 'package:vasool_os/core/network/network_exceptions.dart';
-import 'package:vasool_os/core/services/api/auth_api_service.dart';
 import 'package:vasool_os/core/services/api/collection_api_service.dart';
 import 'package:vasool_os/core/services/api/customer_api_service.dart';
 import 'package:vasool_os/core/services/api/settings_api_service.dart';
@@ -17,13 +16,11 @@ final class DefaultSyncWorker implements SyncWorker {
   DefaultSyncWorker({
     required this.customerApiService,
     required this.collectionApiService,
-    required this.authApiService,
     required this.settingsApiService,
     required this.conflictResolver,
     required this.logger,
   });
 
-  final AuthApiService authApiService;
   final CollectionApiService collectionApiService;
   final ConflictResolver conflictResolver;
   final CustomerApiService customerApiService;
@@ -89,8 +86,10 @@ final class DefaultSyncWorker implements SyncWorker {
       });
       // Non-transient errors (e.g. NotFound, Validation) should be marked failed to prevent endless retries
       final bool isTransient = e is NoInternetException ||
+          e is ConnectionRefusedException ||
           e is NetworkTimeoutException ||
           e is ServerErrorException ||
+          e is ServiceUnavailableException ||
           e is RateLimitException;
       return SyncJobResult(
         jobId: job.jobId,

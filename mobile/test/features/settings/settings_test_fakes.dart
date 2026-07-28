@@ -78,6 +78,9 @@ class StubSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> updateUserProfile(UserProfile profile) async {}
+
+  @override
+  Future<void> refreshFromBackend() async {}
 }
 
 class StubSecureStorageService implements SecureStorageService {

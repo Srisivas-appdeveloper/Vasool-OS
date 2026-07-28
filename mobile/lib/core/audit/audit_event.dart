@@ -8,6 +8,7 @@ enum AuditEventType {
   customerCreated,
   customerUpdated,
   collectionEntry,
+  collectionUpdated,
   settingsChanged,
   adminAction,
 }

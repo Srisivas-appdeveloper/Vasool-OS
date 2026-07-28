@@ -109,11 +109,11 @@ class _StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (label, color) = switch (status) {
-      PaymentStatus.paid => (l10n.paid, Colors.green),
-      PaymentStatus.pending => (l10n.pending, Colors.orange),
-      PaymentStatus.partial => (l10n.partial, Colors.blue),
-      PaymentStatus.missed => (l10n.missedCollections, Colors.red),
-      PaymentStatus.cancelled => ('Cancelled', Colors.grey),
+      PaymentStatus.paid => (l10n.paid, AppColors.collected),
+      PaymentStatus.pending => (l10n.pending, AppColors.pending),
+      PaymentStatus.partial => (l10n.partial, AppColors.info),
+      PaymentStatus.missed => (l10n.missedCollections, AppColors.overdue),
+      PaymentStatus.cancelled => ('Cancelled', AppColors.inactive),
     };
 
     return Container(

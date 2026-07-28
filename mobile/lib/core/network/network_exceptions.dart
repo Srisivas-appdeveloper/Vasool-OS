@@ -26,6 +26,18 @@ final class NoInternetException extends NetworkException {
   });
 }
 
+/// The device has network connectivity and resolved the host, but nothing
+/// is listening on the configured host/port (TCP `ECONNREFUSED`). This
+/// almost always means the API base URL is misconfigured for the current
+/// platform (wrong host/port, or the backend process isn't running) — a
+/// distinct, more actionable condition than [NoInternetException].
+final class ConnectionRefusedException extends NetworkException {
+  const ConnectionRefusedException({
+    super.message = 'Could not connect to the server. Please try again shortly.',
+    super.technicalMessage,
+  });
+}
+
 final class NetworkTimeoutException extends NetworkException {
   const NetworkTimeoutException({
     super.message = 'Network request timed out. Please try again.',
@@ -97,6 +109,19 @@ final class ServerErrorException extends NetworkException {
   const ServerErrorException({
     super.message = 'Server error encountered. Please try again later.',
     super.statusCode = 500,
+    super.technicalMessage,
+  });
+}
+
+/// HTTP 503 — the server process responded but reported it cannot currently
+/// handle the request (e.g. a dependency like the database is down), unlike
+/// [ServerErrorException] (an application-level crash) or
+/// [ConnectionRefusedException]/[NoInternetException] (nothing reachable at
+/// all).
+final class ServiceUnavailableException extends NetworkException {
+  const ServiceUnavailableException({
+    super.message = 'The service is temporarily unavailable. Please try again shortly.',
+    super.statusCode = 503,
     super.technicalMessage,
   });
 }

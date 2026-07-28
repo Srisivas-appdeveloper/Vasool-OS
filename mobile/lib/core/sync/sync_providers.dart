@@ -19,7 +19,10 @@ final Provider<SyncRepository> syncRepositoryProvider =
 
 final Provider<SyncConnectivityService> syncConnectivityServiceProvider =
     Provider<SyncConnectivityService>((Ref ref) {
-      return EnhancedSyncConnectivityService();
+      return EnhancedSyncConnectivityService(
+        reachabilityService: ref.watch(backendReachabilityServiceProvider),
+        logger: ref.watch(appLoggerProvider),
+      );
     });
 
 final Provider<ConflictResolver> conflictResolverProvider =
@@ -31,7 +34,6 @@ final Provider<SyncWorker> syncWorkerProvider = Provider<SyncWorker>((Ref ref) {
   return DefaultSyncWorker(
     customerApiService: ref.watch(customerApiServiceProvider),
     collectionApiService: ref.watch(collectionApiServiceProvider),
-    authApiService: ref.watch(authApiServiceProvider),
     settingsApiService: ref.watch(settingsApiServiceProvider),
     conflictResolver: ref.watch(conflictResolverProvider),
     logger: ref.watch(appLoggerProvider),
@@ -47,6 +49,7 @@ final Provider<SyncEngine> syncEngineProvider = Provider<SyncEngine>((Ref ref) {
     logger: ref.watch(appLoggerProvider),
     conflictResolver: ref.watch(conflictResolverProvider),
   );
+  engine.initialize();
   ref.onDispose(engine.dispose);
   return engine;
 });

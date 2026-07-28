@@ -7,6 +7,7 @@ import 'package:vasool_os/core/security/security_providers.dart';
 import 'package:vasool_os/core/services/photo_service.dart';
 import 'package:vasool_os/features/customer/presentation/widgets/photo_picker_bottom_sheet.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
+import 'package:vasool_os/shared/design_system/design_system.dart';
 
 class CustomerPhotoViewerDialog extends ConsumerStatefulWidget {
   const CustomerPhotoViewerDialog({
@@ -88,6 +89,7 @@ class _CustomerPhotoViewerDialogState
 
   Future<void> _handleRemovePhoto() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
@@ -99,7 +101,7 @@ class _CustomerPhotoViewerDialogState
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: colorScheme.error),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.removePhoto),
           ),
@@ -123,73 +125,91 @@ class _CustomerPhotoViewerDialogState
     final bool fileExists =
         _currentPath.isNotEmpty && File(_currentPath).existsSync();
 
-    return Dialog.fullscreen(
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        appBar: AppBar(
-          backgroundColor: Colors.black,
-          iconTheme: const IconThemeData(color: Colors.white),
-          title: Text(
-            widget.customerName,
-            style: const TextStyle(color: Colors.white),
-          ),
-          actions: <Widget>[
-            IconButton(
-              icon: const Icon(Icons.edit, color: Colors.white),
-              tooltip: l10n.replacePhoto,
-              onPressed: _handleReplacePhoto,
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-              tooltip: l10n.removePhoto,
-              onPressed: _handleRemovePhoto,
-            ),
-          ],
-        ),
-        body: Column(
-          children: <Widget>[
-            Expanded(
-              child: Center(
-                child: fileExists
-                    ? InteractiveViewer(
-                        panEnabled: true,
-                        minScale: 0.5,
-                        maxScale: 4.0,
-                        child: Image.file(
-                          File(_currentPath),
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) =>
-                              _buildErrorWidget(l10n),
-                        ),
-                      )
-                    : _buildErrorWidget(l10n),
+    // A full-screen photo viewer is deliberately always dark, independent
+    // of the app's active theme — photos read best against black, the
+    // same convention every photo-viewing app uses. Expressed as an
+    // explicit dark Theme override (not raw Colors.black/white literals)
+    // so it's centrally controlled through ColorScheme like every other
+    // screen, rather than scattered hardcoded colors.
+    return Theme(
+      data: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        colorScheme: const ColorScheme.dark(),
+      ),
+      child: Builder(
+        builder: (BuildContext themedContext) {
+          final ColorScheme colorScheme = Theme.of(themedContext).colorScheme;
+          return Dialog.fullscreen(
+            child: Scaffold(
+              backgroundColor: colorScheme.surface,
+              appBar: AppBar(
+                backgroundColor: colorScheme.surface,
+                iconTheme: IconThemeData(color: colorScheme.onSurface),
+                title: Text(
+                  widget.customerName,
+                  style: TextStyle(color: colorScheme.onSurface),
+                ),
+                actions: <Widget>[
+                  IconButton(
+                    icon: Icon(Icons.edit, color: colorScheme.onSurface),
+                    tooltip: l10n.replacePhoto,
+                    onPressed: _handleReplacePhoto,
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.delete_outline, color: colorScheme.error),
+                    tooltip: l10n.removePhoto,
+                    onPressed: _handleRemovePhoto,
+                  ),
+                ],
+              ),
+              body: Column(
+                children: <Widget>[
+                  Expanded(
+                    child: Center(
+                      child: fileExists
+                          ? InteractiveViewer(
+                              panEnabled: true,
+                              minScale: 0.5,
+                              maxScale: 4.0,
+                              child: Image.file(
+                                File(_currentPath),
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    _buildErrorWidget(l10n, colorScheme),
+                              ),
+                            )
+                          : _buildErrorWidget(l10n, colorScheme),
+                    ),
+                  ),
+                  if (_metadata != null) _buildMetadataFooter(colorScheme),
+                ],
               ),
             ),
-            if (_metadata != null) _buildMetadataFooter(context),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildErrorWidget(AppLocalizations l10n) {
+  Widget _buildErrorWidget(AppLocalizations l10n, ColorScheme colorScheme) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        const Icon(Icons.broken_image, size: 64, color: Colors.grey),
+        Icon(Icons.broken_image, size: 64, color: colorScheme.onSurfaceVariant),
         const SizedBox(height: 16),
         Text(
           l10n.photoError,
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: colorScheme.onSurface.withValues(alpha: 0.7)),
         ),
       ],
     );
   }
 
-  Widget _buildMetadataFooter(BuildContext context) {
+  Widget _buildMetadataFooter(ColorScheme colorScheme) {
     final int kb = ((_metadata?.fileSizeBytes ?? 0) / 1024).round();
     return Container(
-      color: Colors.black87,
+      color: colorScheme.surfaceContainerHighest,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: SafeArea(
         top: false,
@@ -198,18 +218,21 @@ class _CustomerPhotoViewerDialogState
           children: <Widget>[
             Text(
               'Size: ${kb}KB',
-              style: const TextStyle(color: Colors.white70, fontSize: 12),
+              style: TextStyle(
+                color: colorScheme.onSurface.withValues(alpha: 0.7),
+                fontSize: 12,
+              ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.green.withValues(alpha: 0.2),
+                color: AppColors.collected.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: Colors.green),
+                border: Border.all(color: AppColors.collected),
               ),
               child: const Text(
                 'Offline Saved',
-                style: TextStyle(color: Colors.green, fontSize: 10),
+                style: TextStyle(color: AppColors.collected, fontSize: 10),
               ),
             ),
           ],

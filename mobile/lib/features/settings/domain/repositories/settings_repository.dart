@@ -32,4 +32,12 @@ abstract interface class SettingsRepository {
   Future<AboutInfo> getAboutInfo();
 
   Future<List<FaqItem>> getFaqItems();
+
+  /// Unconditionally fetches the User and Business profiles from the
+  /// backend and caches them locally — unlike [getUserProfile]/
+  /// [getBusinessProfile], this ignores `AppConfig.shouldSyncWithBackend`
+  /// (which only gates the Customer/Collection/Settings background sync
+  /// queue). Used by the post-login hydration usecase, which is a
+  /// separate, always-on code path — see `SyncAfterLogin`.
+  Future<void> refreshFromBackend();
 }

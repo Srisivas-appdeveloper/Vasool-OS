@@ -1,21 +1,21 @@
 import 'package:vasool_os/core/audit/audit_event.dart';
 import 'package:vasool_os/core/audit/audit_logger.dart';
-import 'package:vasool_os/core/security/user_password_service.dart';
 import 'package:vasool_os/features/customer/domain/utils/uuid_generator.dart';
 import 'package:vasool_os/features/users/domain/entities/business_user.dart';
 import 'package:vasool_os/features/users/domain/entities/business_user_failure.dart';
 import 'package:vasool_os/features/users/domain/repositories/business_user_repository.dart';
 
+/// Resets a team member's login password on the backend — see
+/// [BusinessUserRepository] for why there is no local password store to
+/// keep in sync.
 final class ResetUserPassword {
   factory ResetUserPassword({
     required BusinessUserRepository repository,
-    required UserPasswordService passwordService,
     required UuidGenerator uuidGenerator,
     required AuditLogger auditLogger,
     DateTime Function()? clock,
   }) => ResetUserPassword._(
     repository,
-    passwordService,
     uuidGenerator,
     auditLogger,
     clock ?? DateTime.now,
@@ -23,7 +23,6 @@ final class ResetUserPassword {
 
   ResetUserPassword._(
     this._repository,
-    this._passwordService,
     this._uuidGenerator,
     this._auditLogger,
     this._clock,
@@ -31,7 +30,6 @@ final class ResetUserPassword {
 
   final AuditLogger _auditLogger;
   final DateTime Function() _clock;
-  final UserPasswordService _passwordService;
   final BusinessUserRepository _repository;
   final UuidGenerator _uuidGenerator;
 
@@ -44,7 +42,7 @@ final class ResetUserPassword {
     if (existing == null) {
       throw const BusinessUserFailure(BusinessUserFailureType.notFound);
     }
-    await _passwordService.register(userId: userId, password: newPassword);
+    await _repository.resetPassword(userId: userId, newPassword: newPassword);
 
     await _auditLogger.logEvent(
       AuditEvent(

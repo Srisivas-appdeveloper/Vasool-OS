@@ -1,7 +1,6 @@
 import 'package:vasool_os/core/audit/audit_event.dart';
 import 'package:vasool_os/core/audit/audit_logger.dart';
 import 'package:vasool_os/core/security/mpin_service.dart';
-import 'package:vasool_os/core/security/user_password_service.dart';
 import 'package:vasool_os/features/customer/domain/utils/uuid_generator.dart';
 import 'package:vasool_os/features/users/domain/entities/business_user.dart';
 import 'package:vasool_os/features/users/domain/entities/business_user_failure.dart';
@@ -30,21 +29,20 @@ final class CreateUserInput {
   final String username;
 }
 
-/// Creates a new [BusinessUser] plus its password and MPIN credentials in
-/// one orchestrated step. The repository only ever stores the profile;
-/// credentials always go through [UserPasswordService]/[MpinService] so a
-/// leaked profile record can never leak a secret alongside it.
+/// Creates a new [BusinessUser] on the backend (profile + password in one
+/// call — the backend is the only place a login password is ever stored,
+/// see [BusinessUserRepository]) and an MPIN locally: MPIN stays a
+/// device-local quick-unlock secret, unaffected by the backend-auth
+/// migration.
 final class CreateUser {
   factory CreateUser({
     required BusinessUserRepository repository,
-    required UserPasswordService passwordService,
     required MpinService mpinService,
     required UuidGenerator uuidGenerator,
     required AuditLogger auditLogger,
     DateTime Function()? clock,
   }) => CreateUser._(
     repository,
-    passwordService,
     mpinService,
     uuidGenerator,
     auditLogger,
@@ -53,7 +51,6 @@ final class CreateUser {
 
   CreateUser._(
     this._repository,
-    this._passwordService,
     this._mpinService,
     this._uuidGenerator,
     this._auditLogger,
@@ -63,7 +60,6 @@ final class CreateUser {
   final AuditLogger _auditLogger;
   final DateTime Function() _clock;
   final MpinService _mpinService;
-  final UserPasswordService _passwordService;
   final BusinessUserRepository _repository;
   final UuidGenerator _uuidGenerator;
 
@@ -71,39 +67,33 @@ final class CreateUser {
     CreateUserInput input, {
     required String actorId,
   }) async {
+    // A fast local pre-check for good UX — the backend remains the
+    // authoritative source of truth and is checked again on the create
+    // call itself (see BusinessUserRepositoryImpl.createUser).
     if (await _repository.isUsernameTaken(input.username)) {
       throw const BusinessUserFailure(BusinessUserFailureType.usernameTaken);
     }
 
-    final String userId = _uuidGenerator.generate();
-    final DateTime now = _clock().toUtc();
-    final BusinessUser saved = await _repository.saveUser(
-      BusinessUser(
-        id: userId,
-        businessId: input.businessId,
-        fullName: input.fullName,
-        username: input.username,
-        phone: input.phone,
-        email: input.email,
-        role: input.role,
-        status: UserAccountStatus.active,
-        createdAt: now,
-        updatedAt: now,
-      ),
+    final BusinessUser saved = await _repository.createUser(
+      fullName: input.fullName,
+      username: input.username,
+      phone: input.phone,
+      email: input.email,
+      password: input.password,
+      role: input.role,
     );
-    await _passwordService.register(userId: userId, password: input.password);
-    await _mpinService.createMpin(userId, input.mpin);
+    await _mpinService.createMpin(saved.id, input.mpin);
 
     await _auditLogger.logEvent(
       AuditEvent(
         id: _uuidGenerator.generate(),
         eventType: AuditEventType.adminAction,
         actorId: actorId,
-        timestamp: now,
+        timestamp: _clock().toUtc(),
         businessId: input.businessId,
         details: <String, Object?>{
           'action': 'User Created',
-          'targetUserId': userId,
+          'targetUserId': saved.id,
           'role': input.role.name,
         },
       ),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vasool_os/features/authentication/domain/entities/auth_failure.dart';
 import 'package:vasool_os/features/authentication/domain/entities/auth_session.dart';
 import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
+import 'package:vasool_os/features/authentication/presentation/utils/auth_failure_message.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
@@ -121,7 +121,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         )) ...<Widget>[
                           const SizedBox(height: AppSpacing.md),
                           _InlineAuthenticationError(
-                            message: _localizedFailure(strings, error),
+                            message: authFailureMessage(strings, error),
                           ),
                         ],
                         const SizedBox(height: AppSpacing.lg),
@@ -193,19 +193,4 @@ class _InlineAuthenticationError extends StatelessWidget {
       ),
     ),
   );
-}
-
-String _localizedFailure(AppLocalizations strings, Object error) {
-  if (error is! AuthFailure) {
-    return strings.authenticationUnknownError;
-  }
-  return switch (error.type) {
-    AuthFailureType.invalidCredentials => strings.invalidCredentials,
-    AuthFailureType.sessionExpired => strings.sessionExpired,
-    AuthFailureType.network => strings.authenticationNetworkError,
-    AuthFailureType.server => strings.authenticationServerError,
-    AuthFailureType.malformedResponse ||
-    AuthFailureType.storage ||
-    AuthFailureType.unknown => strings.authenticationUnknownError,
-  };
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:vasool_os/core/providers/app_invalidator.dart';
 import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
 import 'package:vasool_os/features/customer/domain/validation/customer_validation.dart';
 import 'package:vasool_os/features/customer/presentation/providers/customer_providers.dart';
@@ -266,7 +267,9 @@ class _AddEditUserPageState extends ConsumerState<AddEditUserPage> {
           actorId: _actorId,
         );
       }
-      ref.invalidate(businessUserListControllerProvider);
+      ref
+          .read(appInvalidatorProvider)
+          .invalidateUsers(userId: widget.userId);
       if (!mounted) return;
       showAppSnackBar(context, message: strings.userSaved);
       context.pop();

@@ -1,11 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vasool_os/core/providers/app_invalidator.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer_failure.dart';
 import 'package:vasool_os/features/customer/domain/utils/uuid_generator.dart';
 import 'package:vasool_os/features/customer/domain/validation/customer_validation.dart';
-import 'package:vasool_os/features/customer/presentation/controllers/customer_details_controller.dart';
-import 'package:vasool_os/features/customer/presentation/controllers/customer_list_controller.dart';
 import 'package:vasool_os/features/customer/presentation/providers/customer_providers.dart';
 
 final NotifierProvider<CustomerFormController, CustomerFormState>
@@ -236,8 +235,9 @@ final class CustomerFormController extends Notifier<CustomerFormState> {
           .read(saveCustomerProvider)
           .call(customer);
       state = state.copyWith(isSaving: false, original: saved);
-      ref.invalidate(customerDetailsProvider(saved.id));
-      ref.invalidate(customerListControllerProvider);
+      ref
+          .read(appInvalidatorProvider)
+          .invalidateCustomers(customerId: saved.id);
       return saved;
     } on CustomerFailure catch (error) {
       state = state.copyWith(isSaving: false, errorMessage: error.userMessage);

@@ -121,6 +121,27 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<List<FaqItem>> getFaqItems() => _localDataSource.getFaqItems();
 
+  @override
+  Future<void> refreshFromBackend() async {
+    final SettingsApiService? api = _apiService;
+    if (api == null) {
+      return;
+    }
+    final Map<String, Object?> data = await api.getSettings();
+    if (data['user_profile'] is Map<String, Object?>) {
+      await _localDataSource.saveUserProfile(
+        UserProfile.fromJson(data['user_profile'] as Map<String, Object?>),
+      );
+    }
+    if (data['business_profile'] is Map<String, Object?>) {
+      await _localDataSource.saveBusinessProfile(
+        BusinessProfile.fromJson(
+          data['business_profile'] as Map<String, Object?>,
+        ),
+      );
+    }
+  }
+
   Future<bool> _isOnline() async {
     if (_appConfig?.shouldSyncWithBackend != true) {
       return false;

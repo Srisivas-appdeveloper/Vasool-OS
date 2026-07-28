@@ -2,9 +2,9 @@ import 'package:equatable/equatable.dart';
 import 'package:vasool_os/features/users/domain/entities/user_role.dart';
 
 /// A person who can log into this business with their own credentials.
-/// Profile fields only — password/MPIN hashes never live here, they're kept
-/// in secure storage via [UserPasswordService]/[MpinService], keyed by
-/// [id].
+/// Profile fields only — the login password is verified by the backend and
+/// never stored on-device; only the local MPIN quick-unlock secret is kept
+/// in secure storage, via `MpinService`, keyed by [id].
 final class BusinessUser extends Equatable {
   const BusinessUser({
     required this.id,

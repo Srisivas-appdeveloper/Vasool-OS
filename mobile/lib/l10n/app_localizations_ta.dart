@@ -18,6 +18,19 @@ class AppLocalizationsTa extends AppLocalizations {
   String get authenticationFoundationMessage => 'தொடர உள்நுழையவும்.';
 
   @override
+  String get welcomeTitle => 'வசூல் OS-க்கு வரவேற்கிறோம்';
+
+  @override
+  String get welcomeSubtitle =>
+      'எங்கிருந்தும் வாடிக்கையாளர்கள், வசூல்கள் மற்றும் உங்கள் குழுவை நிர்வகிக்கவும் — பாதுகாப்பாக மேகக்கணியில் காப்புப் பிரதி எடுக்கப்படுகிறது.';
+
+  @override
+  String get welcomeLogin => 'உள்நுழை';
+
+  @override
+  String get welcomeRegisterBusiness => 'வணிகத்தைப் பதிவு செய்யவும்';
+
+  @override
   String get welcomeBack => 'மீண்டும் வரவேற்கிறோம்';
 
   @override
@@ -59,6 +72,28 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get authenticationNetworkError =>
       'இணைக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get authenticationConnectionRefusedError =>
+      'சேவையகத்தை அடைய முடியவில்லை. அது ஆஃப்லைனில் இருக்கலாம், அல்லது ஆப் தவறான முகவரியில் அமைக்கப்பட்டிருக்கலாம்.';
+
+  @override
+  String get authenticationTimeoutError =>
+      'கோரிக்கை நேரம் முடிந்தது. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get authenticationServerUnavailableError =>
+      'சேவை தற்காலிகமாகக் கிடைக்கவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.';
+
+  @override
+  String get authenticationForbiddenError => 'அணுகல் மறுக்கப்பட்டது.';
+
+  @override
+  String get authenticationNotFoundError => 'கோரப்பட்ட தகவல் கிடைக்கவில்லை.';
+
+  @override
+  String get authenticationValidationError =>
+      'உங்கள் விவரங்களைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get authenticationServerError =>

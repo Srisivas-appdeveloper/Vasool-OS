@@ -37,6 +37,11 @@ class NotFoundError(ApplicationError):
     code = "not_found"
 
 
+class ValidationError(ApplicationError):
+    status_code = HTTPStatus.UNPROCESSABLE_ENTITY
+    code = "validation_error"
+
+
 class RateLimitError(ApplicationError):
     status_code = HTTPStatus.TOO_MANY_REQUESTS
     code = "rate_limit_exceeded"

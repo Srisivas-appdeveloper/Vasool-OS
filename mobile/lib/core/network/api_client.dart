@@ -274,7 +274,7 @@ final class ApiClientFactory {
       ),
       RetryInterceptor(dio: dio, logger: logger),
       LoggingInterceptor(logger),
-      const ErrorInterceptor(),
+      ErrorInterceptor(logger),
     ]);
 
     return DioApiClient(dio);

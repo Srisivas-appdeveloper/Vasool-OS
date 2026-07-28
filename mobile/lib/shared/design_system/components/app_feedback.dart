@@ -246,10 +246,10 @@ Future<void> showPaymentSuccessDialog({
                 gradient: AppGradients.success,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check_rounded,
                 size: 48,
-                color: Colors.white,
+                color: theme.colorScheme.onPrimary,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -289,6 +289,13 @@ void showAppSnackBar(
 }) {
   final theme = Theme.of(context);
   final isDark = theme.brightness == Brightness.dark;
+  // Error snackbars sit on a fixed AppColors.overdue surface, so their
+  // foreground uses the matching guaranteed-contrast ColorScheme role
+  // (`onError`) instead of a manual isDark branch. The success/neutral
+  // variant sits on the ordinary card surface and just follows the
+  // ambient theme's `onSurface`.
+  final Color foreground =
+      isError ? theme.colorScheme.onError : theme.colorScheme.onSurface;
 
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -305,7 +312,7 @@ void showAppSnackBar(
           children: <Widget>[
             Icon(
               isError ? Icons.error_outline : Icons.check_circle_outline,
-              color: isError ? Colors.white : AppColors.collected,
+              color: isError ? foreground : AppColors.collected,
               size: 20,
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -313,9 +320,7 @@ void showAppSnackBar(
               child: Text(
                 message,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isError
-                      ? Colors.white
-                      : (isDark ? Colors.white : Colors.black87),
+                  color: foreground,
                   fontWeight: FontWeight.w500,
                 ),
               ),

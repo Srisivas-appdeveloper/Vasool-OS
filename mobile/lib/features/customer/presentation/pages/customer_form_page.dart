@@ -560,7 +560,10 @@ class _PhotoPlaceholder extends ConsumerWidget {
               ),
               if (hasPhoto)
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  icon: Icon(
+                    Icons.delete_outline,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                   tooltip: l10n.removePhoto,
                   onPressed: () => onPhotoSelected(null),
                 ),

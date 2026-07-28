@@ -11,7 +11,6 @@ import 'package:vasool_os/core/security/mpin_service.dart';
 import 'package:vasool_os/core/security/screen_security_service.dart';
 import 'package:vasool_os/core/security/secure_clipboard_service.dart';
 import 'package:vasool_os/core/security/session_timeout_service.dart';
-import 'package:vasool_os/core/security/user_password_service.dart';
 import 'package:vasool_os/core/services/photo_service.dart';
 
 final Provider<BiometricService> biometricServiceProvider =
@@ -24,11 +23,6 @@ final Provider<BiometricService> biometricServiceProvider =
 final Provider<MpinService> mpinServiceProvider =
     Provider<MpinService>((Ref ref) {
   return DefaultMpinService(ref.watch(secureStorageProvider));
-});
-
-final Provider<UserPasswordService> userPasswordServiceProvider =
-    Provider<UserPasswordService>((Ref ref) {
-  return DefaultUserPasswordService(ref.watch(secureStorageProvider));
 });
 
 final Provider<PhotoService> photoServiceProvider =

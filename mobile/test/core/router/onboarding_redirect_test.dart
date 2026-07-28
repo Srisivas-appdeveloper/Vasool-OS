@@ -2,40 +2,53 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-/// Mirrors the onboarding/business-registration/splash slice of the real
-/// redirect logic in lib/core/router/app_router.dart (see
-/// app_lock_redirect_test.dart for the app-lock slice, covered separately).
-/// Isolated the same way: wiring the real
-/// AuthenticationController/AppLockService singletons into a widget test
-/// pulls in platform channels this test doesn't need.
+/// Mirrors the onboarding/welcome/splash slice of the real redirect logic
+/// in lib/core/router/app_router.dart (see app_lock_redirect_test.dart for
+/// the app-lock slice, covered separately). Isolated the same way: wiring
+/// the real AuthenticationController/AppLockService singletons into a
+/// widget test pulls in platform channels this test doesn't need.
+///
+/// No local flag ever forces registration — session existence (proven by a
+/// live backend-issued token) is the only gate below the Welcome screen.
 GoRouter _buildRouter({
   required bool isLoading,
   required bool hasSession,
   required bool onboardingCompleted,
-  required bool businessRegistrationCompleted,
   required bool splashMinimumElapsed,
+  String initialLocation = '/dashboard',
 }) => GoRouter(
-  initialLocation: '/dashboard',
+  initialLocation: initialLocation,
   redirect: (BuildContext context, GoRouterState state) {
     final bool isSplash = state.matchedLocation == '/splash';
     final bool isOnboarding = state.matchedLocation == '/onboarding';
+    final bool isWelcome = state.matchedLocation == '/welcome';
     final bool isBusinessRegistration =
         state.matchedLocation == '/business-registration';
     final bool isAuthentication = state.matchedLocation == '/authentication';
 
     if (isLoading || !splashMinimumElapsed) {
-      return isSplash || isAuthentication || isOnboarding ? null : '/splash';
+      return isSplash ||
+              isAuthentication ||
+              isOnboarding ||
+              isWelcome ||
+              isBusinessRegistration
+          ? null
+          : '/splash';
     }
-    if (!businessRegistrationCompleted) {
-      if (!onboardingCompleted) {
-        return isOnboarding ? null : '/onboarding';
-      }
-      return isBusinessRegistration ? null : '/business-registration';
+    if (!onboardingCompleted) {
+      return isOnboarding ? null : '/onboarding';
     }
     if (!hasSession) {
-      return isAuthentication ? null : '/authentication';
+      if (isWelcome || isAuthentication || isBusinessRegistration) {
+        return null;
+      }
+      return '/welcome';
     }
-    if (isSplash || isAuthentication || isOnboarding || isBusinessRegistration) {
+    if (isSplash ||
+        isAuthentication ||
+        isOnboarding ||
+        isWelcome ||
+        isBusinessRegistration) {
       return '/dashboard';
     }
     return null;
@@ -50,6 +63,11 @@ GoRouter _buildRouter({
       path: '/onboarding',
       builder: (BuildContext context, GoRouterState state) =>
           const Scaffold(body: Text('onboarding')),
+    ),
+    GoRoute(
+      path: '/welcome',
+      builder: (BuildContext context, GoRouterState state) =>
+          const Scaffold(body: Text('welcome')),
     ),
     GoRoute(
       path: '/business-registration',
@@ -79,7 +97,6 @@ void main() {
           isLoading: true,
           hasSession: false,
           onboardingCompleted: false,
-          businessRegistrationCompleted: false,
           splashMinimumElapsed: true,
         ),
       ),
@@ -98,7 +115,6 @@ void main() {
             isLoading: false,
             hasSession: false,
             onboardingCompleted: true,
-            businessRegistrationCompleted: true,
             splashMinimumElapsed: false,
           ),
         ),
@@ -110,7 +126,7 @@ void main() {
   );
 
   testWidgets(
-    'first launch (nothing completed) is sent to onboarding',
+    'first launch (nothing completed) is sent to the onboarding carousel',
     (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp.router(
@@ -118,7 +134,6 @@ void main() {
             isLoading: false,
             hasSession: false,
             onboardingCompleted: false,
-            businessRegistrationCompleted: false,
             splashMinimumElapsed: true,
           ),
         ),
@@ -130,8 +145,8 @@ void main() {
   );
 
   testWidgets(
-    'onboarding done but business not yet registered goes to registration, '
-    'not login',
+    'onboarding done with no session goes to Welcome, never straight to '
+    'registration',
     (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp.router(
@@ -139,19 +154,18 @@ void main() {
             isLoading: false,
             hasSession: false,
             onboardingCompleted: true,
-            businessRegistrationCompleted: false,
             splashMinimumElapsed: true,
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('business-registration'), findsOneWidget);
+      expect(find.text('welcome'), findsOneWidget);
     },
   );
 
   testWidgets(
-    'returning user (registered, no session) goes straight to login',
+    'the login screen stays reachable from Welcome without being redirected back',
     (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp.router(
@@ -159,8 +173,8 @@ void main() {
             isLoading: false,
             hasSession: false,
             onboardingCompleted: true,
-            businessRegistrationCompleted: true,
             splashMinimumElapsed: true,
+            initialLocation: '/authentication',
           ),
         ),
       );
@@ -171,8 +185,28 @@ void main() {
   );
 
   testWidgets(
-    'authenticated + registered user skips onboarding, registration, and '
-    'login entirely',
+    'the registration wizard stays reachable from Welcome without being '
+    'redirected back',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: _buildRouter(
+            isLoading: false,
+            hasSession: false,
+            onboardingCompleted: true,
+            splashMinimumElapsed: true,
+            initialLocation: '/business-registration',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('business-registration'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'authenticated user skips onboarding, Welcome, and login entirely',
     (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp.router(
@@ -180,7 +214,6 @@ void main() {
             isLoading: false,
             hasSession: true,
             onboardingCompleted: true,
-            businessRegistrationCompleted: true,
             splashMinimumElapsed: true,
           ),
         ),

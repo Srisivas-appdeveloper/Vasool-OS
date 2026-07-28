@@ -282,6 +282,314 @@ as String,
 
 
 /// @nodoc
+mixin _$RegisterBusinessRequestModel {
+
+ String get businessName; String get businessType; String get businessMobile; String get fullName; String get adminMobile; String get username; String get password; String get deviceId; String? get businessEmail; String? get gstNumber; String? get address; String? get city; String? get state; String? get country; String? get pinCode; String? get adminEmail;
+/// Create a copy of RegisterBusinessRequestModel
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RegisterBusinessRequestModelCopyWith<RegisterBusinessRequestModel> get copyWith => _$RegisterBusinessRequestModelCopyWithImpl<RegisterBusinessRequestModel>(this as RegisterBusinessRequestModel, _$identity);
+
+  /// Serializes this RegisterBusinessRequestModel to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RegisterBusinessRequestModel&&(identical(other.businessName, businessName) || other.businessName == businessName)&&(identical(other.businessType, businessType) || other.businessType == businessType)&&(identical(other.businessMobile, businessMobile) || other.businessMobile == businessMobile)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.adminMobile, adminMobile) || other.adminMobile == adminMobile)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId)&&(identical(other.businessEmail, businessEmail) || other.businessEmail == businessEmail)&&(identical(other.gstNumber, gstNumber) || other.gstNumber == gstNumber)&&(identical(other.address, address) || other.address == address)&&(identical(other.city, city) || other.city == city)&&(identical(other.state, state) || other.state == state)&&(identical(other.country, country) || other.country == country)&&(identical(other.pinCode, pinCode) || other.pinCode == pinCode)&&(identical(other.adminEmail, adminEmail) || other.adminEmail == adminEmail));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,businessName,businessType,businessMobile,fullName,adminMobile,username,password,deviceId,businessEmail,gstNumber,address,city,state,country,pinCode,adminEmail);
+
+@override
+String toString() {
+  return 'RegisterBusinessRequestModel(businessName: $businessName, businessType: $businessType, businessMobile: $businessMobile, fullName: $fullName, adminMobile: $adminMobile, username: $username, password: $password, deviceId: $deviceId, businessEmail: $businessEmail, gstNumber: $gstNumber, address: $address, city: $city, state: $state, country: $country, pinCode: $pinCode, adminEmail: $adminEmail)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RegisterBusinessRequestModelCopyWith<$Res>  {
+  factory $RegisterBusinessRequestModelCopyWith(RegisterBusinessRequestModel value, $Res Function(RegisterBusinessRequestModel) _then) = _$RegisterBusinessRequestModelCopyWithImpl;
+@useResult
+$Res call({
+ String businessName, String businessType, String businessMobile, String fullName, String adminMobile, String username, String password, String deviceId, String? businessEmail, String? gstNumber, String? address, String? city, String? state, String? country, String? pinCode, String? adminEmail
+});
+
+
+
+
+}
+/// @nodoc
+class _$RegisterBusinessRequestModelCopyWithImpl<$Res>
+    implements $RegisterBusinessRequestModelCopyWith<$Res> {
+  _$RegisterBusinessRequestModelCopyWithImpl(this._self, this._then);
+
+  final RegisterBusinessRequestModel _self;
+  final $Res Function(RegisterBusinessRequestModel) _then;
+
+/// Create a copy of RegisterBusinessRequestModel
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? businessName = null,Object? businessType = null,Object? businessMobile = null,Object? fullName = null,Object? adminMobile = null,Object? username = null,Object? password = null,Object? deviceId = null,Object? businessEmail = freezed,Object? gstNumber = freezed,Object? address = freezed,Object? city = freezed,Object? state = freezed,Object? country = freezed,Object? pinCode = freezed,Object? adminEmail = freezed,}) {
+  return _then(_self.copyWith(
+businessName: null == businessName ? _self.businessName : businessName // ignore: cast_nullable_to_non_nullable
+as String,businessType: null == businessType ? _self.businessType : businessType // ignore: cast_nullable_to_non_nullable
+as String,businessMobile: null == businessMobile ? _self.businessMobile : businessMobile // ignore: cast_nullable_to_non_nullable
+as String,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
+as String,adminMobile: null == adminMobile ? _self.adminMobile : adminMobile // ignore: cast_nullable_to_non_nullable
+as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
+as String,deviceId: null == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
+as String,businessEmail: freezed == businessEmail ? _self.businessEmail : businessEmail // ignore: cast_nullable_to_non_nullable
+as String?,gstNumber: freezed == gstNumber ? _self.gstNumber : gstNumber // ignore: cast_nullable_to_non_nullable
+as String?,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String?,state: freezed == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String?,country: freezed == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
+as String?,pinCode: freezed == pinCode ? _self.pinCode : pinCode // ignore: cast_nullable_to_non_nullable
+as String?,adminEmail: freezed == adminEmail ? _self.adminEmail : adminEmail // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [RegisterBusinessRequestModel].
+extension RegisterBusinessRequestModelPatterns on RegisterBusinessRequestModel {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _RegisterBusinessRequestModel value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _RegisterBusinessRequestModel() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _RegisterBusinessRequestModel value)  $default,){
+final _that = this;
+switch (_that) {
+case _RegisterBusinessRequestModel():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _RegisterBusinessRequestModel value)?  $default,){
+final _that = this;
+switch (_that) {
+case _RegisterBusinessRequestModel() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String businessName,  String businessType,  String businessMobile,  String fullName,  String adminMobile,  String username,  String password,  String deviceId,  String? businessEmail,  String? gstNumber,  String? address,  String? city,  String? state,  String? country,  String? pinCode,  String? adminEmail)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _RegisterBusinessRequestModel() when $default != null:
+return $default(_that.businessName,_that.businessType,_that.businessMobile,_that.fullName,_that.adminMobile,_that.username,_that.password,_that.deviceId,_that.businessEmail,_that.gstNumber,_that.address,_that.city,_that.state,_that.country,_that.pinCode,_that.adminEmail);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String businessName,  String businessType,  String businessMobile,  String fullName,  String adminMobile,  String username,  String password,  String deviceId,  String? businessEmail,  String? gstNumber,  String? address,  String? city,  String? state,  String? country,  String? pinCode,  String? adminEmail)  $default,) {final _that = this;
+switch (_that) {
+case _RegisterBusinessRequestModel():
+return $default(_that.businessName,_that.businessType,_that.businessMobile,_that.fullName,_that.adminMobile,_that.username,_that.password,_that.deviceId,_that.businessEmail,_that.gstNumber,_that.address,_that.city,_that.state,_that.country,_that.pinCode,_that.adminEmail);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String businessName,  String businessType,  String businessMobile,  String fullName,  String adminMobile,  String username,  String password,  String deviceId,  String? businessEmail,  String? gstNumber,  String? address,  String? city,  String? state,  String? country,  String? pinCode,  String? adminEmail)?  $default,) {final _that = this;
+switch (_that) {
+case _RegisterBusinessRequestModel() when $default != null:
+return $default(_that.businessName,_that.businessType,_that.businessMobile,_that.fullName,_that.adminMobile,_that.username,_that.password,_that.deviceId,_that.businessEmail,_that.gstNumber,_that.address,_that.city,_that.state,_that.country,_that.pinCode,_that.adminEmail);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@JsonSerializable(fieldRename: FieldRename.snake)
+class _RegisterBusinessRequestModel implements RegisterBusinessRequestModel {
+  const _RegisterBusinessRequestModel({required this.businessName, required this.businessType, required this.businessMobile, required this.fullName, required this.adminMobile, required this.username, required this.password, required this.deviceId, this.businessEmail, this.gstNumber, this.address, this.city, this.state, this.country, this.pinCode, this.adminEmail});
+  factory _RegisterBusinessRequestModel.fromJson(Map<String, dynamic> json) => _$RegisterBusinessRequestModelFromJson(json);
+
+@override final  String businessName;
+@override final  String businessType;
+@override final  String businessMobile;
+@override final  String fullName;
+@override final  String adminMobile;
+@override final  String username;
+@override final  String password;
+@override final  String deviceId;
+@override final  String? businessEmail;
+@override final  String? gstNumber;
+@override final  String? address;
+@override final  String? city;
+@override final  String? state;
+@override final  String? country;
+@override final  String? pinCode;
+@override final  String? adminEmail;
+
+/// Create a copy of RegisterBusinessRequestModel
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RegisterBusinessRequestModelCopyWith<_RegisterBusinessRequestModel> get copyWith => __$RegisterBusinessRequestModelCopyWithImpl<_RegisterBusinessRequestModel>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$RegisterBusinessRequestModelToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RegisterBusinessRequestModel&&(identical(other.businessName, businessName) || other.businessName == businessName)&&(identical(other.businessType, businessType) || other.businessType == businessType)&&(identical(other.businessMobile, businessMobile) || other.businessMobile == businessMobile)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.adminMobile, adminMobile) || other.adminMobile == adminMobile)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId)&&(identical(other.businessEmail, businessEmail) || other.businessEmail == businessEmail)&&(identical(other.gstNumber, gstNumber) || other.gstNumber == gstNumber)&&(identical(other.address, address) || other.address == address)&&(identical(other.city, city) || other.city == city)&&(identical(other.state, state) || other.state == state)&&(identical(other.country, country) || other.country == country)&&(identical(other.pinCode, pinCode) || other.pinCode == pinCode)&&(identical(other.adminEmail, adminEmail) || other.adminEmail == adminEmail));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,businessName,businessType,businessMobile,fullName,adminMobile,username,password,deviceId,businessEmail,gstNumber,address,city,state,country,pinCode,adminEmail);
+
+@override
+String toString() {
+  return 'RegisterBusinessRequestModel(businessName: $businessName, businessType: $businessType, businessMobile: $businessMobile, fullName: $fullName, adminMobile: $adminMobile, username: $username, password: $password, deviceId: $deviceId, businessEmail: $businessEmail, gstNumber: $gstNumber, address: $address, city: $city, state: $state, country: $country, pinCode: $pinCode, adminEmail: $adminEmail)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$RegisterBusinessRequestModelCopyWith<$Res> implements $RegisterBusinessRequestModelCopyWith<$Res> {
+  factory _$RegisterBusinessRequestModelCopyWith(_RegisterBusinessRequestModel value, $Res Function(_RegisterBusinessRequestModel) _then) = __$RegisterBusinessRequestModelCopyWithImpl;
+@override @useResult
+$Res call({
+ String businessName, String businessType, String businessMobile, String fullName, String adminMobile, String username, String password, String deviceId, String? businessEmail, String? gstNumber, String? address, String? city, String? state, String? country, String? pinCode, String? adminEmail
+});
+
+
+
+
+}
+/// @nodoc
+class __$RegisterBusinessRequestModelCopyWithImpl<$Res>
+    implements _$RegisterBusinessRequestModelCopyWith<$Res> {
+  __$RegisterBusinessRequestModelCopyWithImpl(this._self, this._then);
+
+  final _RegisterBusinessRequestModel _self;
+  final $Res Function(_RegisterBusinessRequestModel) _then;
+
+/// Create a copy of RegisterBusinessRequestModel
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? businessName = null,Object? businessType = null,Object? businessMobile = null,Object? fullName = null,Object? adminMobile = null,Object? username = null,Object? password = null,Object? deviceId = null,Object? businessEmail = freezed,Object? gstNumber = freezed,Object? address = freezed,Object? city = freezed,Object? state = freezed,Object? country = freezed,Object? pinCode = freezed,Object? adminEmail = freezed,}) {
+  return _then(_RegisterBusinessRequestModel(
+businessName: null == businessName ? _self.businessName : businessName // ignore: cast_nullable_to_non_nullable
+as String,businessType: null == businessType ? _self.businessType : businessType // ignore: cast_nullable_to_non_nullable
+as String,businessMobile: null == businessMobile ? _self.businessMobile : businessMobile // ignore: cast_nullable_to_non_nullable
+as String,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
+as String,adminMobile: null == adminMobile ? _self.adminMobile : adminMobile // ignore: cast_nullable_to_non_nullable
+as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
+as String,deviceId: null == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
+as String,businessEmail: freezed == businessEmail ? _self.businessEmail : businessEmail // ignore: cast_nullable_to_non_nullable
+as String?,gstNumber: freezed == gstNumber ? _self.gstNumber : gstNumber // ignore: cast_nullable_to_non_nullable
+as String?,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
+as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String?,state: freezed == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String?,country: freezed == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
+as String?,pinCode: freezed == pinCode ? _self.pinCode : pinCode // ignore: cast_nullable_to_non_nullable
+as String?,adminEmail: freezed == adminEmail ? _self.adminEmail : adminEmail // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$RefreshTokenRequestModel {
 
  String get refreshToken; String get deviceId;

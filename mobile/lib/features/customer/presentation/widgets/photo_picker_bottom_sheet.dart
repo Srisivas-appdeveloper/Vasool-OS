@@ -244,10 +244,13 @@ class _PhotoPickerBottomSheetState
             if (hasExistingPhoto) ...<Widget>[
               const Divider(),
               ListTile(
-                leading: const Icon(Icons.delete_outline, color: Colors.red),
+                leading: Icon(
+                  Icons.delete_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
                 title: Text(
                   l10n.removePhoto,
-                  style: const TextStyle(color: Colors.red),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
                 onTap: () async {
                   final PhotoService photoService =

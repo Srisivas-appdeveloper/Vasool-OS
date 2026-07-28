@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vasool_os/core/providers/app_invalidator.dart';
+import 'package:vasool_os/features/authentication/domain/entities/auth_user.dart';
+import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
 import 'package:vasool_os/features/collection/domain/entities/collection.dart';
+import 'package:vasool_os/features/collection/domain/entities/edit_collection_input.dart';
 import 'package:vasool_os/features/collection/domain/entities/payment_input.dart';
-import 'package:vasool_os/features/collection/presentation/controllers/collection_details_controller.dart';
-import 'package:vasool_os/features/collection/presentation/controllers/collection_list_controller.dart';
 import 'package:vasool_os/features/collection/presentation/providers/collection_providers.dart';
-import 'package:vasool_os/features/customer/presentation/controllers/customer_details_controller.dart';
-import 'package:vasool_os/features/customer/presentation/controllers/customer_list_controller.dart';
 
 final AsyncNotifierProvider<CollectionActionController, void>
 collectionActionControllerProvider =
@@ -16,6 +16,22 @@ collectionActionControllerProvider =
 final class CollectionActionController extends AsyncNotifier<void> {
   @override
   Future<void> build() async {}
+
+  Future<Collection?> edit(String collectionId, EditCollectionInput input) {
+    final session = ref.read(authenticationControllerProvider).value;
+    if (session == null) {
+      throw StateError('An authenticated user is required to edit collections.');
+    }
+    return _execute(
+      collectionId,
+      () => ref.read(editCollectionProvider).call(
+            collectionId,
+            input,
+            actorId: session.user.id,
+            actorRole: session.user.role,
+          ),
+    );
+  }
 
   Future<Collection?> cancel(
     String collectionId, {
@@ -67,10 +83,10 @@ final class CollectionActionController extends AsyncNotifier<void> {
     try {
       final Collection updated = await operation();
       state = const AsyncData<void>(null);
-      ref.invalidate(collectionDetailsProvider(collectionId));
-      ref.invalidate(collectionListControllerProvider);
-      ref.invalidate(customerDetailsProvider(updated.customerId));
-      ref.invalidate(customerListControllerProvider);
+      ref.read(appInvalidatorProvider).invalidateCollections(
+            collectionId: collectionId,
+            customerId: updated.customerId,
+          );
       return updated;
     } on Object catch (error, stackTrace) {
       state = AsyncError<void>(error, stackTrace);

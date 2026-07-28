@@ -260,7 +260,9 @@ class _LoadingShimmerState extends State<_LoadingShimmer>
         height: height,
         margin: const EdgeInsets.symmetric(vertical: 2),
         decoration: BoxDecoration(
-          color: Colors.grey.withValues(alpha: _animation.value),
+          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(
+                alpha: _animation.value,
+              ),
           borderRadius: BorderRadius.circular(AppSpacing.xs),
         ),
       );
@@ -280,7 +282,11 @@ class _ErrorView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 48, color: Colors.grey),
+          Icon(
+            Icons.error_outline,
+            size: 48,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(height: AppSpacing.sm),
           Text(message, style: Theme.of(context).textTheme.bodyLarge),
           const SizedBox(height: AppSpacing.md),
