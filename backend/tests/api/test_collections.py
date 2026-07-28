@@ -115,21 +115,41 @@ class _FakeCollectionRepository:
             if collection.business_id == business_id and collection.deleted_at is None
         ]
         paid_count = len([c for c in matches if c.status == "paid"])
+        today_collected = sum(
+            c.paid_amount_minor for c in matches if c.scheduled_date == today
+        )
+        today_pending = sum(
+            c.remaining_amount_minor
+            for c in matches
+            if c.scheduled_date == today and c.status in ("pending", "partial", "missed")
+        )
+        today_target = today_collected + today_pending
+        pending_statuses = ("pending", "partial", "missed")
         return {
-            "today_collected_minor": sum(
-                c.paid_amount_minor for c in matches if c.scheduled_date == today
+            "today_target_minor": today_target,
+            "today_collected_minor": today_collected,
+            "today_pending_minor": today_pending,
+            "progress_percentage": (
+                today_collected / today_target * 100.0 if today_target else 0.0
             ),
-            "today_pending_minor": sum(
-                c.remaining_amount_minor
-                for c in matches
-                if c.scheduled_date == today and c.status in ("pending", "partial", "missed")
+            "collection_rate": (
+                today_collected / today_target * 100.0 if today_target else 0.0
+            ),
+            "today_pending_customers_count": len(
+                {
+                    c.customer_id
+                    for c in matches
+                    if c.scheduled_date == today and c.status in pending_statuses
+                }
             ),
             "collections_this_month_minor": sum(
                 c.paid_amount_minor
                 for c in matches
                 if c.scheduled_date is not None and c.scheduled_date >= month_start
             ),
-            "success_rate_percentage": (paid_count / len(matches) * 100.0 if matches else 0.0),
+            "success_rate_percentage": (
+                paid_count / len(matches) * 100.0 if matches else 0.0
+            ),
         }
 
 

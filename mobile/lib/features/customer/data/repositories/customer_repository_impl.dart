@@ -118,38 +118,74 @@ final class CustomerRepositoryImpl implements CustomerRepository {
     // wiping data that the server refused (or hasn't yet) removed.
     await api.cascadeDeleteCustomer(id);
     await _local.delete(id);
-    final SyncQueue? queue = _syncQueue;
-    if (queue != null) {
-      final List<SyncJob> pending = await queue.pending(limit: 100000);
-      for (final SyncJob job in pending) {
-        if (job.entityType == 'customer' && job.entityId == id) {
-          await queue.removeJob(job.jobId);
-        }
-      }
-    }
+    await _purgeSyncJobsForCustomer(id);
     _logger.info('Customer cascade-deleted', <String, Object?>{
       'customerId': id,
     });
   }
 
+  /// Removes every queued sync job that references the cascade-deleted
+  /// customer: their own customer jobs AND any collection jobs carrying this
+  /// customerId (the collections are gone on both ends, so uploading them
+  /// now would resurrect orphan rows or fail forever). Both pending and
+  /// failed jobs are purged — a failed job for a destroyed entity can never
+  /// succeed and must not linger in the failed queue.
+  Future<void> _purgeSyncJobsForCustomer(String customerId) async {
+    final SyncQueue? queue = _syncQueue;
+    if (queue == null) {
+      return;
+    }
+    final List<SyncJob> candidates = <SyncJob>[
+      ...await queue.pending(limit: 100000),
+      ...await queue.failed(limit: 100000),
+    ];
+    int removed = 0;
+    for (final SyncJob job in candidates) {
+      final bool isCustomerJob =
+          job.entityType == 'customer' && job.entityId == customerId;
+      final bool isCollectionJobForCustomer = job.entityType == 'collection' &&
+          job.payload['customerId'] == customerId;
+      if (isCustomerJob || isCollectionJobForCustomer) {
+        await queue.removeJob(job.jobId);
+        removed += 1;
+      }
+    }
+    if (removed > 0) {
+      _logger.info('Sync queue purged for cascade-deleted customer', <String, Object?>{
+        'customerId': customerId,
+        'removedJobs': removed,
+      });
+    }
+  }
+
   @override
   Future<Customer> unarchiveCustomer(String id) async {
-    final CustomerApiService? api = _apiService;
-    if (api == null) {
-      throw const CustomerFailure(CustomerFailureType.storage);
+    try {
+      final CustomerModel? existingModel = await _local.getById(id);
+      if (existingModel == null) {
+        throw const CustomerFailure(CustomerFailureType.notFound);
+      }
+      final DateTime now = _clock().toUtc();
+      final Customer restored = existingModel.toDomain().copyWith(
+        status: CustomerStatus.active,
+        updatedAt: now,
+        deletedAt: null,
+      );
+      await _local.put(CustomerModel.fromDomain(restored));
+      // Offline-first like every other customer mutation: restore locally
+      // right away and let the sync queue propagate it (the worker calls
+      // PUT /customers/{id}/restore). Never blocks on connectivity.
+      await _enqueue(restored, SyncOperation.restore);
+      _logger.info('Customer restored locally', <String, Object?>{
+        'customerId': id,
+      });
+      _triggerSyncIfOnline();
+      return restored;
+    } on CustomerFailure {
+      rethrow;
+    } on Object catch (error, stackTrace) {
+      throw _storageFailure('Customer restore failed', error, stackTrace);
     }
-    final Map<String, Object?> document = await api.restoreCustomer(id);
-    final DateTime now = _clock().toUtc();
-    final CustomerModel? existingModel = await _local.getById(id);
-    final Customer restored =
-        (existingModel?.toDomain() ?? Customer.fromJson(document)).copyWith(
-          status: CustomerStatus.active,
-          updatedAt: now,
-          deletedAt: null,
-        );
-    await _local.put(CustomerModel.fromDomain(restored));
-    _logger.info('Customer restored', <String, Object?>{'customerId': id});
-    return restored;
   }
 
   @override

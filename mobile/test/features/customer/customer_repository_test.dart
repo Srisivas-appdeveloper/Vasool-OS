@@ -99,7 +99,7 @@ void main() {
       );
     });
 
-    test('unarchiveCustomer calls the restore API and reactivates the customer locally', () async {
+    test('unarchiveCustomer is offline-first: restores locally and queues a restore mutation', () async {
       await repository.saveCustomer(_customer());
       await repository.archiveCustomer('customer-1');
 
@@ -109,10 +109,48 @@ void main() {
 
       expect(restored.status, CustomerStatus.active);
       expect(restored.deletedAt, isNull);
-      expect(api.restoredIds, <String>['customer-1']);
+      // Offline-first: the API is never called synchronously — the sync
+      // queue propagates the restore to PUT /customers/{id}/restore.
+      expect(api.restoredIds, isEmpty);
+      expect(queue.items.last.operation, SyncOperation.restore);
+      expect(queue.items.last.entityId, 'customer-1');
       final CustomerModel? stored = await local.getById('customer-1');
       expect(stored?.customer.status, CustomerStatus.active);
       expect(stored?.customer.deletedAt, isNull);
+    });
+
+    test('unarchiveCustomer works with no API service at all (fully offline)', () async {
+      final CustomerRepositoryImpl offlineRepository = CustomerRepositoryImpl(
+        local: local,
+        syncQueue: queue,
+        logger: const _SilentLogger(),
+        uuidGenerator: _SequenceUuid(),
+        businessId: 'business-1',
+        clock: () => DateTime.utc(2026, 7, 24, 12),
+      );
+      await offlineRepository.saveCustomer(_customer());
+      await offlineRepository.archiveCustomer('customer-1');
+
+      final Customer restored = await offlineRepository.unarchiveCustomer(
+        'customer-1',
+      );
+
+      expect(restored.status, CustomerStatus.active);
+      expect(restored.deletedAt, isNull);
+      expect(queue.items.last.operation, SyncOperation.restore);
+    });
+
+    test('unarchiveCustomer throws notFound for an unknown customer', () async {
+      await expectLater(
+        repository.unarchiveCustomer('missing'),
+        throwsA(
+          isA<CustomerFailure>().having(
+            (CustomerFailure failure) => failure.type,
+            'type',
+            CustomerFailureType.notFound,
+          ),
+        ),
+      );
     });
 
     test('cascadeDeleteCustomer calls the API, hard-removes locally, and clears queued jobs', () async {
@@ -129,6 +167,58 @@ void main() {
               job.entityType == 'customer' && job.entityId == 'customer-1',
         ),
         isEmpty,
+      );
+    });
+
+    test('cascadeDeleteCustomer also purges collection jobs for the customer, including failed ones', () async {
+      await repository.saveCustomer(_customer());
+      queue.items.add(
+        SyncJob(
+          jobId: 'collection-job-1',
+          entityType: 'collection',
+          entityId: 'collection-1',
+          operation: SyncOperation.create,
+          payload: <String, Object?>{'customerId': 'customer-1'},
+          priority: SyncPriority.high,
+          createdAt: DateTime.utc(2026, 7, 24),
+        ),
+      );
+      queue.items.add(
+        SyncJob(
+          jobId: 'collection-job-other',
+          entityType: 'collection',
+          entityId: 'collection-2',
+          operation: SyncOperation.create,
+          payload: <String, Object?>{'customerId': 'customer-2'},
+          priority: SyncPriority.high,
+          createdAt: DateTime.utc(2026, 7, 24),
+        ),
+      );
+      queue.failedItems.add(
+        SyncJob(
+          jobId: 'failed-collection-job',
+          entityType: 'collection',
+          entityId: 'collection-3',
+          operation: SyncOperation.update,
+          payload: <String, Object?>{'customerId': 'customer-1'},
+          priority: SyncPriority.high,
+          createdAt: DateTime.utc(2026, 7, 24),
+          status: SyncJobStatus.failed,
+        ),
+      );
+
+      await repository.cascadeDeleteCustomer('customer-1');
+
+      final Iterable<SyncJob> remainingForCustomer = queue.items.where(
+        (SyncJob job) =>
+            job.entityId == 'customer-1' ||
+            job.payload['customerId'] == 'customer-1',
+      );
+      expect(remainingForCustomer, isEmpty);
+      // Unrelated customers' jobs are untouched.
+      expect(
+        queue.items.singleWhere((SyncJob job) => job.jobId == 'collection-job-other'),
+        isNotNull,
       );
     });
 
@@ -200,6 +290,7 @@ final class _MemoryCustomerSource implements CustomerLocalDataSource {
 
 final class _MemorySyncQueue implements SyncQueue {
   final List<SyncJob> items = <SyncJob>[];
+  final List<SyncJob> failedItems = <SyncJob>[];
 
   @override
   Future<void> enqueue(SyncJob job) async => items.add(job);
@@ -209,7 +300,8 @@ final class _MemorySyncQueue implements SyncQueue {
       items.take(limit).toList();
 
   @override
-  Future<List<SyncJob>> failed({int limit = 50}) async => <SyncJob>[];
+  Future<List<SyncJob>> failed({int limit = 50}) async =>
+      failedItems.take(limit).toList();
 
   @override
   Future<void> updateJob(SyncJob job) async {
@@ -218,17 +310,22 @@ final class _MemorySyncQueue implements SyncQueue {
   }
 
   @override
-  Future<void> removeJob(String jobId) async =>
-      items.removeWhere((SyncJob item) => item.jobId == jobId);
+  Future<void> removeJob(String jobId) async {
+    items.removeWhere((SyncJob item) => item.jobId == jobId);
+    failedItems.removeWhere((SyncJob item) => item.jobId == jobId);
+  }
 
   @override
-  Future<void> clearAll() async => items.clear();
+  Future<void> clearAll() async {
+    items.clear();
+    failedItems.clear();
+  }
 
   @override
   Stream<int> watchPendingCount() => Stream<int>.value(items.length);
 
   @override
-  Stream<int> watchFailedCount() => Stream<int>.value(0);
+  Stream<int> watchFailedCount() => Stream<int>.value(failedItems.length);
 }
 
 final class _FakeCustomerApiService implements CustomerApiService {

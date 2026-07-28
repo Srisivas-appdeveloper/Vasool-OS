@@ -108,7 +108,9 @@ async def test_summary_for_business_aggregates() -> None:
     month_row = MagicMock()
     month_row.one.return_value = (90000, 12)
     session.execute = AsyncMock(side_effect=[today_row, month_row])
-    session.scalar = AsyncMock(side_effect=[5000, 2, 4])
+    # Scalars in call order: today pending sum, today pending customers,
+    # paid count, total count.
+    session.scalar = AsyncMock(side_effect=[5000, 2, 2, 4])
     repository = CollectionRepository(cast(AsyncSession, session))
 
     summary = await repository.summary_for_business(
@@ -116,8 +118,12 @@ async def test_summary_for_business_aggregates() -> None:
     )
 
     assert summary == {
+        "today_target_minor": 30000,
         "today_collected_minor": 25000,
         "today_pending_minor": 5000,
+        "progress_percentage": 83.33,
+        "collection_rate": 83.33,
+        "today_pending_customers_count": 2,
         "collections_this_month_minor": 90000,
         "success_rate_percentage": 50.0,
     }

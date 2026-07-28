@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vasool_os/core/config/locale_controller.dart';
+import 'package:vasool_os/core/providers/app_providers.dart';
+import 'package:vasool_os/core/services/app_logger.dart';
 import 'package:vasool_os/core/sync/sync_providers.dart';
 import 'package:vasool_os/core/theme/theme_mode_controller.dart';
 import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
@@ -9,6 +11,7 @@ import 'package:vasool_os/features/collection/presentation/controllers/collectio
 import 'package:vasool_os/features/collection/presentation/controllers/today_collection_workflow_controller.dart';
 import 'package:vasool_os/features/customer/presentation/controllers/customer_details_controller.dart';
 import 'package:vasool_os/features/customer/presentation/controllers/customer_list_controller.dart';
+import 'package:vasool_os/features/customer/presentation/pages/archived_customers_page.dart';
 import 'package:vasool_os/features/dashboard/presentation/controllers/dashboard_controller.dart';
 import 'package:vasool_os/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:vasool_os/features/reports/presentation/controllers/collection_report_controller.dart';
@@ -22,7 +25,7 @@ import 'package:vasool_os/features/settings/presentation/controllers/security_se
 import 'package:vasool_os/features/users/presentation/controllers/business_user_list_controller.dart';
 
 final Provider<AppInvalidator> appInvalidatorProvider = Provider<AppInvalidator>(
-  (Ref ref) => AppInvalidator(ref),
+  (Ref ref) => AppInvalidator(ref, logger: ref.watch(appLoggerProvider)),
 );
 
 /// Centralized reactive invalidation manager across Vasool OS.
@@ -31,13 +34,23 @@ final Provider<AppInvalidator> appInvalidatorProvider = Provider<AppInvalidator>
 /// all dependent lists, details, dashboards, counters, charts, reports, and sync indicators
 /// refresh automatically without requiring manual page reloads or tab switches.
 final class AppInvalidator {
-  const AppInvalidator(this._ref);
+  const AppInvalidator(this._ref, {AppLogger? logger}) : _logger = logger;
+
+  final AppLogger? _logger;
 
   final Ref _ref;
+
+  void _logInvalidation(String group, {String? entityId}) {
+    _logger?.debug('Riverpod providers invalidated', <String, Object?>{
+      'group': group,
+      if (entityId != null) 'entityId': entityId,
+    });
+  }
 
   /// Call whenever customers, loans, or customer statuses are added, edited, deleted, or restored.
   void invalidateCustomers({String? customerId}) {
     _ref.invalidate(customerListControllerProvider);
+    _ref.invalidate(archivedCustomersProvider);
     if (customerId != null) {
       _ref.invalidate(customerDetailsProvider(customerId));
       _ref.invalidate(customerLedgerProvider(customerId));
@@ -51,6 +64,7 @@ final class AppInvalidator {
     _ref.invalidate(collectionReportControllerProvider);
     _ref.invalidate(cashSummaryProvider);
     _ref.invalidate(paymentStatusBreakdownProvider);
+    _logInvalidation('customers', entityId: customerId);
   }
 
   /// Call whenever payments, cancellations, skips, missed statuses, or retries are recorded.
@@ -77,12 +91,17 @@ final class AppInvalidator {
     _ref.invalidate(pendingSyncCountProvider);
     _ref.invalidate(failedSyncCountProvider);
     _ref.invalidate(syncStatusProvider);
+    _logInvalidation(
+      'collections',
+      entityId: collectionId ?? customerId,
+    );
   }
 
   /// Call whenever user accounts, roles, or collector permissions change.
   void invalidateUsers({String? userId}) {
     _ref.invalidate(businessUserListControllerProvider);
     _ref.invalidate(collectorPerformanceProvider);
+    _logInvalidation('users', entityId: userId);
   }
 
   /// Call whenever business profile or user profile updates.
@@ -100,11 +119,13 @@ final class AppInvalidator {
     _ref.invalidate(businessProfileControllerProvider);
     _ref.invalidate(profileControllerProvider);
     _ref.invalidate(dashboardControllerProvider);
+    _logInvalidation('business_profile');
   }
 
   /// Call whenever notification preferences or notifications change.
   void invalidateNotifications() {
     _ref.invalidate(unreadNotificationCountProvider);
+    _logInvalidation('notifications');
   }
 
   /// Call whenever sync engine completes sync operations or queue changes.
@@ -112,6 +133,7 @@ final class AppInvalidator {
     _ref.invalidate(pendingSyncCountProvider);
     _ref.invalidate(failedSyncCountProvider);
     _ref.invalidate(syncStatusProvider);
+    _logInvalidation('sync_queue');
   }
 
   /// Call whenever settings, theme, or language change.
@@ -120,6 +142,7 @@ final class AppInvalidator {
     _ref.invalidate(localeProvider);
     _ref.invalidate(notificationSettingsControllerProvider);
     _ref.invalidate(securitySettingsControllerProvider);
+    _logInvalidation('settings');
   }
 
   /// Invalidate everything across the app (used after full sync, restore, or bulk operations).

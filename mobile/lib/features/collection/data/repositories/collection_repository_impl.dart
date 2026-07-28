@@ -116,6 +116,12 @@ final class CollectionRepositoryImpl implements CollectionRepository {
     try {
       final Set<String>? matchedCustomerIds =
           await _matchingCustomerIds(query.searchTerm);
+      // Archived customers are hidden everywhere operational — including the
+      // collections that were scheduled before they were archived.
+      final Set<String> archivedCustomerIds = (await _customers
+              .getArchivedCustomers())
+          .map((Customer customer) => customer.id)
+          .toSet();
       final List<CollectionModel> stored = await _local.getAll();
       _logger.debug('Collection list read from local database', <String, Object?>{
         'localRecordCount': stored.length,
@@ -123,6 +129,9 @@ final class CollectionRepositoryImpl implements CollectionRepository {
       final List<Collection> all = stored
           .map((CollectionModel model) => model.toDomain())
           .where((Collection item) {
+        if (archivedCustomerIds.contains(item.customerId)) {
+          return false;
+        }
         if (matchedCustomerIds != null &&
             !matchedCustomerIds.contains(item.customerId)) {
           final String search = query.searchTerm.trim().toLowerCase();

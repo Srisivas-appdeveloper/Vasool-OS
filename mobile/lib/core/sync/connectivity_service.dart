@@ -23,28 +23,73 @@ final class EnhancedSyncConnectivityService implements SyncConnectivityService {
     Connectivity? connectivity,
     BackendReachabilityService? reachabilityService,
     AppLogger? logger,
+    Duration recoveryProbeInterval = const Duration(seconds: 5),
   })  : _connectivity = connectivity ?? Connectivity(),
         _reachabilityService = reachabilityService,
-        _logger = logger;
+        _logger = logger,
+        _recoveryProbeInterval = recoveryProbeInterval;
 
   final Connectivity _connectivity;
   final BackendReachabilityService? _reachabilityService;
   final AppLogger? _logger;
 
-  @override
-  Stream<NetworkStatus> get changes async* {
-    yield await currentStatus();
-    await for (final _ in _connectivity.onConnectivityChanged) {
-      yield await currentStatus();
-    }
-  }
+  /// How often connectivity is re-evaluated even when the hardware reports
+  /// no change. Without this, a backend that was briefly unreachable left
+  /// the app stuck in the Offline state until the user toggled aeroplane
+  /// mode or waited for the 15-minute periodic sync.
+  final Duration _recoveryProbeInterval;
 
   @override
-  Stream<ConnectionQuality> get qualityChanges async* {
-    yield await currentQuality();
-    await for (final _ in _connectivity.onConnectivityChanged) {
-      yield await currentQuality();
+  Stream<NetworkStatus> get changes => _watchedStream(currentStatus);
+
+  @override
+  Stream<ConnectionQuality> get qualityChanges =>
+      _watchedStream(currentQuality);
+
+  /// Emits the current value immediately, then re-evaluates on (a) hardware
+  /// connectivity events and (b) a periodic watchdog, emitting only when the
+  /// value actually changes. The watchdog is what lets the app flip back to
+  /// Online within seconds once the backend/internet recovers.
+  Stream<T> _watchedStream<T>(Future<T> Function() evaluate) {
+    StreamController<T>? controller;
+    StreamSubscription<List<ConnectivityResult>>? hardwareSub;
+    Timer? watchdog;
+    T? lastEmitted;
+
+    Future<void> reevaluate(String trigger) async {
+      final T current = await evaluate();
+      if (current != lastEmitted) {
+        _logger?.info('Connectivity state changed', <String, Object?>{
+          'from': lastEmitted is Enum ? (lastEmitted! as Enum).name : 'unknown',
+          'to': (current as Enum).name,
+          'trigger': trigger,
+        });
+        lastEmitted = current;
+        final StreamController<T>? sink = controller;
+        if (sink != null && !sink.isClosed) {
+          sink.add(current);
+        }
+      }
     }
+
+    controller = StreamController<T>(
+      onListen: () {
+        unawaited(reevaluate('initial'));
+        hardwareSub = _connectivity.onConnectivityChanged.listen(
+          (_) => unawaited(reevaluate('hardware')),
+        );
+        watchdog = Timer.periodic(
+          _recoveryProbeInterval,
+          (_) => unawaited(reevaluate('watchdog')),
+        );
+      },
+      onCancel: () async {
+        await hardwareSub?.cancel();
+        watchdog?.cancel();
+        await controller?.close();
+      },
+    );
+    return controller.stream;
   }
 
   @override

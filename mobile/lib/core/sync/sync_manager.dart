@@ -78,6 +78,18 @@ final class DefaultSyncManager implements SyncManager {
       );
 
       for (final SyncJob job in pendingJobs) {
+        // A job found in `syncing` state was interrupted mid-flight (app
+        // killed, process crashed). The queue's pending() includes syncing
+        // jobs precisely so they are retried here — never leaving anything
+        // stuck in "syncing" forever. Log the recovery for traceability.
+        if (job.status == SyncJobStatus.syncing) {
+          logger.warning('Recovering sync job interrupted in syncing state', <String, Object?>{
+            'jobId': job.jobId,
+            'entityType': job.entityType,
+            'operation': job.operation.name,
+            'lastAttempt': job.lastAttempt?.toIso8601String(),
+          });
+        }
         if (_shouldDelayRetry(job)) {
           logger.info('Skipping retry for job due to backoff delay', <String, Object?>{
             'jobId': job.jobId,
