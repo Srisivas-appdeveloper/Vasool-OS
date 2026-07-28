@@ -7,6 +7,8 @@ abstract interface class CollectionLocalDataSource {
   Future<CollectionModel?> getById(String collectionId);
 
   Future<void> put(CollectionModel collection);
+
+  Future<void> delete(String collectionId);
 }
 
 final class HiveCollectionLocalDataSource implements CollectionLocalDataSource {
@@ -36,6 +38,9 @@ final class HiveCollectionLocalDataSource implements CollectionLocalDataSource {
   @override
   Future<void> put(CollectionModel collection) =>
       _box.put(_key(collection.collection.id), collection.toStorage());
+
+  @override
+  Future<void> delete(String collectionId) => _box.delete(_key(collectionId));
 
   String _key(String collectionId) => '$_keyPrefix$collectionId';
 }

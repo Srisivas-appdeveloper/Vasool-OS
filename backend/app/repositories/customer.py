@@ -12,9 +12,7 @@ class CustomerRepository(AsyncRepository[Customer]):
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session, Customer)
 
-    async def get_for_business(
-        self, business_id: UUID, customer_id: UUID
-    ) -> Customer | None:
+    async def get_for_business(self, business_id: UUID, customer_id: UUID) -> Customer | None:
         statement = select(Customer).where(
             Customer.business_id == business_id,
             Customer.id == customer_id,
@@ -55,9 +53,7 @@ class CustomerRepository(AsyncRepository[Customer]):
         include_deleted: bool = False,
     ) -> int:
         statement = (
-            select(func.count())
-            .select_from(Customer)
-            .where(Customer.business_id == business_id)
+            select(func.count()).select_from(Customer).where(Customer.business_id == business_id)
         )
         if not include_deleted:
             statement = statement.where(Customer.deleted_at.is_(None))
@@ -85,6 +81,7 @@ class CustomerRepository(AsyncRepository[Customer]):
         existing.outstanding_amount_minor = customer.outstanding_amount_minor
         existing.payload = customer.payload
         existing.deleted_at = customer.deleted_at
+        existing.deleted_by = customer.deleted_by
         await self._session.flush()
         return existing
 
@@ -149,6 +146,14 @@ class LoanRepository(AsyncRepository[Loan]):
         existing.payload = loan.payload
         await self._session.flush()
         return existing
+
+    async def delete_for_customer(self, business_id: UUID, customer_id: UUID) -> int:
+        """Hard-delete the customer's loan, if one exists (cascade delete)."""
+        loan = await self.get_for_customer(business_id, customer_id)
+        if loan is None:
+            return 0
+        await self.delete(loan)
+        return 1
 
     async def summary_for_business(self, business_id: UUID) -> dict[str, int]:
         """Aggregate loan figures for the dashboard."""

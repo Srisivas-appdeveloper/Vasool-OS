@@ -121,9 +121,7 @@ def test_list_users_scopes_to_the_caller_business(client: TestClient, settings: 
     admin = _make_user(business_id, username="kumar123")
     teammate = _make_user(business_id, username="bala456", role="collector")
     other_business_user = _make_user(other_business_id, username="stranger")
-    repository = _FakeUserRepository(
-        {u.id: u for u in (admin, teammate, other_business_user)}
-    )
+    repository = _FakeUserRepository({u.id: u for u in (admin, teammate, other_business_user)})
     _override(client, repository)
 
     response = client.get(

@@ -90,43 +90,64 @@ final class ErrorInterceptor extends Interceptor {
     return switch (statusCode) {
       401 => UnauthorizedException(
           message: serverMessage ?? 'Session expired. Please sign in again.',
+          statusCode: statusCode,
+          responseBody: response.data,
           technicalMessage: err.message,
         ),
       403 => ForbiddenException(
           message: serverMessage ?? 'Access denied.',
+          statusCode: statusCode,
+          responseBody: response.data,
           technicalMessage: err.message,
         ),
       404 => NotFoundException(
           message: serverMessage ?? 'Resource not found.',
+          statusCode: statusCode,
+          responseBody: response.data,
           technicalMessage: err.message,
         ),
       409 => ConflictException(
           message: serverMessage ?? 'Data conflict occurred.',
+          statusCode: statusCode,
           responseBody: response.data,
           technicalMessage: err.message,
         ),
       422 => ValidationException(
           message: serverMessage ?? 'Validation failed.',
+          statusCode: statusCode,
+          responseBody: response.data,
           fieldErrors: _extractFieldErrors(response.data),
           technicalMessage: err.message,
         ),
       429 => RateLimitException(
           message: serverMessage ?? 'Rate limit exceeded.',
+          statusCode: statusCode,
+          responseBody: response.data,
           technicalMessage: err.message,
         ),
       503 => ServiceUnavailableException(
           message: serverMessage ??
               'The service is temporarily unavailable. Please try again shortly.',
+          statusCode: statusCode,
+          responseBody: response.data,
+          technicalMessage: err.message,
+        ),
+      >= 400 && <= 499 => UnknownNetworkException(
+          message: serverMessage ?? 'Request failed with status $statusCode.',
+          statusCode: statusCode,
+          responseBody: response.data,
           technicalMessage: err.message,
         ),
       >= 500 && <= 599 => ServerErrorException(
           message: serverMessage ?? 'Server error occurred.',
           statusCode: statusCode,
+          responseBody: response.data,
           technicalMessage: err.message,
         ),
       _ => UnknownNetworkException(
           message: serverMessage ?? 'Unexpected network status code.',
           statusCode: statusCode,
+          responseBody: response.data,
           technicalMessage: err.message,
         ),
     };

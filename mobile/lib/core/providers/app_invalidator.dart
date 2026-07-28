@@ -47,6 +47,10 @@ final class AppInvalidator {
     _ref.invalidate(outstandingReportControllerProvider);
     _ref.invalidate(outstandingBreakdownProvider);
     _ref.invalidate(customerGrowthProvider);
+    _ref.invalidate(reportSummaryProvider);
+    _ref.invalidate(collectionReportControllerProvider);
+    _ref.invalidate(cashSummaryProvider);
+    _ref.invalidate(paymentStatusBreakdownProvider);
   }
 
   /// Call whenever payments, cancellations, skips, missed statuses, or retries are recorded.
@@ -79,14 +83,22 @@ final class AppInvalidator {
   void invalidateUsers({String? userId}) {
     _ref.invalidate(businessUserListControllerProvider);
     _ref.invalidate(collectorPerformanceProvider);
-    _ref.invalidate(authenticationControllerProvider);
   }
 
   /// Call whenever business profile or user profile updates.
+  ///
+  /// Deliberately does NOT invalidate [authenticationControllerProvider]:
+  /// that provider owns session restoration, token-refresh scheduling, and
+  /// — transitively, via `customerBusinessIdProvider` — every business-id
+  /// -scoped local data source (customers, collections, ...). Forcing it to
+  /// rebuild here re-runs `RestoreAuthentication` as a side effect of an
+  /// unrelated profile/user refresh, which can momentarily drop `.value`
+  /// while the session reloads and cascade into every downstream provider
+  /// that watches it. None of that is needed just to reflect a profile
+  /// edit; the profile/dashboard controllers below cover it.
   void invalidateBusinessProfile() {
     _ref.invalidate(businessProfileControllerProvider);
     _ref.invalidate(profileControllerProvider);
-    _ref.invalidate(authenticationControllerProvider);
     _ref.invalidate(dashboardControllerProvider);
   }
 

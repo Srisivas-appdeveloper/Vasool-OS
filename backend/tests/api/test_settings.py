@@ -75,8 +75,8 @@ def _seed(client: TestClient) -> tuple[User, Business]:
     application.dependency_overrides[get_user_repository] = lambda: _FakeUserRepository(
         {user.id: user}
     )
-    application.dependency_overrides[get_business_repository] = (
-        lambda: _FakeBusinessRepository({business.id: business})
+    application.dependency_overrides[get_business_repository] = lambda: _FakeBusinessRepository(
+        {business.id: business}
     )
     return user, business
 
@@ -112,9 +112,7 @@ def test_get_settings_404s_when_the_user_no_longer_exists(
 ) -> None:
     application = cast(FastAPI, client.app)
     application.dependency_overrides[get_user_repository] = lambda: _FakeUserRepository({})
-    application.dependency_overrides[get_business_repository] = (
-        lambda: _FakeBusinessRepository({})
-    )
+    application.dependency_overrides[get_business_repository] = lambda: _FakeBusinessRepository({})
 
     response = client.get(
         "/api/v1/settings",
@@ -168,9 +166,7 @@ def test_update_business_profile_404s_for_an_unknown_business(
     settings: Settings,
 ) -> None:
     application = cast(FastAPI, client.app)
-    application.dependency_overrides[get_business_repository] = (
-        lambda: _FakeBusinessRepository({})
-    )
+    application.dependency_overrides[get_business_repository] = lambda: _FakeBusinessRepository({})
 
     response = client.put(
         "/api/v1/settings/business",

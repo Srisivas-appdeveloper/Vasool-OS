@@ -116,12 +116,22 @@ final class CollectionRepositoryImpl implements CollectionRepository {
     try {
       final Set<String>? matchedCustomerIds =
           await _matchingCustomerIds(query.searchTerm);
-      final List<Collection> all = (await _local.getAll())
+      final List<CollectionModel> stored = await _local.getAll();
+      _logger.debug('Collection list read from local database', <String, Object?>{
+        'localRecordCount': stored.length,
+      });
+      final List<Collection> all = stored
           .map((CollectionModel model) => model.toDomain())
           .where((Collection item) {
         if (matchedCustomerIds != null &&
             !matchedCustomerIds.contains(item.customerId)) {
-          return false;
+          final String search = query.searchTerm.trim().toLowerCase();
+          final bool matchesCollectionIdOrCode =
+              item.id.toLowerCase().contains(search) ||
+              item.collectionCode.toLowerCase().contains(search);
+          if (!matchesCollectionIdOrCode) {
+            return false;
+          }
         }
         if (query.filter.statuses.isNotEmpty && !query.filter.statuses.contains(item.status)) {
           return false;
@@ -191,6 +201,25 @@ final class CollectionRepositoryImpl implements CollectionRepository {
           .where((Collection item) => item.isActionable)
           .length,
     );
+  }
+
+  @override
+  Future<bool> hasCollectionsForCustomer(String customerId) async {
+    final List<CollectionModel> stored = await _local.getAll();
+    return stored.any(
+      (CollectionModel model) => model.toDomain().customerId == customerId,
+    );
+  }
+
+  @override
+  Future<void> deleteLocalCollectionsForCustomer(String customerId) async {
+    final List<CollectionModel> stored = await _local.getAll();
+    for (final CollectionModel model in stored) {
+      final Collection collection = model.toDomain();
+      if (collection.customerId == customerId) {
+        await _local.delete(collection.id);
+      }
+    }
   }
 
   @override

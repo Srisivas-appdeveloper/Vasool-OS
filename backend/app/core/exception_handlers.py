@@ -103,6 +103,9 @@ def _error_response(
         status_code=status_code,
         headers=headers,
         content={
+            "success": False,
+            "error_code": code,
+            "message": message,
             "error": {
                 "code": code,
                 "message": message,

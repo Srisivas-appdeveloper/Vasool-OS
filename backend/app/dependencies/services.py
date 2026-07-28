@@ -7,9 +7,11 @@ from app.config import Settings
 from app.core.runtime import Runtime
 from app.dependencies.database import get_database_session
 from app.dependencies.runtime import get_runtime
+from app.repositories.audit_log import AuditLogRepository
 from app.repositories.business import BusinessRepository
 from app.repositories.collection import CollectionRepository
 from app.repositories.customer import CustomerRepository, LoanRepository
+from app.repositories.sync_log import SyncLogRepository
 from app.repositories.user import UserRepository
 from app.security.jwt import TokenService
 from app.security.passwords import PasswordHasher
@@ -40,13 +42,21 @@ def get_collection_repository(session: SessionDependency) -> CollectionRepositor
     return CollectionRepository(session)
 
 
+def get_audit_log_repository(session: SessionDependency) -> AuditLogRepository:
+    return AuditLogRepository(session)
+
+
+def get_sync_log_repository(session: SessionDependency) -> SyncLogRepository:
+    return SyncLogRepository(session)
+
+
 UserRepositoryDependency = Annotated[UserRepository, Depends(get_user_repository)]
 BusinessRepositoryDependency = Annotated[BusinessRepository, Depends(get_business_repository)]
 CustomerRepositoryDependency = Annotated[CustomerRepository, Depends(get_customer_repository)]
 LoanRepositoryDependency = Annotated[LoanRepository, Depends(get_loan_repository)]
-CollectionRepositoryDependency = Annotated[
-    CollectionRepository, Depends(get_collection_repository)
-]
+CollectionRepositoryDependency = Annotated[CollectionRepository, Depends(get_collection_repository)]
+AuditLogRepositoryDependency = Annotated[AuditLogRepository, Depends(get_audit_log_repository)]
+SyncLogRepositoryDependency = Annotated[SyncLogRepository, Depends(get_sync_log_repository)]
 
 
 def get_settings_from_runtime(

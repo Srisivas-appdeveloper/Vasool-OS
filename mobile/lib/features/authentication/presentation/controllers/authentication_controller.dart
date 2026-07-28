@@ -7,6 +7,8 @@ import 'package:vasool_os/core/security/current_user_id_provider.dart';
 import 'package:vasool_os/core/security/security_providers.dart';
 import 'package:vasool_os/core/security/session_controller.dart';
 import 'package:vasool_os/core/security/session_tokens.dart';
+import 'package:vasool_os/core/services/connectivity_service.dart';
+import 'package:vasool_os/core/sync/sync_providers.dart';
 import 'package:vasool_os/features/authentication/domain/entities/auth_session.dart';
 import 'package:vasool_os/features/authentication/domain/entities/login_credentials.dart';
 import 'package:vasool_os/features/authentication/domain/entities/register_business_credentials.dart';
@@ -72,11 +74,17 @@ class AuthenticationController extends AsyncNotifier<AuthSession?>
       final AuthSession session = await ref
           .read(loginProvider)
           .call(LoginCredentials(identifier: identifier, password: password));
+      ref.read(appLoggerProvider).info('Login success', <String, Object?>{
+        'userId': session.user.id,
+        'businessId': session.user.businessId,
+        'accessTokenExpiresAt': session.tokens.accessTokenExpiresAt
+            .toIso8601String(),
+      });
       await _synchronizeRouterSession(session.tokens);
       _scheduleSessionCheck(session.tokens);
-      unawaited(ref.read(syncAfterLoginProvider).call());
       return session;
     });
+    _startInitialSync();
   }
 
   /// Creates the Business + Primary Administrator on the backend and signs
@@ -91,9 +99,40 @@ class AuthenticationController extends AsyncNotifier<AuthSession?>
           .call(credentials);
       await _synchronizeRouterSession(session.tokens);
       _scheduleSessionCheck(session.tokens);
-      unawaited(ref.read(syncAfterLoginProvider).call());
       return session;
     });
+    _startInitialSync();
+  }
+
+  /// Fire-and-forget download of all business data from the backend.
+  ///
+  /// Must run only AFTER [state] holds the authenticated session: the
+  /// initial sync reads business-scoped providers (customer/collection local
+  /// data sources) that throw while the session is still loading, and that
+  /// failure must never be misreported as a failed login.
+  void _startInitialSync() {
+    if (state.value == null) {
+      ref.read(appLoggerProvider).warning(
+        'Initial sync skipped: no authenticated session after login/register',
+      );
+      return;
+    }
+    unawaited(_logSyncPreflightThenStart());
+  }
+
+  Future<void> _logSyncPreflightThenStart() async {
+    final NetworkStatus connectivity = await ref
+        .read(connectivityServiceProvider)
+        .currentStatus();
+    final int pendingQueueCount = (await ref
+            .read(syncQueueProvider)
+            .pending(limit: 100000))
+        .length;
+    ref.read(appLoggerProvider).info('Starting initial sync after login', <String, Object?>{
+      'connectivity': connectivity.name,
+      'pendingQueueCountBeforeSync': pendingQueueCount,
+    });
+    await ref.read(syncAfterLoginProvider).call();
   }
 
   Future<void> logout() async {

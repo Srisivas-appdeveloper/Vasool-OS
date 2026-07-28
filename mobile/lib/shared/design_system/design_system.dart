@@ -1,3 +1,4 @@
+export 'components/animated_counter.dart';
 export 'components/app_app_bar.dart';
 export 'components/app_buttons.dart';
 export 'components/app_feedback.dart';

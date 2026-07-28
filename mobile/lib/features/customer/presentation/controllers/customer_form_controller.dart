@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vasool_os/core/providers/app_invalidator.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer.dart';
@@ -34,6 +35,7 @@ final class CustomerFormState extends Equatable {
     this.interestRate = '',
     this.startDate,
     this.endDate,
+    this.loanDuration = LoanDuration.oneMonth,
     this.collectionType = CollectionType.daily,
     this.collectionAmount = '',
     this.isSaving = false,
@@ -54,6 +56,7 @@ final class CustomerFormState extends Equatable {
   final InterestType interestType;
   final bool isSaving;
   final String loanAmount;
+  final LoanDuration loanDuration;
   final String mobileNumber;
   final String notes;
   final Customer? original;
@@ -65,6 +68,28 @@ final class CustomerFormState extends Equatable {
   final CustomerStatus status;
 
   bool get isEditing => original != null;
+
+  int get totalCollectionDays {
+    if (startDate == null || endDate == null) return 0;
+    final int diff = endDate!.difference(startDate!).inDays;
+    return diff <= 0 ? 1 : diff;
+  }
+
+  int get expectedInstallments {
+    final int? loanMinor = CustomerValidation.amountToMinor(loanAmount);
+    final int? colMinor = CustomerValidation.amountToMinor(collectionAmount);
+    if (loanMinor != null && colMinor != null && colMinor > 0) {
+      return (loanMinor / colMinor).ceil();
+    }
+    final int days = totalCollectionDays;
+    if (days <= 0) return 0;
+    return switch (collectionType) {
+      CollectionType.daily => days,
+      CollectionType.weekly => (days / 7).ceil(),
+      CollectionType.monthly => (days / 30).ceil(),
+      CollectionType.custom => days,
+    };
+  }
 
   CustomerFormState copyWith({
     String? aadhaarNumber,
@@ -82,6 +107,7 @@ final class CustomerFormState extends Equatable {
     InterestType? interestType,
     bool? isSaving,
     String? loanAmount,
+    LoanDuration? loanDuration,
     String? mobileNumber,
     String? notes,
     Customer? original,
@@ -106,6 +132,7 @@ final class CustomerFormState extends Equatable {
     interestType: interestType ?? this.interestType,
     isSaving: isSaving ?? this.isSaving,
     loanAmount: loanAmount ?? this.loanAmount,
+    loanDuration: loanDuration ?? this.loanDuration,
     mobileNumber: mobileNumber ?? this.mobileNumber,
     notes: notes ?? this.notes,
     original: original ?? this.original,
@@ -138,6 +165,7 @@ final class CustomerFormState extends Equatable {
     interestRate,
     startDate,
     endDate,
+    loanDuration,
     collectionType,
     collectionAmount,
     isSaving,
@@ -151,9 +179,22 @@ final class CustomerFormController extends Notifier<CustomerFormState> {
 
   void initialize(Customer? customer) {
     if (customer == null) {
-      state = const CustomerFormState();
+      final DateTime now = DateUtils.dateOnly(DateTime.now());
+      final DateTime defaultEnd = calculateEndDateFromDuration(
+        now,
+        LoanDuration.oneMonth,
+      );
+      state = CustomerFormState(
+        startDate: now,
+        endDate: defaultEnd,
+        loanDuration: LoanDuration.oneMonth,
+      );
       return;
     }
+    final int monthDiff =
+        (customer.loan.endDate.year - customer.loan.startDate.year) * 12 +
+        (customer.loan.endDate.month - customer.loan.startDate.month);
+    final LoanDuration duration = LoanDuration.fromMonths(monthDiff);
     state = CustomerFormState(
       original: customer,
       fullName: customer.fullName,
@@ -174,13 +215,26 @@ final class CustomerFormController extends Notifier<CustomerFormState> {
       interestRate: customer.loan.interestRatePercent.toString(),
       startDate: customer.loan.startDate,
       endDate: customer.loan.endDate,
+      loanDuration: duration,
       collectionType: customer.loan.collectionType,
       collectionAmount: _major(customer.loan.collectionAmountMinor),
     );
   }
 
   void update(CustomerFormState Function(CustomerFormState) change) {
-    state = change(state).copyWith(clearError: true);
+    final CustomerFormState nextState = change(state).copyWith(clearError: true);
+
+    // Automatically recalculate end date if duration is predefined
+    if (nextState.loanDuration != LoanDuration.custom &&
+        nextState.startDate != null) {
+      final DateTime newEndDate = calculateEndDateFromDuration(
+        nextState.startDate!,
+        nextState.loanDuration,
+      );
+      state = nextState.copyWith(endDate: newEndDate);
+    } else {
+      state = nextState;
+    }
   }
 
   Future<Customer?> save() async {

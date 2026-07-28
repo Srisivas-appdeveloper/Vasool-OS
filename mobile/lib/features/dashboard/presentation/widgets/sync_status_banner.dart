@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:vasool_os/core/providers/app_invalidator.dart';
+import 'package:vasool_os/core/router/app_routes.dart';
 import 'package:vasool_os/core/sync/sync_providers.dart';
 import 'package:vasool_os/core/sync/sync_status.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
@@ -42,7 +45,7 @@ class SyncStatusBanner extends ConsumerWidget {
         SyncEngineStatus.error => (
             state.lastErrorMessage != null
                 ? 'Sync Error: ${state.lastErrorMessage}'
-                : '${l10n.failedQueue}: $failedCount',
+                : 'Sync Error',
             AppColors.overdue,
             Icons.sync_problem,
           ),
@@ -86,18 +89,56 @@ class SyncStatusBanner extends ConsumerWidget {
                 fontWeight: FontWeight.w600,
                 color: color,
               ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (pendingCount > 0)
+          // Retry Sync Button
+          Tooltip(
+            message: 'Retry Sync',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () async {
+                final engine = ref.read(syncEngineProvider);
+                await engine.syncManager.retryFailedJobs();
+                await engine.syncNow();
+                ref.read(appInvalidatorProvider).invalidateAll();
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.refresh_rounded, size: 14, color: color),
+                    const SizedBox(width: 2),
+                    Text(
+                      'Retry',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (pendingCount > 0) ...[
+            const SizedBox(width: 4),
             _Badge(
               label: '${l10n.pendingQueue}: $pendingCount',
               color: AppColors.pending,
             ),
+          ],
           if (failedCount > 0) ...[
             const SizedBox(width: 4),
-            _Badge(
-              label: '${l10n.failedQueue}: $failedCount',
-              color: AppColors.overdue,
+            InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => context.push(AppRoutes.failedSync),
+              child: _Badge(
+                label: '${l10n.failedQueue}: $failedCount',
+                color: AppColors.overdue,
+              ),
             ),
           ],
           if (lastSync != null) ...[

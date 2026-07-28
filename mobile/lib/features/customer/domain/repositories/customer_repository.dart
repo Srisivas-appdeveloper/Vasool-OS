@@ -9,4 +9,12 @@ abstract interface class CustomerRepository {
   Future<Customer> saveCustomer(Customer customer);
 
   Future<void> deleteCustomer(String customerId);
+
+  Future<void> archiveCustomer(String customerId);
+
+  Future<void> cascadeDeleteCustomer(String customerId);
+
+  Future<Customer> unarchiveCustomer(String customerId);
+
+  Future<List<Customer>> getArchivedCustomers();
 }

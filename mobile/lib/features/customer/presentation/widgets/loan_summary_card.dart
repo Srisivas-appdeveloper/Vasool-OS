@@ -10,6 +10,7 @@ class LoanSummaryCard extends StatelessWidget {
     required this.collectionAmount,
     required this.startDate,
     required this.endDate,
+    this.nextCollectionDate,
     super.key,
   });
 
@@ -17,6 +18,7 @@ class LoanSummaryCard extends StatelessWidget {
   final String endDate;
   final LoanInformation loan;
   final String loanAmount;
+  final String? nextCollectionDate;
   final String startDate;
 
   @override
@@ -37,7 +39,18 @@ class LoanSummaryCard extends StatelessWidget {
             l10n.collection,
             '${_words(loan.collectionType.name)} · $collectionAmount',
           ),
-          _row(context, l10n.period, '$startDate – $endDate', isLast: true),
+          _row(context, l10n.startDate, startDate),
+          _row(context, l10n.endDate, endDate),
+          _row(context, 'Loan Duration', loan.durationText),
+          _row(context, 'Total Installments', '${loan.totalInstallments}'),
+          _row(context, 'Completed Installments', '${loan.completedInstallments}'),
+          _row(context, 'Pending Installments', '${loan.pendingInstallments}'),
+          _row(
+            context,
+            'Next Collection Date',
+            nextCollectionDate ?? 'Loan Completed',
+            isLast: true,
+          ),
         ],
       ),
     );

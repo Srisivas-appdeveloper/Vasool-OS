@@ -2,6 +2,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter
+from pydantic import Field
 
 from app.api.v1.payloads import parse_uuid
 from app.core.errors import NotFoundError
@@ -14,7 +15,7 @@ router = APIRouter(prefix="/loans", tags=["loans"])
 
 
 class LoanListResponse(ApiModel):
-    items: list[dict[str, Any]] = []
+    items: list[dict[str, Any]] = Field(default_factory=list)
     total: int = 0
     page: int = 1
     page_size: int = 100
@@ -43,9 +44,7 @@ async def list_loans(
     """Return the paginated list of loans for this business."""
     business_id = _require_business_id(principal)
     offset = (max(page, 1) - 1) * page_size
-    loans = await loan_repository.list_for_business(
-        business_id, offset=offset, limit=page_size
-    )
+    loans = await loan_repository.list_for_business(business_id, offset=offset, limit=page_size)
     return ApiResponse(
         data=LoanListResponse(
             items=[_loan_document(loan) for loan in loans],

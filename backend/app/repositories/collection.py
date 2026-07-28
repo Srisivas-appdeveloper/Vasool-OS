@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from datetime import date
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.collection import Collection
@@ -13,9 +13,7 @@ class CollectionRepository(AsyncRepository[Collection]):
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session, Collection)
 
-    async def get_for_business(
-        self, business_id: UUID, collection_id: UUID
-    ) -> Collection | None:
+    async def get_for_business(self, business_id: UUID, collection_id: UUID) -> Collection | None:
         statement = select(Collection).where(
             Collection.business_id == business_id,
             Collection.id == collection_id,
@@ -70,6 +68,22 @@ class CollectionRepository(AsyncRepository[Collection]):
         result = await self._session.scalar(statement)
         return result or 0
 
+    async def delete_for_customer(self, business_id: UUID, customer_id: UUID) -> Sequence[UUID]:
+        """Hard-delete every collection belonging to a customer (cascade delete)."""
+        ids_statement = select(Collection.id).where(
+            Collection.business_id == business_id,
+            Collection.customer_id == customer_id,
+        )
+        deleted_ids = (await self._session.scalars(ids_statement)).all()
+        if not deleted_ids:
+            return deleted_ids
+        await self._session.execute(
+            delete(Collection)
+            .where(Collection.id.in_(deleted_ids))
+            .execution_options(synchronize_session=False)
+        )
+        return deleted_ids
+
     async def save(self, collection: Collection) -> Collection:
         """Insert or update by client-supplied id (idempotent sync upsert)."""
         existing = await self.get_for_business(collection.business_id, collection.id)
@@ -107,9 +121,7 @@ class CollectionRepository(AsyncRepository[Collection]):
         )
 
         today_row = (
-            await self._session.execute(
-                base.where(Collection.scheduled_date == today)
-            )
+            await self._session.execute(base.where(Collection.scheduled_date == today))
         ).one()
         today_collected = int(today_row[0])
 
@@ -123,10 +135,18 @@ class CollectionRepository(AsyncRepository[Collection]):
         )
         today_pending = int(await self._session.scalar(pending_statement) or 0)
 
+        pending_customers_statement = select(
+            func.count(func.distinct(Collection.customer_id))
+        ).where(
+            Collection.business_id == business_id,
+            Collection.deleted_at.is_(None),
+            Collection.scheduled_date == today,
+            Collection.status.in_(["pending", "partial", "missed"]),
+        )
+        today_pending_customers = int(await self._session.scalar(pending_customers_statement) or 0)
+
         month_row = (
-            await self._session.execute(
-                base.where(Collection.scheduled_date >= month_start)
-            )
+            await self._session.execute(base.where(Collection.scheduled_date >= month_start))
         ).one()
         month_collected = int(month_row[0])
 
@@ -151,10 +171,18 @@ class CollectionRepository(AsyncRepository[Collection]):
         )
         total_count = int(await self._session.scalar(total_statement) or 0)
 
+        today_target = today_collected + today_pending
+        progress_percentage = (today_collected / today_target * 100.0) if today_target > 0 else 0.0
+        collection_rate = (today_collected / today_target * 100.0) if today_target > 0 else 0.0
         success_rate = (paid_count / total_count * 100.0) if total_count else 0.0
+
         return {
+            "today_target_minor": today_target,
             "today_collected_minor": today_collected,
             "today_pending_minor": today_pending,
+            "progress_percentage": round(progress_percentage, 2),
+            "collection_rate": round(collection_rate, 2),
+            "today_pending_customers_count": today_pending_customers,
             "collections_this_month_minor": month_collected,
             "success_rate_percentage": round(success_rate, 2),
         }

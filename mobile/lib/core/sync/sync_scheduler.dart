@@ -49,7 +49,14 @@ final class DefaultSyncScheduler implements SyncScheduler {
   SyncState _state = const SyncState();
 
   @override
-  Stream<SyncState> get stateChanges => _stateController.stream;
+  Stream<SyncState> get stateChanges async* {
+    // Seed every new subscriber with the current state. The controller is
+    // broadcast (no replay), so without this a widget that subscribes after
+    // the initial connectivity check never learns the engine went idle and
+    // the dashboard banner is stuck on "Syncing..." forever.
+    yield _state;
+    yield* _stateController.stream;
+  }
 
   @override
   SyncState get currentState => _state;

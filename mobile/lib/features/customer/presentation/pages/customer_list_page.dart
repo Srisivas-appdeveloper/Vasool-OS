@@ -41,6 +41,16 @@ class CustomerListPage extends ConsumerWidget {
               child: const Icon(Icons.filter_list),
             ),
           ),
+          IconButton(
+            tooltip: l10n.addCustomer,
+            onPressed: () => context.push(AppRoutes.customerAdd),
+            icon: const Icon(Icons.person_add_alt_1),
+          ),
+          IconButton(
+            tooltip: l10n.archivedCustomers,
+            onPressed: () => context.push(AppRoutes.archivedCustomers),
+            icon: const Icon(Icons.archive_outlined),
+          ),
           const LogoutButton(),
         ],
       ),

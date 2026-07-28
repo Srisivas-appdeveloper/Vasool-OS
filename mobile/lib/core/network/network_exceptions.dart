@@ -6,14 +6,16 @@ sealed class NetworkException extends Equatable implements Exception {
     required this.message,
     this.statusCode,
     this.technicalMessage,
+    this.responseBody,
   });
 
   final String message;
   final int? statusCode;
   final String? technicalMessage;
+  final Object? responseBody;
 
   @override
-  List<Object?> get props => <Object?>[message, statusCode, technicalMessage];
+  List<Object?> get props => <Object?>[message, statusCode, technicalMessage, responseBody];
 
   @override
   String toString() => '$runtimeType(statusCode: $statusCode, message: $message)';
@@ -50,6 +52,7 @@ final class UnauthorizedException extends NetworkException {
     super.message = 'Session expired. Please sign in again.',
     super.statusCode = 401,
     super.technicalMessage,
+    super.responseBody,
   });
 }
 
@@ -58,6 +61,7 @@ final class ForbiddenException extends NetworkException {
     super.message = 'You do not have permission to access this resource.',
     super.statusCode = 403,
     super.technicalMessage,
+    super.responseBody,
   });
 }
 
@@ -66,6 +70,7 @@ final class NotFoundException extends NetworkException {
     super.message = 'The requested resource was not found.',
     super.statusCode = 404,
     super.technicalMessage,
+    super.responseBody,
   });
 }
 
@@ -73,14 +78,9 @@ final class ConflictException extends NetworkException {
   const ConflictException({
     super.message = 'A data conflict occurred. Please refresh and try again.',
     super.statusCode = 409,
-    this.responseBody,
+    super.responseBody,
     super.technicalMessage,
   });
-
-  final Object? responseBody;
-
-  @override
-  List<Object?> get props => <Object?>[...super.props, responseBody];
 }
 
 final class ValidationException extends NetworkException {
@@ -89,6 +89,7 @@ final class ValidationException extends NetworkException {
     super.statusCode = 422,
     this.fieldErrors = const <String, String>{},
     super.technicalMessage,
+    super.responseBody,
   });
 
   final Map<String, String> fieldErrors;
@@ -102,6 +103,7 @@ final class RateLimitException extends NetworkException {
     super.message = 'Too many requests. Please wait a moment and try again.',
     super.statusCode = 429,
     super.technicalMessage,
+    super.responseBody,
   });
 }
 
@@ -110,6 +112,7 @@ final class ServerErrorException extends NetworkException {
     super.message = 'Server error encountered. Please try again later.',
     super.statusCode = 500,
     super.technicalMessage,
+    super.responseBody,
   });
 }
 
@@ -123,6 +126,7 @@ final class ServiceUnavailableException extends NetworkException {
     super.message = 'The service is temporarily unavailable. Please try again shortly.',
     super.statusCode = 503,
     super.technicalMessage,
+    super.responseBody,
   });
 }
 
@@ -138,5 +142,6 @@ final class UnknownNetworkException extends NetworkException {
     super.message = 'An unexpected network error occurred.',
     super.statusCode,
     super.technicalMessage,
+    super.responseBody,
   });
 }

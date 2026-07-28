@@ -6,6 +6,9 @@ enum SyncOperation {
   create,
   update,
   delete,
+  archive,
+  restore,
+  cascadeDelete,
 }
 
 class SyncJob extends Equatable {
@@ -22,6 +25,9 @@ class SyncJob extends Equatable {
     this.lastAttempt,
     this.errorMessage,
     this.serverVersion,
+    this.requestUrl,
+    this.responseCode,
+    this.responseBody,
   });
 
   factory SyncJob.fromJson(Map<String, Object?> json) => SyncJob(
@@ -53,6 +59,9 @@ class SyncJob extends Equatable {
             : null,
         errorMessage: json['errorMessage'] as String?,
         serverVersion: (json['serverVersion'] as num?)?.toInt(),
+        requestUrl: json['requestUrl'] as String?,
+        responseCode: (json['responseCode'] as num?)?.toInt(),
+        responseBody: json['responseBody'] as String?,
       );
 
   final String jobId;
@@ -67,6 +76,9 @@ class SyncJob extends Equatable {
   final DateTime? lastAttempt;
   final String? errorMessage;
   final int? serverVersion;
+  final String? requestUrl;
+  final int? responseCode;
+  final String? responseBody;
 
   static SyncPriority _defaultPriority(String? entityType) => switch (entityType) {
         'auth' || 'payment' => SyncPriority.high,
@@ -87,6 +99,9 @@ class SyncJob extends Equatable {
     DateTime? lastAttempt,
     String? errorMessage,
     int? serverVersion,
+    String? requestUrl,
+    int? responseCode,
+    String? responseBody,
   }) =>
       SyncJob(
         jobId: jobId ?? this.jobId,
@@ -101,6 +116,9 @@ class SyncJob extends Equatable {
         lastAttempt: lastAttempt ?? this.lastAttempt,
         errorMessage: errorMessage ?? this.errorMessage,
         serverVersion: serverVersion ?? this.serverVersion,
+        requestUrl: requestUrl ?? this.requestUrl,
+        responseCode: responseCode ?? this.responseCode,
+        responseBody: responseBody ?? this.responseBody,
       );
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -116,6 +134,9 @@ class SyncJob extends Equatable {
         'lastAttempt': lastAttempt?.toIso8601String(),
         'errorMessage': errorMessage,
         'serverVersion': serverVersion,
+        'requestUrl': requestUrl,
+        'responseCode': responseCode,
+        'responseBody': responseBody,
       };
 
   @override
@@ -132,6 +153,9 @@ class SyncJob extends Equatable {
         lastAttempt,
         errorMessage,
         serverVersion,
+        requestUrl,
+        responseCode,
+        responseBody,
       ];
 }
 

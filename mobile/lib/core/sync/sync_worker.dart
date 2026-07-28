@@ -84,7 +84,6 @@ final class DefaultSyncWorker implements SyncWorker {
         'jobId': job.jobId,
         'error': e.message,
       });
-      // Non-transient errors (e.g. NotFound, Validation) should be marked failed to prevent endless retries
       final bool isTransient = e is NoInternetException ||
           e is ConnectionRefusedException ||
           e is NetworkTimeoutException ||
@@ -96,6 +95,9 @@ final class DefaultSyncWorker implements SyncWorker {
         success: false,
         status: isTransient ? SyncJobStatus.pending : SyncJobStatus.failed,
         errorMessage: e.message,
+        requestUrl: _resolveRequestUrl(job),
+        responseCode: e.statusCode,
+        responseBody: e.responseBody != null ? e.responseBody.toString() : null,
       );
     } on Object catch (e, st) {
       logger.error('Unhandled failure in sync worker', error: e, stackTrace: st);
@@ -104,9 +106,23 @@ final class DefaultSyncWorker implements SyncWorker {
         success: false,
         status: SyncJobStatus.failed,
         errorMessage: e.toString(),
+        requestUrl: _resolveRequestUrl(job),
       );
     }
   }
+
+  String _resolveRequestUrl(SyncJob job) => switch (job.entityType) {
+        'customer' => switch (job.operation) {
+            SyncOperation.delete ||
+            SyncOperation.archive ||
+            SyncOperation.cascadeDelete => '/api/v1/customers/${job.entityId}',
+            SyncOperation.restore => '/api/v1/customers/${job.entityId}/restore',
+            _ => '/api/v1/customers',
+          },
+        'collection' =>
+          '/api/v1/collections${job.operation == SyncOperation.delete ? '/${job.entityId}' : ''}',
+        _ => '/api/v1/${job.entityType}s',
+      };
 
   Future<void> _processCustomerJob(SyncJob job) async {
     switch (job.operation) {
@@ -116,6 +132,12 @@ final class DefaultSyncWorker implements SyncWorker {
         await customerApiService.updateCustomer(job.entityId, job.payload);
       case SyncOperation.delete:
         await customerApiService.deleteCustomer(job.entityId);
+      case SyncOperation.archive:
+        await customerApiService.archiveCustomer(job.entityId);
+      case SyncOperation.restore:
+        await customerApiService.restoreCustomer(job.entityId);
+      case SyncOperation.cascadeDelete:
+        await customerApiService.cascadeDeleteCustomer(job.entityId);
     }
   }
 
@@ -126,7 +148,14 @@ final class DefaultSyncWorker implements SyncWorker {
       case SyncOperation.update:
         await collectionApiService.updateCollection(job.entityId, job.payload);
       case SyncOperation.delete:
-        await collectionApiService.recordPayment(job.entityId, job.payload);
+        await collectionApiService.deleteCollection(job.entityId);
+      case SyncOperation.archive:
+      case SyncOperation.restore:
+      case SyncOperation.cascadeDelete:
+        logger.warning('Unsupported sync operation for collection job', <String, Object?>{
+          'jobId': job.jobId,
+          'operation': job.operation.name,
+        });
     }
   }
 

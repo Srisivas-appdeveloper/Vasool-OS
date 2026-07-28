@@ -17,4 +17,3 @@ def test_openapi_exposes_only_implemented_business_safe_routes(
     assert any("/collections" in path for path in paths)
     assert any("/users" in path for path in paths)
     assert any("/settings" in path for path in paths)
-

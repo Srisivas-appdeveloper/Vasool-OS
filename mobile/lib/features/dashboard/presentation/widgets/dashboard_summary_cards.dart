@@ -32,13 +32,7 @@ class DashboardSummaryCards extends StatelessWidget {
     final theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
     final bool isDark = theme.brightness == Brightness.dark;
-    // Text/icons here sit on a fixed brand gradient (AppGradients.primaryHeader),
-    // not a theme surface, so `onPrimary` is the correct ColorScheme role —
-    // guaranteed to contrast against a primary-seeded gradient in both themes.
     final Color onHeader = colorScheme.onPrimary;
-    // The stat-tile accents are pastel in light theme but need a muted
-    // dark-theme counterpart, or they render as glaring light patches
-    // against a dark scaffold — see AppColors.accent*Dark.
     final Color tileIconColor = isDark ? AppColors.paper : AppColors.ink;
 
     final double totalTargetToday = todayCollected + todayPending;
@@ -108,11 +102,14 @@ class DashboardSummaryCards extends StatelessWidget {
                             color: onHeader.withValues(alpha: 0.2),
                             borderRadius: AppRadii.pill,
                           ),
-                          child: Text(
-                            '${(progress * 100).toStringAsFixed(0)}% Done',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: onHeader,
-                              fontWeight: FontWeight.w700,
+                          child: AppAnimatedCounter(
+                            value: progress * 100,
+                            builder: (context, animatedVal) => Text(
+                              '${animatedVal.toStringAsFixed(0)}% Done',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: onHeader,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),
@@ -123,20 +120,26 @@ class DashboardSummaryCards extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: <Widget>[
-                        Text(
-                          '₹${todayCollected.toStringAsFixed(0)}',
-                          style: theme.textTheme.displaySmall?.copyWith(
-                            color: onHeader,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -1,
+                        AppAnimatedCounter(
+                          value: todayCollected,
+                          builder: (context, animatedVal) => Text(
+                            '₹${animatedVal.toStringAsFixed(0)}',
+                            style: theme.textTheme.displaySmall?.copyWith(
+                              color: onHeader,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -1,
+                            ),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          '/ ₹${totalTargetToday.toStringAsFixed(0)}',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: onHeader.withValues(alpha: 0.7),
-                            fontWeight: FontWeight.w500,
+                        AppAnimatedCounter(
+                          value: totalTargetToday,
+                          builder: (context, animatedVal) => Text(
+                            '/ ₹${animatedVal.toStringAsFixed(0)}',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: onHeader.withValues(alpha: 0.7),
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ],
@@ -144,29 +147,38 @@ class DashboardSummaryCards extends StatelessWidget {
                     const SizedBox(height: AppSpacing.md),
                     ClipRRect(
                       borderRadius: AppRadii.pill,
-                      child: LinearProgressIndicator(
+                      child: AppAnimatedCounter(
                         value: progress,
-                        minHeight: 8,
-                        backgroundColor: onHeader.withValues(alpha: 0.25),
-                        valueColor: AlwaysStoppedAnimation<Color>(onHeader),
+                        builder: (context, animatedVal) => LinearProgressIndicator(
+                          value: animatedVal,
+                          minHeight: 8,
+                          backgroundColor: onHeader.withValues(alpha: 0.25),
+                          valueColor: AlwaysStoppedAnimation<Color>(onHeader),
+                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        Text(
-                          'Pending: ₹${todayPending.toStringAsFixed(0)}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: onHeader.withValues(alpha: 0.9),
-                            fontWeight: FontWeight.w500,
+                        AppAnimatedCounter(
+                          value: todayPending,
+                          builder: (context, animatedVal) => Text(
+                            'Pending: ₹${animatedVal.toStringAsFixed(0)}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: onHeader.withValues(alpha: 0.9),
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                        Text(
-                          'Rate: ${successRate.toStringAsFixed(1)}%',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: onHeader.withValues(alpha: 0.9),
-                            fontWeight: FontWeight.w500,
+                        AppAnimatedCounter(
+                          value: successRate,
+                          builder: (context, animatedVal) => Text(
+                            'Rate: ${animatedVal.toStringAsFixed(1)}%',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: onHeader.withValues(alpha: 0.9),
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ],
@@ -196,53 +208,71 @@ class DashboardSummaryCards extends StatelessWidget {
               crossAxisSpacing: AppSpacing.sm,
               childAspectRatio: 1.25,
               children: <Widget>[
-                AppStatCard(
-                  label: l10n.todayPending,
-                  value: '₹${todayPending.toStringAsFixed(0)}',
-                  icon: Icons.pending_actions_rounded,
-                  iconColor: tileIconColor,
-                  backgroundColor: isDark ? AppColors.accentYellowDark : AppColors.accentYellow,
-                  onTap: () => onTapCard?.call('pending'),
+                AppAnimatedCounter(
+                  value: todayPending,
+                  builder: (context, animatedVal) => AppStatCard(
+                    label: l10n.todayPending,
+                    value: '₹${animatedVal.toStringAsFixed(0)}',
+                    icon: Icons.pending_actions_rounded,
+                    iconColor: tileIconColor,
+                    backgroundColor: isDark ? AppColors.accentYellowDark : AppColors.accentYellow,
+                    onTap: () => onTapCard?.call('pending'),
+                  ),
                 ),
-                AppStatCard(
-                  label: l10n.totalCustomers,
-                  value: '$totalCustomers',
-                  icon: Icons.people_alt_rounded,
-                  iconColor: tileIconColor,
-                  backgroundColor: isDark ? AppColors.accentBlueDark : AppColors.accentBlue,
-                  onTap: () => onTapCard?.call('customers'),
+                AppAnimatedCounter(
+                  value: totalCustomers.toDouble(),
+                  builder: (context, animatedVal) => AppStatCard(
+                    label: l10n.totalCustomers,
+                    value: '${animatedVal.toInt()}',
+                    icon: Icons.people_alt_rounded,
+                    iconColor: tileIconColor,
+                    backgroundColor: isDark ? AppColors.accentBlueDark : AppColors.accentBlue,
+                    onTap: () => onTapCard?.call('customers'),
+                  ),
                 ),
-                AppStatCard(
-                  label: l10n.outstanding,
-                  value: '₹${outstandingAmount.toStringAsFixed(0)}',
-                  icon: Icons.account_balance_wallet_rounded,
-                  iconColor: tileIconColor,
-                  backgroundColor: isDark ? AppColors.accentPinkDark : AppColors.accentPink,
-                  onTap: () => onTapCard?.call('outstanding'),
+                AppAnimatedCounter(
+                  value: outstandingAmount,
+                  builder: (context, animatedVal) => AppStatCard(
+                    label: l10n.outstanding,
+                    value: '₹${animatedVal.toStringAsFixed(0)}',
+                    icon: Icons.account_balance_wallet_rounded,
+                    iconColor: tileIconColor,
+                    backgroundColor: isDark ? AppColors.accentPinkDark : AppColors.accentPink,
+                    onTap: () => onTapCard?.call('outstanding'),
+                  ),
                 ),
-                AppStatCard(
-                  label: l10n.collectionsThisMonth,
-                  value: '₹${collectionsThisMonth.toStringAsFixed(0)}',
-                  icon: Icons.calendar_month_rounded,
-                  iconColor: tileIconColor,
-                  backgroundColor: isDark ? AppColors.accentMintDark : AppColors.accentMint,
-                  onTap: () => onTapCard?.call('monthly'),
+                AppAnimatedCounter(
+                  value: collectionsThisMonth,
+                  builder: (context, animatedVal) => AppStatCard(
+                    label: l10n.collectionsThisMonth,
+                    value: '₹${animatedVal.toStringAsFixed(0)}',
+                    icon: Icons.calendar_month_rounded,
+                    iconColor: tileIconColor,
+                    backgroundColor: isDark ? AppColors.accentMintDark : AppColors.accentMint,
+                    onTap: () => onTapCard?.call('monthly'),
+                  ),
                 ),
-                AppStatCard(
-                  label: l10n.activeLoans,
-                  value: '$activeLoans',
-                  icon: Icons.article_rounded,
-                  iconColor: tileIconColor,
-                  backgroundColor: isDark ? AppColors.accentBlueDark : AppColors.accentBlue,
-                  onTap: () => onTapCard?.call('active_loans'),
+                AppAnimatedCounter(
+                  value: activeLoans.toDouble(),
+                  builder: (context, animatedVal) => AppStatCard(
+                    label: l10n.activeLoans,
+                    value: '${animatedVal.toInt()}',
+                    icon: Icons.article_rounded,
+                    iconColor: tileIconColor,
+                    backgroundColor: isDark ? AppColors.accentBlueDark : AppColors.accentBlue,
+                    onTap: () => onTapCard?.call('active_loans'),
+                  ),
                 ),
-                AppStatCard(
-                  label: l10n.completedLoans,
-                  value: '$completedLoans',
-                  icon: Icons.task_alt_rounded,
-                  iconColor: tileIconColor,
-                  backgroundColor: isDark ? AppColors.accentYellowDark : AppColors.accentYellow,
-                  onTap: () => onTapCard?.call('completed_loans'),
+                AppAnimatedCounter(
+                  value: completedLoans.toDouble(),
+                  builder: (context, animatedVal) => AppStatCard(
+                    label: l10n.completedLoans,
+                    value: '${animatedVal.toInt()}',
+                    icon: Icons.task_alt_rounded,
+                    iconColor: tileIconColor,
+                    backgroundColor: isDark ? AppColors.accentYellowDark : AppColors.accentYellow,
+                    onTap: () => onTapCard?.call('completed_loans'),
+                  ),
                 ),
               ],
             );

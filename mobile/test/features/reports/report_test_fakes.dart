@@ -96,6 +96,19 @@ final class FakeCustomerRepository implements CustomerRepository {
   Future<void> deleteCustomer(String customerId) async {}
 
   @override
+  Future<void> archiveCustomer(String customerId) async {}
+
+  @override
+  Future<void> cascadeDeleteCustomer(String customerId) async {}
+
+  @override
+  Future<Customer> unarchiveCustomer(String customerId) async =>
+      values.firstWhere((Customer item) => item.id == customerId);
+
+  @override
+  Future<List<Customer>> getArchivedCustomers() async => <Customer>[];
+
+  @override
   Future<Customer?> getCustomer(String customerId) async {
     for (final Customer customer in values) {
       if (customer.id == customerId) {
@@ -223,6 +236,12 @@ final class FakeCollectionRepository implements CollectionRepository {
 
   @override
   Future<Collection> saveCollection(Collection collection) async => collection;
+
+  @override
+  Future<bool> hasCollectionsForCustomer(String customerId) async => false;
+
+  @override
+  Future<void> deleteLocalCollectionsForCustomer(String customerId) async {}
 
   bool _matches(Collection item, CollectionQuery query) {
     final DateTime? start = query.startDate;

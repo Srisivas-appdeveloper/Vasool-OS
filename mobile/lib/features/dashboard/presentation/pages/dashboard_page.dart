@@ -143,6 +143,24 @@ class _DashboardBody extends StatelessWidget {
                   successRate: data.summary.successRatePercentage,
                   activeLoans: data.summary.activeLoansCount,
                   completedLoans: data.summary.completedLoansCount,
+                  onTapCard: (cardType) {
+                    switch (cardType) {
+                      case 'today':
+                        context.push(AppRoutes.collections);
+                      case 'pending':
+                        context.push(AppRoutes.pendingCollections);
+                      case 'customers':
+                        context.push(AppRoutes.customers);
+                      case 'outstanding':
+                        context.push(AppRoutes.reportsOutstanding);
+                      case 'monthly':
+                        context.push(AppRoutes.reportsMonthly);
+                      case 'active_loans':
+                        context.push('${AppRoutes.customers}?status=active');
+                      case 'completed_loans':
+                        context.push('${AppRoutes.customers}?status=completed');
+                    }
+                  },
                 ),
                 const SizedBox(height: AppSpacing.md),
 

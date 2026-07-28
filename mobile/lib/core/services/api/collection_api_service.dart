@@ -24,6 +24,8 @@ abstract interface class CollectionApiService {
     String collectionId,
     Map<String, Object?> payload,
   );
+
+  Future<void> deleteCollection(String id);
 }
 
 final class DioCollectionApiService implements CollectionApiService {
@@ -52,18 +54,7 @@ final class DioCollectionApiService implements CollectionApiService {
           if (date != null && date.isNotEmpty) 'date': date,
         },
       );
-      if (response.data is List<Object?>) {
-        return (response.data as List<Object?>)
-            .whereType<Map<String, Object?>>()
-            .toList();
-      }
-      if (response.data is Map<String, Object?>) {
-        final Object? items = (response.data as Map<String, Object?>)['items'];
-        if (items is List<Object?>) {
-          return items.whereType<Map<String, Object?>>().toList();
-        }
-      }
-      return <Map<String, Object?>>[];
+      return _parseListResponse(response.data);
     },
     context: <String, Object?>{'page': page, 'pageSize': pageSize},
   );
@@ -73,9 +64,10 @@ final class DioCollectionApiService implements CollectionApiService {
     _logger,
     'GetCollectionById',
     () async {
-      final Response<Map<String, Object?>> response =
-          await _client.get<Map<String, Object?>>('/collections/$id');
-      return response.data;
+      final Response<Object?> response = await _client.get<Object?>(
+        '/collections/$id',
+      );
+      return _unwrapEnvelope(response.data);
     },
     context: <String, Object?>{'id': id},
   );
@@ -87,9 +79,11 @@ final class DioCollectionApiService implements CollectionApiService {
     _logger,
     'CreateCollection',
     () async {
-      final Response<Map<String, Object?>> response = await _client
-          .post<Map<String, Object?>>('/collections', data: payload);
-      return response.data ?? <String, Object?>{};
+      final Response<Object?> response = await _client.post<Object?>(
+        '/collections',
+        data: payload,
+      );
+      return _unwrapEnvelope(response.data) ?? <String, Object?>{};
     },
   );
 
@@ -101,9 +95,11 @@ final class DioCollectionApiService implements CollectionApiService {
     _logger,
     'UpdateCollection',
     () async {
-      final Response<Map<String, Object?>> response = await _client
-          .put<Map<String, Object?>>('/collections/$id', data: payload);
-      return response.data ?? <String, Object?>{};
+      final Response<Object?> response = await _client.put<Object?>(
+        '/collections/$id',
+        data: payload,
+      );
+      return _unwrapEnvelope(response.data) ?? <String, Object?>{};
     },
     context: <String, Object?>{'id': id},
   );
@@ -116,13 +112,51 @@ final class DioCollectionApiService implements CollectionApiService {
     _logger,
     'RecordPayment',
     () async {
-      final Response<Map<String, Object?>> response = await _client
-          .post<Map<String, Object?>>(
-            '/collections/$collectionId/payments',
-            data: payload,
-          );
-      return response.data ?? <String, Object?>{};
+      final Response<Object?> response = await _client.post<Object?>(
+        '/collections/$collectionId/payments',
+        data: payload,
+      );
+      return _unwrapEnvelope(response.data) ?? <String, Object?>{};
     },
     context: <String, Object?>{'collectionId': collectionId},
   );
+
+  @override
+  Future<void> deleteCollection(String id) => logApiCall(
+    _logger,
+    'DeleteCollection',
+    () => _client.delete<void>('/collections/$id'),
+    context: <String, Object?>{'id': id},
+  );
+
+  /// The backend wraps every response in an envelope: `{"data": ...}`.
+  /// Tolerates bare payloads too so the parser keeps working against older
+  /// stubs or proxies that return the entity directly.
+  static Map<String, Object?>? _unwrapEnvelope(Object? body) {
+    if (body is! Map<String, Object?>) {
+      return null;
+    }
+    final Object? data = body['data'];
+    if (data is Map<String, Object?>) {
+      return data;
+    }
+    return body.containsKey('data') ? null : body;
+  }
+
+  static List<Map<String, Object?>> _parseListResponse(Object? body) {
+    Object? container = body;
+    if (container is Map<String, Object?> && container.containsKey('data')) {
+      container = container['data'];
+    }
+    if (container is List<Object?>) {
+      return container.whereType<Map<String, Object?>>().toList();
+    }
+    if (container is Map<String, Object?>) {
+      final Object? items = container['items'];
+      if (items is List<Object?>) {
+        return items.whereType<Map<String, Object?>>().toList();
+      }
+    }
+    return <Map<String, Object?>>[];
+  }
 }

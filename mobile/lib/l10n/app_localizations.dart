@@ -1700,6 +1700,120 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete this customer? All active loans and records will be archived.'**
   String get confirmDeleteCustomer;
 
+  /// No description provided for @customerHasRelatedDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has related data'**
+  String get customerHasRelatedDataTitle;
+
+  /// No description provided for @customerHasRelatedDataMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has an outstanding balance or collections, so it can\'t be deleted outright. Choose how to proceed.'**
+  String get customerHasRelatedDataMessage;
+
+  /// No description provided for @archiveCustomerOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive Customer'**
+  String get archiveCustomerOption;
+
+  /// No description provided for @archiveCustomerOptionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides the customer and keeps all financial history. Can be restored later.'**
+  String get archiveCustomerOptionDescription;
+
+  /// No description provided for @cascadeDeleteCustomerOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete All Related Data'**
+  String get cascadeDeleteCustomerOption;
+
+  /// No description provided for @cascadeDeleteCustomerOptionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently removes the customer, loans, and collections. Cannot be undone.'**
+  String get cascadeDeleteCustomerOptionDescription;
+
+  /// No description provided for @recommendedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'RECOMMENDED'**
+  String get recommendedBadge;
+
+  /// No description provided for @cascadeDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete everything?'**
+  String get cascadeDeleteConfirmTitle;
+
+  /// No description provided for @cascadeDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently remove this customer along with all of their loans and collections. This cannot be undone.'**
+  String get cascadeDeleteConfirmMessage;
+
+  /// No description provided for @cascadeDeleteConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Permanently'**
+  String get cascadeDeleteConfirmAction;
+
+  /// No description provided for @customerArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer archived'**
+  String get customerArchived;
+
+  /// No description provided for @customerRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer restored'**
+  String get customerRestored;
+
+  /// No description provided for @restoreCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore customer'**
+  String get restoreCustomer;
+
+  /// No description provided for @restoreCustomerQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this customer?'**
+  String get restoreCustomerQuestion;
+
+  /// No description provided for @confirmRestoreCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer will become active again and reappear in your customer list.'**
+  String get confirmRestoreCustomer;
+
+  /// No description provided for @archivedCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived Customers'**
+  String get archivedCustomers;
+
+  /// No description provided for @archivedStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archivedStatusLabel;
+
+  /// No description provided for @noArchivedCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived customers'**
+  String get noArchivedCustomers;
+
+  /// No description provided for @noArchivedCustomersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers you archive will appear here.'**
+  String get noArchivedCustomersMessage;
+
   /// No description provided for @todayPending.
   ///
   /// In en, this message translates to:

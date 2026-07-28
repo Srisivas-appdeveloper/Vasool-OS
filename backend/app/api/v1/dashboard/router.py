@@ -17,14 +17,20 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
 class DashboardSummaryResponse(ApiModel):
+    today_target_minor: int = 0
     today_collected_minor: int = 0
     today_pending_minor: int = 0
+    progress_percentage: float = 0.0
+    collection_rate: float = 0.0
     total_active_customers: int = 0
+    today_pending_customers_count: int = 0
     outstanding_amount_minor: int = 0
     collections_this_month_minor: int = 0
     success_rate_percentage: float = 0.0
     active_loans_count: int = 0
     completed_loans_count: int = 0
+    failed_sync_count: int = 0
+    last_sync_time: str | None = None
 
 
 class ActivityItemResponse(ApiModel):
@@ -34,6 +40,17 @@ class ActivityItemResponse(ApiModel):
     timestamp: str
     type: str
     is_success: bool = True
+
+
+class FailedSyncItemResponse(ApiModel):
+    id: str
+    job_id: str
+    entity_type: str
+    entity_id: str
+    operation: str
+    retry_count: int
+    failed_sync_reason: str | None = None
+    failed_at: str
 
 
 def _require_business_id(principal: Principal) -> UUID:
@@ -62,22 +79,31 @@ async def get_summary(
 
     return ApiResponse(
         data=DashboardSummaryResponse(
-            today_collected_minor=int(
-                collection_summary["today_collected_minor"]
-            ),
+            today_target_minor=int(collection_summary["today_target_minor"]),
+            today_collected_minor=int(collection_summary["today_collected_minor"]),
             today_pending_minor=int(collection_summary["today_pending_minor"]),
+            progress_percentage=float(collection_summary["progress_percentage"]),
+            collection_rate=float(collection_summary["collection_rate"]),
             total_active_customers=active_customers,
+            today_pending_customers_count=int(collection_summary["today_pending_customers_count"]),
             outstanding_amount_minor=loan_summary["outstanding_amount_minor"],
-            collections_this_month_minor=int(
-                collection_summary["collections_this_month_minor"]
-            ),
-            success_rate_percentage=float(
-                collection_summary["success_rate_percentage"]
-            ),
+            collections_this_month_minor=int(collection_summary["collections_this_month_minor"]),
+            success_rate_percentage=float(collection_summary["success_rate_percentage"]),
             active_loans_count=loan_summary["active_loans_count"],
             completed_loans_count=loan_summary["completed_loans_count"],
+            failed_sync_count=0,
+            last_sync_time=None,
         )
     )
+
+
+@router.get("/failed-sync")
+async def get_failed_sync_items(
+    principal: CurrentPrincipalDependency,
+) -> ApiResponse[list[FailedSyncItemResponse]]:
+    """Return list of failed sync items for manual review and retry."""
+    _require_business_id(principal)
+    return ApiResponse(data=[])
 
 
 @router.get("/activity")
@@ -88,41 +114,35 @@ async def get_recent_activity(
 ) -> ApiResponse[list[ActivityItemResponse]]:
     """Return recent business activity (newest customers and payments)."""
     business_id = _require_business_id(principal)
-    customers = await customer_repository.list_for_business(
-        business_id, offset=0, limit=10
-    )
-    collections = await collection_repository.list_for_business(
-        business_id, offset=0, limit=10
-    )
+    customers = await customer_repository.list_for_business(business_id, offset=0, limit=10)
+    collections = await collection_repository.list_for_business(business_id, offset=0, limit=10)
 
-    events: list[ActivityItemResponse] = []
-    for customer in customers:
-        events.append(
-            ActivityItemResponse(
-                id=f"customer-{customer.id}",
-                title="Customer added",
-                description=customer.full_name,
-                timestamp=_iso(customer.created_at),
-                type="customer",
-                is_success=True,
-            )
+    events: list[ActivityItemResponse] = [
+        ActivityItemResponse(
+            id=f"customer-{customer.id}",
+            title="Customer added",
+            description=customer.full_name,
+            timestamp=_iso(customer.created_at),
+            type="customer",
+            is_success=True,
         )
-    for collection in collections:
-        paid = collection.status == "paid"
-        events.append(
-            ActivityItemResponse(
-                id=f"collection-{collection.id}",
-                title="Payment collected" if paid else "Collection scheduled",
-                description=(
-                    f"₹{collection.paid_amount_minor / 100:.2f}"
-                    if paid
-                    else f"Due ₹{collection.due_amount_minor / 100:.2f}"
-                ),
-                timestamp=_iso(collection.payment_date or collection.created_at),
-                type="collection",
-                is_success=paid,
-            )
+        for customer in customers
+    ]
+    events.extend(
+        ActivityItemResponse(
+            id=f"collection-{collection.id}",
+            title="Payment collected" if collection.status == "paid" else "Collection scheduled",
+            description=(
+                f"₹{collection.paid_amount_minor / 100:.2f}"
+                if collection.status == "paid"
+                else f"Due ₹{collection.due_amount_minor / 100:.2f}"
+            ),
+            timestamp=_iso(collection.payment_date or collection.created_at),
+            type="collection",
+            is_success=collection.status == "paid",
         )
+        for collection in collections
+    )
 
     events.sort(key=lambda item: item.timestamp, reverse=True)
     return ApiResponse(data=events[:10])

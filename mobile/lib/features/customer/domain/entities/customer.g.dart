@@ -90,7 +90,7 @@ Map<String, dynamic> _$CustomerToJson(_Customer instance) => <String, dynamic>{
   'pinCode': instance.pinCode,
   'status': _$CustomerStatusEnumMap[instance.status]!,
   'notes': instance.notes,
-  'loan': instance.loan.toJson(),
+  'loan': instance.loan,
   'createdAt': instance.createdAt.toIso8601String(),
   'updatedAt': instance.updatedAt.toIso8601String(),
   'alternateNumber': instance.alternateNumber,
@@ -99,11 +99,12 @@ Map<String, dynamic> _$CustomerToJson(_Customer instance) => <String, dynamic>{
   'panNumber': instance.panNumber,
   'photoPath': instance.photoPath,
   'deletedAt': instance.deletedAt?.toIso8601String(),
-  'collectionLocations':
-      instance.collectionLocations.map((e) => e.toJson()).toList(),
+  'collectionLocations': instance.collectionLocations,
 };
 
 const _$CustomerStatusEnumMap = {
   CustomerStatus.active: 'active',
   CustomerStatus.inactive: 'inactive',
+  CustomerStatus.pendingDelete: 'pendingDelete',
+  CustomerStatus.archived: 'archived',
 };

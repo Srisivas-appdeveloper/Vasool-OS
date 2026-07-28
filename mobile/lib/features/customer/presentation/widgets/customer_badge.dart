@@ -10,10 +10,17 @@ class CustomerBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool active = status == CustomerStatus.active;
+    final bool archived = status == CustomerStatus.archived;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String label = active ? l10n.active : l10n.inactive;
+    final String label = active
+        ? l10n.active
+        : archived
+        ? l10n.archivedStatusLabel
+        : l10n.inactive;
     final Color color = active
         ? Theme.of(context).colorScheme.primary
+        : archived
+        ? Theme.of(context).colorScheme.error
         : Theme.of(context).colorScheme.outline;
     return Semantics(
       label: '${l10n.status}: $label',

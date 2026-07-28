@@ -20,11 +20,14 @@ import 'package:vasool_os/features/collection/presentation/pages/payment_entry_p
 import 'package:vasool_os/features/collection/presentation/pages/pending_collections_page.dart';
 import 'package:vasool_os/features/collection/presentation/pages/today_collections_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/add_customer_page.dart';
+import 'package:vasool_os/features/customer/presentation/pages/archived_customers_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/customer_details_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/customer_list_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/customer_search_page.dart';
 import 'package:vasool_os/features/customer/presentation/pages/edit_customer_page.dart';
 import 'package:vasool_os/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:vasool_os/features/dashboard/presentation/pages/failed_sync_detail_page.dart';
+import 'package:vasool_os/features/dashboard/presentation/pages/failed_sync_items_page.dart';
 import 'package:vasool_os/features/notifications/presentation/pages/notification_center_page.dart';
 import 'package:vasool_os/features/onboarding/presentation/pages/business_registration_page.dart';
 import 'package:vasool_os/features/onboarding/presentation/pages/onboarding_page.dart';
@@ -238,6 +241,24 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
                 name: AppRouteNames.dashboard,
                 builder: (BuildContext context, GoRouterState state) =>
                     const DashboardPage(),
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: 'failed-sync',
+                    name: AppRouteNames.failedSync,
+                    builder: (BuildContext context, GoRouterState state) =>
+                        const FailedSyncItemsPage(),
+                    routes: <RouteBase>[
+                      GoRoute(
+                        path: 'details',
+                        name: AppRouteNames.failedSyncDetail,
+                        builder: (BuildContext context, GoRouterState state) {
+                          final String jobId = state.uri.queryParameters['jobId'] ?? '';
+                          return FailedSyncDetailPage(jobId: jobId);
+                        },
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
@@ -271,6 +292,12 @@ StatefulShellBranch _customerBranch() => StatefulShellBranch(
           name: AppRouteNames.customerAdd,
           builder: (BuildContext context, GoRouterState state) =>
               const AddCustomerPage(),
+        ),
+        GoRoute(
+          path: 'archived',
+          name: AppRouteNames.archivedCustomers,
+          builder: (BuildContext context, GoRouterState state) =>
+              const ArchivedCustomersPage(),
         ),
         GoRoute(
           path: ':customerId',

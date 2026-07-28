@@ -68,6 +68,21 @@ final class CustomerListController extends AsyncNotifier<CustomerListState> {
     ref.read(appInvalidatorProvider).invalidateCustomers(customerId: customerId);
   }
 
+  Future<void> archive(String customerId) async {
+    await ref.read(archiveCustomerProvider).call(customerId);
+    ref.read(appInvalidatorProvider).invalidateCustomers(customerId: customerId);
+  }
+
+  Future<void> cascadeDelete(String customerId) async {
+    await ref.read(cascadeDeleteCustomerProvider).call(customerId);
+    ref.read(appInvalidatorProvider).invalidateCustomers(customerId: customerId);
+  }
+
+  Future<void> restore(String customerId) async {
+    await ref.read(restoreCustomerProvider).call(customerId);
+    ref.read(appInvalidatorProvider).invalidateCustomers(customerId: customerId);
+  }
+
   Future<void> loadMore() async {
     final CustomerListState? current = state.value;
     if (current == null || current.isLoadingMore || !current.hasMore) {

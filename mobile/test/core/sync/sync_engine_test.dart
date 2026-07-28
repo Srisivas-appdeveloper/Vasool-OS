@@ -255,6 +255,16 @@ final class _MockCustomerApiService implements CustomerApiService {
   Future<void> deleteCustomer(String id) async {}
 
   @override
+  Future<void> archiveCustomer(String id) async {}
+
+  @override
+  Future<void> cascadeDeleteCustomer(String id) async {}
+
+  @override
+  Future<Map<String, Object?>> restoreCustomer(String id) async =>
+      <String, Object?>{};
+
+  @override
   Future<Map<String, Object?>?> getCustomerById(String id) async => null;
 
   @override
@@ -267,6 +277,9 @@ final class _MockCustomerApiService implements CustomerApiService {
 final class _MockCollectionApiService implements CollectionApiService {
   @override
   Future<Map<String, Object?>> createCollection(Map<String, Object?> payload) async => <String, Object?>{};
+
+  @override
+  Future<void> deleteCollection(String id) async {}
 
   @override
   Future<Map<String, Object?>?> getCollectionById(String id) async => null;

@@ -17,6 +17,8 @@ abstract interface class SyncManager {
   Future<void> enqueueJob(SyncJob job);
 
   Future<void> retryFailedJobs();
+
+  Future<void> retryJob(String jobId);
 }
 
 final class DefaultSyncManager implements SyncManager {
@@ -25,7 +27,7 @@ final class DefaultSyncManager implements SyncManager {
     required this.syncWorker,
     required this.syncRepository,
     required this.logger,
-    this.maxRetryCount = 5,
+    this.maxRetryCount = 3,
   });
 
   final AppLogger logger;
@@ -116,6 +118,9 @@ final class DefaultSyncManager implements SyncManager {
             errorMessage: result.errorMessage,
             lastAttempt: DateTime.now().toUtc(),
             serverVersion: job.serverVersion,
+            requestUrl: result.requestUrl ?? job.requestUrl,
+            responseCode: result.responseCode ?? job.responseCode,
+            responseBody: result.responseBody ?? job.responseBody,
           );
           await syncQueue.updateJob(updated);
         }
@@ -143,17 +148,28 @@ final class DefaultSyncManager implements SyncManager {
   Future<void> retryFailedJobs() async {
     final List<SyncJob> failed = await syncQueue.failed(limit: 100);
     for (final SyncJob job in failed) {
-      final SyncJob reset = SyncJob(
-        jobId: job.jobId,
-        entityType: job.entityType,
-        entityId: job.entityId,
-        operation: job.operation,
-        payload: job.payload,
-        priority: job.priority,
-        createdAt: job.createdAt,
-        serverVersion: job.serverVersion,
+      final SyncJob reset = job.copyWith(
+        status: SyncJobStatus.pending,
+        retryCount: 0,
+        errorMessage: null,
       );
       await syncQueue.updateJob(reset);
+    }
+  }
+
+  @override
+  Future<void> retryJob(String jobId) async {
+    final List<SyncJob> failed = await syncQueue.failed(limit: 100);
+    for (final SyncJob job in failed) {
+      if (job.jobId == jobId) {
+        final SyncJob reset = job.copyWith(
+          status: SyncJobStatus.pending,
+          retryCount: 0,
+          errorMessage: null,
+        );
+        await syncQueue.updateJob(reset);
+        break;
+      }
     }
   }
 

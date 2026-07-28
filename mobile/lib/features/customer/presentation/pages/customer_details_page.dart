@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:vasool_os/core/constants/app_constants.dart';
 import 'package:vasool_os/core/providers/app_providers.dart';
 import 'package:vasool_os/core/router/app_routes.dart';
+import 'package:vasool_os/features/authentication/domain/entities/auth_user.dart';
+import 'package:vasool_os/features/authentication/presentation/controllers/authentication_controller.dart';
+import 'package:vasool_os/features/collection/presentation/providers/collection_providers.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer_failure.dart';
 import 'package:vasool_os/features/customer/presentation/controllers/customer_details_controller.dart';
@@ -11,10 +14,12 @@ import 'package:vasool_os/features/customer/presentation/controllers/customer_li
 import 'package:vasool_os/features/customer/presentation/providers/customer_providers.dart';
 import 'package:vasool_os/features/customer/presentation/widgets/customer_avatar.dart';
 import 'package:vasool_os/features/customer/presentation/widgets/customer_badge.dart';
+import 'package:vasool_os/features/customer/presentation/widgets/customer_delete_options_dialog.dart';
 import 'package:vasool_os/features/customer/presentation/widgets/customer_photo_viewer_dialog.dart';
 import 'package:vasool_os/features/customer/presentation/widgets/loan_summary_card.dart';
 import 'package:vasool_os/features/customer/presentation/widgets/outstanding_card.dart';
 import 'package:vasool_os/features/customer/presentation/widgets/photo_picker_bottom_sheet.dart';
+import 'package:vasool_os/features/users/domain/entities/user_role.dart';
 import 'package:vasool_os/l10n/app_localizations.dart';
 import 'package:vasool_os/shared/design_system/design_system.dart';
 
@@ -29,6 +34,7 @@ class CustomerDetailsPage extends ConsumerWidget {
     final AsyncValue<Customer?> customer = ref.watch(
       customerDetailsProvider(customerId),
     );
+    final bool isArchived = customer.value?.isArchived ?? false;
     return Scaffold(
       appBar: VasoolAppBar(
         title: l10n.customerDetails,
@@ -40,13 +46,20 @@ class CustomerDetailsPage extends ConsumerWidget {
                 : () => context.push(AppRoutes.customerEdit(customerId)),
             icon: const Icon(Icons.edit_outlined),
           ),
-          IconButton(
-            tooltip: l10n.deleteCustomer,
-            onPressed: customer.value == null
-                ? null
-                : () => _delete(context, ref, customer.value!),
-            icon: const Icon(Icons.delete_outline),
-          ),
+          if (isArchived)
+            IconButton(
+              tooltip: l10n.restoreCustomer,
+              onPressed: () => _restore(context, ref, customer.value!),
+              icon: const Icon(Icons.unarchive_outlined),
+            )
+          else
+            IconButton(
+              tooltip: l10n.deleteCustomer,
+              onPressed: customer.value == null
+                  ? null
+                  : () => _delete(context, ref, customer.value!),
+              icon: const Icon(Icons.delete_outline),
+            ),
         ],
       ),
       body: customer.when(
@@ -74,28 +87,131 @@ class CustomerDetailsPage extends ConsumerWidget {
     Customer customer,
   ) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool hasOutstandingLoan =
+        customer.loan.outstandingAmountMinor > 0 ||
+        customer.loan.balanceMinor > 0;
+    final bool hasCollections = await ref
+        .read(collectionRepositoryProvider)
+        .hasCollectionsForCustomer(customer.id);
+    if (!context.mounted) {
+      return;
+    }
+
+    if (!hasOutstandingLoan && !hasCollections) {
+      final bool confirmed = await showConfirmationDialog(
+        context: context,
+        title: l10n.deleteCustomerQuestion,
+        message: l10n.confirmDeleteCustomer,
+        confirmLabel: l10n.delete,
+        cancelLabel: l10n.cancel,
+        destructive: true,
+      );
+      if (!confirmed || !context.mounted) {
+        return;
+      }
+      await _run(
+        context,
+        ref,
+        action: () => ref
+            .read(customerListControllerProvider.notifier)
+            .delete(customer.id),
+        successMessage: l10n.customerDeleted,
+      );
+      return;
+    }
+
+    final UserRole? role = ref
+        .read(authenticationControllerProvider)
+        .value
+        ?.user
+        .role;
+    final bool canCascadeDelete = role == UserRole.superAdmin;
+    if (!context.mounted) {
+      return;
+    }
+    final CustomerDeleteChoice? choice = await showCustomerDeleteOptionsDialog(
+      context,
+      canCascadeDelete: canCascadeDelete,
+    );
+    if (!context.mounted) {
+      return;
+    }
+
+    if (choice == CustomerDeleteChoice.archive) {
+      await _run(
+        context,
+        ref,
+        action: () => ref
+            .read(customerListControllerProvider.notifier)
+            .archive(customer.id),
+        successMessage: l10n.customerArchived,
+      );
+    } else if (choice == CustomerDeleteChoice.cascadeDelete) {
+      final bool confirmed = await showCascadeDeleteConfirmationDialog(context);
+      if (!confirmed || !context.mounted) {
+        return;
+      }
+      await _run(
+        context,
+        ref,
+        action: () => ref
+            .read(customerListControllerProvider.notifier)
+            .cascadeDelete(customer.id),
+        successMessage: l10n.customerDeleted,
+      );
+    }
+  }
+
+  Future<void> _restore(
+    BuildContext context,
+    WidgetRef ref,
+    Customer customer,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final bool confirmed = await showConfirmationDialog(
       context: context,
-      title: l10n.deleteCustomerQuestion,
-      message: l10n.confirmDeleteCustomer,
-      confirmLabel: l10n.delete,
+      title: l10n.restoreCustomerQuestion,
+      message: l10n.confirmRestoreCustomer,
+      confirmLabel: l10n.restoreCustomer,
       cancelLabel: l10n.cancel,
-      destructive: true,
     );
-    if (!confirmed) {
+    if (!confirmed || !context.mounted) {
       return;
     }
     try {
       await ref
           .read(customerListControllerProvider.notifier)
-          .delete(customer.id);
+          .restore(customer.id);
+      ref.invalidate(customerDetailsProvider(customer.id));
+      if (context.mounted) {
+        showAppSnackBar(context, message: l10n.customerRestored);
+      }
+    } on Object catch (error) {
+      if (context.mounted) {
+        showAppSnackBar(context, message: error.toString(), isError: true);
+      }
+    }
+  }
+
+  Future<void> _run(
+    BuildContext context,
+    WidgetRef ref, {
+    required Future<void> Function() action,
+    required String successMessage,
+  }) async {
+    try {
+      await action();
       if (context.mounted) {
         context.go(AppRoutes.customers);
-        showAppSnackBar(context, message: l10n.customerDeleted);
+        showAppSnackBar(context, message: successMessage);
       }
     } on CustomerFailure catch (error) {
       if (context.mounted) {
         showAppSnackBar(context, message: error.userMessage, isError: true);
+      }
+    } on Object catch (error) {
+      if (context.mounted) {
+        showAppSnackBar(context, message: error.toString(), isError: true);
       }
     }
   }
@@ -176,6 +292,9 @@ class _Details extends ConsumerWidget {
         collectionAmount: money(customer.loan.collectionAmountMinor),
         startDate: dates.date(customer.loan.startDate, locale),
         endDate: dates.date(customer.loan.endDate, locale),
+        nextCollectionDate: customer.loan.nextCollectionDate != null
+            ? dates.date(customer.loan.nextCollectionDate!, locale)
+            : null,
       ),
       AppSectionHeader(title: l10n.contactAndAddress),
       AppCard(

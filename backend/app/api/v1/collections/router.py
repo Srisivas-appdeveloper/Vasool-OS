@@ -3,6 +3,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, status
+from pydantic import Field
 
 from app.api.v1.payloads import (
     first,
@@ -23,7 +24,7 @@ router = APIRouter(prefix="/collections", tags=["collections"])
 
 
 class CollectionListResponse(ApiModel):
-    items: list[dict[str, Any]] = []
+    items: list[dict[str, Any]] = Field(default_factory=list)
     total: int = 0
     page: int = 1
     page_size: int = 100
@@ -43,15 +44,11 @@ def _collection_from_document(
     return Collection(
         id=collection_id,
         business_id=business_id,
-        customer_id=parse_optional_uuid(
-            first(document, "customerId", "customer_id"), "customerId"
-        ),
+        customer_id=parse_optional_uuid(first(document, "customerId", "customer_id"), "customerId"),
         collector_id=parse_optional_uuid(
             first(document, "collectorId", "collector_id"), "collectorId"
         ),
-        collection_code=parse_str(
-            first(document, "collectionCode", "collection_code")
-        ),
+        collection_code=parse_str(first(document, "collectionCode", "collection_code")),
         status=parse_str(first(document, "status"), default="pending"),
         payment_method=parse_str(
             first(document, "paymentMethod", "payment_method"), default="cash"
@@ -77,9 +74,7 @@ def _collection_from_document(
             "paymentDate",
         ),
         payload=document,
-        deleted_at=parse_datetime(
-            first(document, "deletedAt", "deleted_at"), "deletedAt"
-        ),
+        deleted_at=parse_datetime(first(document, "deletedAt", "deleted_at"), "deletedAt"),
     )
 
 
@@ -111,6 +106,7 @@ async def list_collections(
     collection_repository: CollectionRepositoryDependency,
     page: int = 1,
     page_size: int = 100,
+    *,
     customer_id: str | None = None,
     date: str | None = None,
 ) -> ApiResponse[CollectionListResponse]:
@@ -164,9 +160,7 @@ async def create_collection(
     collection_repository: CollectionRepositoryDependency,
 ) -> ApiResponse[dict[str, Any]]:
     """Record a collection. Upsert-by-id makes sync retries idempotent."""
-    document = await _persist_collection_document(
-        payload, principal, collection_repository
-    )
+    document = await _persist_collection_document(payload, principal, collection_repository)
     return ApiResponse(data=document)
 
 
@@ -206,7 +200,6 @@ async def delete_collection(
     document["deletedAt"] = now.isoformat()
     collection.payload = document
     await collection_repository.save(collection)
-    return None
 
 
 @router.post("/{collection_id}/payments", status_code=status.HTTP_201_CREATED)

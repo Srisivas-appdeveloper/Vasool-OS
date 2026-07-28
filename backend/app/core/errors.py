@@ -11,10 +11,13 @@ class ApplicationError(Exception):
         message: str,
         *,
         details: list[dict[str, Any]] | None = None,
+        code: str | None = None,
     ) -> None:
         super().__init__(message)
         self.message = message
         self.details = details or []
+        if code is not None:
+            self.code = code
 
 
 class AuthenticationError(ApplicationError):

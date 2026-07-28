@@ -84,6 +84,11 @@ final class _CollectionSource implements CollectionLocalDataSource {
   Future<void> put(CollectionModel collection) async {
     values[collection.collection.id] = collection;
   }
+
+  @override
+  Future<void> delete(String collectionId) async {
+    values.remove(collectionId);
+  }
 }
 
 final class _CustomerRepository implements CustomerRepository {
@@ -93,6 +98,19 @@ final class _CustomerRepository implements CustomerRepository {
 
   @override
   Future<void> deleteCustomer(String customerId) async {}
+
+  @override
+  Future<void> archiveCustomer(String customerId) async {}
+
+  @override
+  Future<void> cascadeDeleteCustomer(String customerId) async {}
+
+  @override
+  Future<Customer> unarchiveCustomer(String customerId) async =>
+      values.firstWhere((Customer item) => item.id == customerId);
+
+  @override
+  Future<List<Customer>> getArchivedCustomers() async => <Customer>[];
 
   @override
   Future<Customer?> getCustomer(String customerId) async {

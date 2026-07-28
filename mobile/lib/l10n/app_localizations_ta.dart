@@ -843,6 +843,72 @@ class AppLocalizationsTa extends AppLocalizations {
       'இந்த வாடிக்கையாளரை நீக்க நிச்சயமாக விரும்புகிறீர்களா? அனைத்து செயலில் உள்ள கடன்களும் காப்பகப்படுத்தப்படும்.';
 
   @override
+  String get customerHasRelatedDataTitle =>
+      'இந்த வாடிக்கையாளருக்கு தொடர்புடைய தரவு உள்ளது';
+
+  @override
+  String get customerHasRelatedDataMessage =>
+      'இந்த வாடிக்கையாளருக்கு நிலுவைத் தொகை அல்லது வசூல்கள் உள்ளதால், நேரடியாக நீக்க முடியாது. தொடர எப்படி விரும்புகிறீர்கள் என்பதைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get archiveCustomerOption => 'வாடிக்கையாளரை காப்பகப்படுத்து';
+
+  @override
+  String get archiveCustomerOptionDescription =>
+      'வாடிக்கையாளரை மறைத்து அனைத்து நிதி வரலாற்றையும் பாதுகாக்கிறது. பின்னர் மீட்டெடுக்கலாம்.';
+
+  @override
+  String get cascadeDeleteCustomerOption =>
+      'தொடர்புடைய அனைத்து தரவையும் நீக்கு';
+
+  @override
+  String get cascadeDeleteCustomerOptionDescription =>
+      'வாடிக்கையாளர், கடன்கள் மற்றும் வசூல்களை நிரந்தரமாக நீக்குகிறது. இதை மாற்ற முடியாது.';
+
+  @override
+  String get recommendedBadge => 'பரிந்துரைக்கப்படுகிறது';
+
+  @override
+  String get cascadeDeleteConfirmTitle => 'எல்லாவற்றையும் நிரந்தரமாக நீக்கவா?';
+
+  @override
+  String get cascadeDeleteConfirmMessage =>
+      'இது இந்த வாடிக்கையாளரையும் அவரது கடன்கள் மற்றும் வசூல்கள் அனைத்தையும் நிரந்தரமாக நீக்கும். இதை மாற்ற முடியாது.';
+
+  @override
+  String get cascadeDeleteConfirmAction => 'நிரந்தரமாக நீக்கு';
+
+  @override
+  String get customerArchived => 'வாடிக்கையாளர் காப்பகப்படுத்தப்பட்டார்';
+
+  @override
+  String get customerRestored => 'வாடிக்கையாளர் மீட்டெடுக்கப்பட்டார்';
+
+  @override
+  String get restoreCustomer => 'வாடிக்கையாளரை மீட்டெடு';
+
+  @override
+  String get restoreCustomerQuestion => 'இந்த வாடிக்கையாளரை மீட்டெடுக்கவா?';
+
+  @override
+  String get confirmRestoreCustomer =>
+      'இந்த வாடிக்கையாளர் மீண்டும் செயலில் இருப்பார் மற்றும் உங்கள் வாடிக்கையாளர் பட்டியலில் மீண்டும் தோன்றுவார்.';
+
+  @override
+  String get archivedCustomers => 'காப்பகப்படுத்தப்பட்ட வாடிக்கையாளர்கள்';
+
+  @override
+  String get archivedStatusLabel => 'காப்பகப்படுத்தப்பட்டது';
+
+  @override
+  String get noArchivedCustomers =>
+      'காப்பகப்படுத்தப்பட்ட வாடிக்கையாளர்கள் இல்லை';
+
+  @override
+  String get noArchivedCustomersMessage =>
+      'நீங்கள் காப்பகப்படுத்தும் வாடிக்கையாளர்கள் இங்கே தோன்றும்.';
+
+  @override
   String get todayPending => 'இன்றைய நிலுவை';
 
   @override

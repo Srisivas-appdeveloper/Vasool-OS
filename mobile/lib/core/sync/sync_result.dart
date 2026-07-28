@@ -9,6 +9,9 @@ class SyncJobResult extends Equatable {
     this.errorMessage,
     this.conflictResolved = false,
     this.resolvedPayload,
+    this.requestUrl,
+    this.responseCode,
+    this.responseBody,
   });
 
   final String jobId;
@@ -17,6 +20,9 @@ class SyncJobResult extends Equatable {
   final String? errorMessage;
   final bool conflictResolved;
   final Map<String, Object?>? resolvedPayload;
+  final String? requestUrl;
+  final int? responseCode;
+  final String? responseBody;
 
   @override
   List<Object?> get props => <Object?>[
@@ -26,6 +32,9 @@ class SyncJobResult extends Equatable {
         errorMessage,
         conflictResolved,
         resolvedPayload,
+        requestUrl,
+        responseCode,
+        responseBody,
       ];
 }
 

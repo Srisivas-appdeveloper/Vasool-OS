@@ -167,6 +167,12 @@ final class _MemoryCollectionRepository implements CollectionRepository {
   @override
   Future<Collection> saveCollection(Collection collection) async =>
       value = collection;
+
+  @override
+  Future<bool> hasCollectionsForCustomer(String customerId) async => false;
+
+  @override
+  Future<void> deleteLocalCollectionsForCustomer(String customerId) async {}
 }
 
 Collection _collection() => Collection(

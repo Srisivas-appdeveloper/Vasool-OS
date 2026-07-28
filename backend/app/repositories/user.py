@@ -31,11 +31,6 @@ class UserRepository(AsyncRepository[User]):
         offset: int = 0,
         limit: int = 100,
     ) -> Sequence[User]:
-        statement = (
-            select(User)
-            .where(User.business_id == business_id)
-            .offset(offset)
-            .limit(limit)
-        )
+        statement = select(User).where(User.business_id == business_id).offset(offset).limit(limit)
         result = await self._session.scalars(statement)
         return result.all()

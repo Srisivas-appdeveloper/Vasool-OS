@@ -31,6 +31,7 @@ final class CustomerRepositoryImpl implements CustomerRepository {
     uuidGenerator,
     syncQueue,
     syncEngine,
+    apiService,
     clock ?? DateTime.now,
   );
 
@@ -40,12 +41,14 @@ final class CustomerRepositoryImpl implements CustomerRepository {
     this._uuidGenerator,
     this._syncQueue,
     this._syncEngine,
+    this._apiService,
     this._clock,
   );
 
   final DateTime Function() _clock;
   final CustomerLocalDataSource _local;
   final AppLogger _logger;
+  final CustomerApiService? _apiService;
   final SyncEngine? _syncEngine;
   final SyncQueue? _syncQueue;
   final UuidGenerator _uuidGenerator;
@@ -59,13 +62,13 @@ final class CustomerRepositoryImpl implements CustomerRepository {
       }
       final DateTime now = _clock().toUtc();
       final Customer deleted = existingModel.toDomain().copyWith(
-        status: CustomerStatus.inactive,
+        status: CustomerStatus.pendingDelete,
         updatedAt: now,
         deletedAt: now,
       );
       await _local.put(CustomerModel.fromDomain(deleted));
       await _enqueue(deleted, SyncOperation.delete);
-      _logger.info('Customer marked deleted locally', <String, Object?>{
+      _logger.info('Customer marked pending_delete locally', <String, Object?>{
         'customerId': id,
       });
       _triggerSyncIfOnline();
@@ -77,10 +80,111 @@ final class CustomerRepositoryImpl implements CustomerRepository {
   }
 
   @override
+  Future<void> archiveCustomer(String id) async {
+    try {
+      final CustomerModel? existingModel = await _local.getById(id);
+      if (existingModel == null) {
+        throw const CustomerFailure(CustomerFailureType.notFound);
+      }
+      final DateTime now = _clock().toUtc();
+      final Customer archived = existingModel.toDomain().copyWith(
+        status: CustomerStatus.archived,
+        updatedAt: now,
+        deletedAt: now,
+      );
+      await _local.put(CustomerModel.fromDomain(archived));
+      await _enqueue(archived, SyncOperation.archive);
+      _logger.info('Customer archived locally', <String, Object?>{
+        'customerId': id,
+      });
+      _triggerSyncIfOnline();
+    } on CustomerFailure {
+      rethrow;
+    } on Object catch (error, stackTrace) {
+      throw _storageFailure('Customer archive failed', error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> cascadeDeleteCustomer(String id) async {
+    final CustomerApiService? api = _apiService;
+    if (api == null) {
+      throw const CustomerFailure(CustomerFailureType.storage);
+    }
+    // Cascade delete is Super Admin-only and permanently destroys financial
+    // records, so it is deliberately NOT queued like the offline-first
+    // operations above: it calls the backend synchronously and only touches
+    // local state once the server confirms success, to avoid ever locally
+    // wiping data that the server refused (or hasn't yet) removed.
+    await api.cascadeDeleteCustomer(id);
+    await _local.delete(id);
+    final SyncQueue? queue = _syncQueue;
+    if (queue != null) {
+      final List<SyncJob> pending = await queue.pending(limit: 100000);
+      for (final SyncJob job in pending) {
+        if (job.entityType == 'customer' && job.entityId == id) {
+          await queue.removeJob(job.jobId);
+        }
+      }
+    }
+    _logger.info('Customer cascade-deleted', <String, Object?>{
+      'customerId': id,
+    });
+  }
+
+  @override
+  Future<Customer> unarchiveCustomer(String id) async {
+    final CustomerApiService? api = _apiService;
+    if (api == null) {
+      throw const CustomerFailure(CustomerFailureType.storage);
+    }
+    final Map<String, Object?> document = await api.restoreCustomer(id);
+    final DateTime now = _clock().toUtc();
+    final CustomerModel? existingModel = await _local.getById(id);
+    final Customer restored =
+        (existingModel?.toDomain() ?? Customer.fromJson(document)).copyWith(
+          status: CustomerStatus.active,
+          updatedAt: now,
+          deletedAt: null,
+        );
+    await _local.put(CustomerModel.fromDomain(restored));
+    _logger.info('Customer restored', <String, Object?>{'customerId': id});
+    return restored;
+  }
+
+  @override
+  Future<List<Customer>> getArchivedCustomers() async {
+    final List<CustomerModel> stored = await _local.getAll();
+    return stored
+        .map((CustomerModel model) => model.toDomain())
+        .where((Customer customer) => customer.status == CustomerStatus.archived)
+        .toList(growable: false);
+  }
+
+  Future<void> restoreCustomer(String id) async {
+    final CustomerModel? existingModel = await _local.getById(id);
+    if (existingModel != null) {
+      final DateTime now = _clock().toUtc();
+      final Customer restored = existingModel.toDomain().copyWith(
+        status: CustomerStatus.active,
+        updatedAt: now,
+        deletedAt: null,
+      );
+      await _local.put(CustomerModel.fromDomain(restored));
+    }
+  }
+
+  Future<void> deleteLocalCustomer(String id) async {
+    await _local.delete(id);
+  }
+
+  @override
   Future<Customer?> getCustomer(String id) async {
     try {
       final CustomerModel? model = await _local.getById(id);
-      if (model == null || model.customer.deletedAt != null) {
+      if (model == null ||
+          model.customer.deletedAt != null ||
+          model.customer.status == CustomerStatus.pendingDelete) {
         return null;
       }
       return model.toDomain();
@@ -92,10 +196,17 @@ final class CustomerRepositoryImpl implements CustomerRepository {
   @override
   Future<CustomerPage> getCustomers(CustomerQuery query) async {
     try {
-      final List<Customer> all = (await _local.getAll())
+      final List<CustomerModel> stored = await _local.getAll();
+      final List<Customer> all = stored
           .map((CustomerModel model) => model.toDomain())
-          .where((Customer customer) => customer.deletedAt == null)
+          .where((Customer customer) =>
+              customer.deletedAt == null &&
+              customer.status != CustomerStatus.pendingDelete)
           .toList(growable: false);
+      _logger.debug('Customer list read from local database', <String, Object?>{
+        'localRecordCount': stored.length,
+        'activeAfterDeletedFilter': all.length,
+      });
 
       final String search = _normalize(query.searchTerm);
       final List<Customer> matches = all.where((Customer customer) {
@@ -220,6 +331,7 @@ final class CustomerRepositoryImpl implements CustomerRepository {
     return <String>[
       customer.fullName,
       customer.customerCode,
+      customer.id,
       customer.mobileNumber,
       customer.alternateNumber ?? '',
       customer.city,

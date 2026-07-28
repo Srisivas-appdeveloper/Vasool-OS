@@ -7,6 +7,8 @@ abstract interface class CustomerLocalDataSource {
   Future<CustomerModel?> getById(String customerId);
 
   Future<void> put(CustomerModel customer);
+
+  Future<void> delete(String customerId);
 }
 
 final class HiveCustomerLocalDataSource implements CustomerLocalDataSource {
@@ -36,6 +38,9 @@ final class HiveCustomerLocalDataSource implements CustomerLocalDataSource {
   @override
   Future<void> put(CustomerModel customer) =>
       _box.put(_key(customer.customer.id), customer.toStorage());
+
+  @override
+  Future<void> delete(String customerId) => _box.delete(_key(customerId));
 
   String _key(String customerId) => '$_keyPrefix$customerId';
 }

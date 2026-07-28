@@ -298,6 +298,25 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                         ),
                         initialValue: state.collectionAmount,
                       ),
+                      DropdownButtonFormField<LoanDuration>(
+                        initialValue: state.loanDuration,
+                        decoration: const InputDecoration(
+                          labelText: 'Loan Duration',
+                        ),
+                        items: LoanDuration.values
+                            .map(
+                              (LoanDuration value) => DropdownMenuItem(
+                                value: value,
+                                child: Text(value.label),
+                              ),
+                            )
+                            .toList(growable: false),
+                        onChanged: (LoanDuration? value) => controller.update(
+                          (CustomerFormState form) => form.copyWith(
+                            loanDuration: value ?? LoanDuration.oneMonth,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -311,18 +330,85 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                               form.copyWith(startDate: value),
                         ),
                       ),
-                      _DateField(
-                        label: l10n.endDate,
-                        value: state.endDate,
-                        firstDate: state.startDate,
-                        onChanged: (DateTime value) => controller.update(
-                          (CustomerFormState form) =>
-                              form.copyWith(endDate: value),
+                      if (state.loanDuration == LoanDuration.custom)
+                        _DateField(
+                          label: l10n.endDate,
+                          value: state.endDate,
+                          firstDate: state.startDate,
+                          onChanged: (DateTime value) => controller.update(
+                            (CustomerFormState form) =>
+                                form.copyWith(endDate: value),
+                          ),
                         ),
-                      ),
                     ],
                   ),
-                  if (state.startDate != null && state.endDate != null)
+                  if (state.startDate != null && state.endDate != null) ...<Widget>[
+                    const SizedBox(height: AppSpacing.md),
+                    AppCard(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'Loan Calculation Summary',
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                Text(
+                                  'End Date:',
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                                Text(
+                                  MaterialLocalizations.of(context)
+                                      .formatMediumDate(state.endDate!),
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                Text(
+                                  'Total Collection Days:',
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                                Text(
+                                  '${state.totalCollectionDays} Days',
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                Text(
+                                  'Expected Installments:',
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                                Text(
+                                  '${state.expectedInstallments}',
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                     Builder(
                       builder: (BuildContext context) {
                         final String? error = CustomerValidation.dateRange(
@@ -344,6 +430,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                               );
                       },
                     ),
+                  ],
                   const SizedBox(height: AppSpacing.lg),
                   AppTextField(
                     label: l10n.notes,

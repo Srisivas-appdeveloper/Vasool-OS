@@ -16,4 +16,8 @@ abstract interface class CollectionRepository {
   Future<Collection> saveCollection(Collection collection);
 
   Future<Collection> retrySync(String collectionId);
+
+  Future<bool> hasCollectionsForCustomer(String customerId);
+
+  Future<void> deleteLocalCollectionsForCustomer(String customerId);
 }

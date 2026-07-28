@@ -837,6 +837,69 @@ class AppLocalizationsEn extends AppLocalizations {
       'Are you sure you want to delete this customer? All active loans and records will be archived.';
 
   @override
+  String get customerHasRelatedDataTitle => 'This customer has related data';
+
+  @override
+  String get customerHasRelatedDataMessage =>
+      'This customer has an outstanding balance or collections, so it can\'t be deleted outright. Choose how to proceed.';
+
+  @override
+  String get archiveCustomerOption => 'Archive Customer';
+
+  @override
+  String get archiveCustomerOptionDescription =>
+      'Hides the customer and keeps all financial history. Can be restored later.';
+
+  @override
+  String get cascadeDeleteCustomerOption => 'Delete All Related Data';
+
+  @override
+  String get cascadeDeleteCustomerOptionDescription =>
+      'Permanently removes the customer, loans, and collections. Cannot be undone.';
+
+  @override
+  String get recommendedBadge => 'RECOMMENDED';
+
+  @override
+  String get cascadeDeleteConfirmTitle => 'Permanently delete everything?';
+
+  @override
+  String get cascadeDeleteConfirmMessage =>
+      'This will permanently remove this customer along with all of their loans and collections. This cannot be undone.';
+
+  @override
+  String get cascadeDeleteConfirmAction => 'Delete Permanently';
+
+  @override
+  String get customerArchived => 'Customer archived';
+
+  @override
+  String get customerRestored => 'Customer restored';
+
+  @override
+  String get restoreCustomer => 'Restore customer';
+
+  @override
+  String get restoreCustomerQuestion => 'Restore this customer?';
+
+  @override
+  String get confirmRestoreCustomer =>
+      'This customer will become active again and reappear in your customer list.';
+
+  @override
+  String get archivedCustomers => 'Archived Customers';
+
+  @override
+  String get archivedStatusLabel => 'Archived';
+
+  @override
+  String get noArchivedCustomers => 'No archived customers';
+
+  @override
+  String get noArchivedCustomersMessage =>
+      'Customers you archive will appear here.';
+
+  @override
   String get todayPending => 'Today\'s Pending';
 
   @override

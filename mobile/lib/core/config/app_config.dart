@@ -22,10 +22,9 @@ final class AppConfig {
     const bool certificatePinning = bool.fromEnvironment(
       'ENABLE_CERTIFICATE_PINNING',
     );
-    // Product is offline-first at this stage: the Python backend has no
-    // real database behind it yet, so every repository must skip the
-    // network entirely unless this is explicitly flipped on at build time
-    // via `--dart-define=ENABLE_BACKEND_SYNC=true`.
+    // The backend persists customers/loans/collections in PostgreSQL, so
+    // syncing is on by default; it can still be disabled at build time via
+    // `--dart-define=ENABLE_BACKEND_SYNC=false` (e.g. offline demos).
     const bool backendSyncEnabled = bool.fromEnvironment(
       'ENABLE_BACKEND_SYNC',
       defaultValue: true,
@@ -54,11 +53,10 @@ final class AppConfig {
   final bool enableCertificatePinning;
 
   /// Product-stage switch for backend synchronization, independent of
-  /// whether a real API URL is configured. Defaults to `false` — every
-  /// repository must treat that as "never call the network," full stop.
-  /// Flip to `true` (via `--dart-define=ENABLE_BACKEND_SYNC=true`) once the
-  /// backend is production-ready; no repository/domain/UI code needs to
-  /// change to resume syncing.
+  /// whether a real API URL is configured. Defaults to `true`; when `false`
+  /// every repository treats it as "never call the network," full stop.
+  /// Sync only actually runs when a non-placeholder [apiBaseUrl] is also
+  /// configured — see [shouldSyncWithBackend].
   final bool enableBackendSync;
 
   bool get isProduction => environment == AppEnvironment.production;

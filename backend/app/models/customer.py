@@ -10,7 +10,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base, TimestampMixin
 
-CUSTOMER_STATUSES = ("active", "inactive")
+CUSTOMER_STATUSES = ("active", "inactive", "archived")
 INTEREST_TYPES = ("flat", "reducingBalance", "none")
 COLLECTION_TYPES = ("daily", "weekly", "monthly", "custom")
 
@@ -28,17 +28,16 @@ class Customer(Base, TimestampMixin):
     __tablename__ = "customers"
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
-    business_id: Mapped[UUID] = mapped_column(
-        ForeignKey("businesses.id"), index=True
-    )
+    business_id: Mapped[UUID] = mapped_column(ForeignKey("businesses.id"), index=True)
     customer_code: Mapped[str] = mapped_column(String(50), default="")
     full_name: Mapped[str] = mapped_column(String(200))
     mobile_number: Mapped[str] = mapped_column(String(20), index=True, default="")
     status: Mapped[str] = mapped_column(String(20), default="active")
     outstanding_amount_minor: Mapped[int] = mapped_column(Integer, default=0)
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
-    deleted_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    deleted_by: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True
     )
 
 
@@ -54,12 +53,8 @@ class Loan(Base, TimestampMixin):
     __tablename__ = "loans"
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
-    business_id: Mapped[UUID] = mapped_column(
-        ForeignKey("businesses.id"), index=True
-    )
-    customer_id: Mapped[UUID] = mapped_column(
-        ForeignKey("customers.id"), unique=True, index=True
-    )
+    business_id: Mapped[UUID] = mapped_column(ForeignKey("businesses.id"), index=True)
+    customer_id: Mapped[UUID] = mapped_column(ForeignKey("customers.id"), unique=True, index=True)
     loan_amount_minor: Mapped[int] = mapped_column(Integer, default=0)
     interest_type: Mapped[str] = mapped_column(String(20), default="none")
     interest_rate_basis_points: Mapped[int] = mapped_column(Integer, default=0)

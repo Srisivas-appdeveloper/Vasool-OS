@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vasool_os/core/services/api/customer_api_service.dart';
 import 'package:vasool_os/core/services/app_logger.dart';
 import 'package:vasool_os/core/sync/sync_queue.dart';
 import 'package:vasool_os/core/sync/sync_status.dart';
@@ -6,6 +7,7 @@ import 'package:vasool_os/features/customer/data/datasources/customer_local_data
 import 'package:vasool_os/features/customer/data/models/customer_model.dart';
 import 'package:vasool_os/features/customer/data/repositories/customer_repository_impl.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer.dart';
+import 'package:vasool_os/features/customer/domain/entities/customer_failure.dart';
 import 'package:vasool_os/features/customer/domain/entities/customer_query.dart';
 import 'package:vasool_os/features/customer/domain/utils/uuid_generator.dart';
 
@@ -13,14 +15,17 @@ void main() {
   group('CustomerRepositoryImpl', () {
     late _MemoryCustomerSource local;
     late _MemorySyncQueue queue;
+    late _FakeCustomerApiService api;
     late CustomerRepositoryImpl repository;
 
     setUp(() {
       local = _MemoryCustomerSource();
       queue = _MemorySyncQueue();
+      api = _FakeCustomerApiService();
       repository = CustomerRepositoryImpl(
         local: local,
         syncQueue: queue,
+        apiService: api,
         logger: const _SilentLogger(),
         uuidGenerator: _SequenceUuid(),
         businessId: 'business-1',
@@ -67,6 +72,76 @@ void main() {
         DateTime.utc(2026, 7, 24, 12),
       );
       expect(queue.items.last.operation, SyncOperation.delete);
+    });
+
+    test('archive marks the customer archived locally and queues an archive mutation', () async {
+      await repository.saveCustomer(_customer());
+
+      await repository.archiveCustomer('customer-1');
+
+      final CustomerModel? stored = await local.getById('customer-1');
+      expect(stored?.customer.status, CustomerStatus.archived);
+      expect(stored?.customer.deletedAt, DateTime.utc(2026, 7, 24, 12));
+      expect(queue.items.last.operation, SyncOperation.archive);
+      expect(await repository.getCustomer('customer-1'), isNull);
+    });
+
+    test('archive throws notFound for an unknown customer', () async {
+      await expectLater(
+        repository.archiveCustomer('missing'),
+        throwsA(
+          isA<CustomerFailure>().having(
+            (CustomerFailure failure) => failure.type,
+            'type',
+            CustomerFailureType.notFound,
+          ),
+        ),
+      );
+    });
+
+    test('unarchiveCustomer calls the restore API and reactivates the customer locally', () async {
+      await repository.saveCustomer(_customer());
+      await repository.archiveCustomer('customer-1');
+
+      final Customer restored = await repository.unarchiveCustomer(
+        'customer-1',
+      );
+
+      expect(restored.status, CustomerStatus.active);
+      expect(restored.deletedAt, isNull);
+      expect(api.restoredIds, <String>['customer-1']);
+      final CustomerModel? stored = await local.getById('customer-1');
+      expect(stored?.customer.status, CustomerStatus.active);
+      expect(stored?.customer.deletedAt, isNull);
+    });
+
+    test('cascadeDeleteCustomer calls the API, hard-removes locally, and clears queued jobs', () async {
+      await repository.saveCustomer(_customer());
+      expect(queue.items, isNotEmpty);
+
+      await repository.cascadeDeleteCustomer('customer-1');
+
+      expect(api.cascadeDeletedIds, <String>['customer-1']);
+      expect(await local.getById('customer-1'), isNull);
+      expect(
+        queue.items.where(
+          (SyncJob job) =>
+              job.entityType == 'customer' && job.entityId == 'customer-1',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('getArchivedCustomers returns only archived customers', () async {
+      await repository.saveCustomer(_customer());
+      await repository.saveCustomer(
+        _customer(id: 'customer-2', code: 'CUS-0002', mobile: '9123456780'),
+      );
+      await repository.archiveCustomer('customer-1');
+
+      final List<Customer> archived = await repository.getArchivedCustomers();
+
+      expect(archived.map((Customer c) => c.id), <String>['customer-1']);
     });
   });
 }
@@ -116,6 +191,11 @@ final class _MemoryCustomerSource implements CustomerLocalDataSource {
   Future<void> put(CustomerModel customer) async {
     values[customer.customer.id] = customer;
   }
+
+  @override
+  Future<void> delete(String customerId) async {
+    values.remove(customerId);
+  }
 }
 
 final class _MemorySyncQueue implements SyncQueue {
@@ -149,6 +229,49 @@ final class _MemorySyncQueue implements SyncQueue {
 
   @override
   Stream<int> watchFailedCount() => Stream<int>.value(0);
+}
+
+final class _FakeCustomerApiService implements CustomerApiService {
+  final List<String> cascadeDeletedIds = <String>[];
+  final List<String> restoredIds = <String>[];
+
+  @override
+  Future<Map<String, Object?>> createCustomer(
+    Map<String, Object?> payload,
+  ) async => <String, Object?>{};
+
+  @override
+  Future<void> deleteCustomer(String id) async {}
+
+  @override
+  Future<void> archiveCustomer(String id) async {}
+
+  @override
+  Future<void> cascadeDeleteCustomer(String id) async {
+    cascadeDeletedIds.add(id);
+  }
+
+  @override
+  Future<Map<String, Object?>> restoreCustomer(String id) async {
+    restoredIds.add(id);
+    return <String, Object?>{};
+  }
+
+  @override
+  Future<Map<String, Object?>?> getCustomerById(String id) async => null;
+
+  @override
+  Future<List<Map<String, Object?>>> getCustomers({
+    int page = 1,
+    int pageSize = 100,
+    String? search,
+  }) async => <Map<String, Object?>>[];
+
+  @override
+  Future<Map<String, Object?>> updateCustomer(
+    String id,
+    Map<String, Object?> payload,
+  ) async => <String, Object?>{};
 }
 
 final class _SequenceUuid implements UuidGenerator {
